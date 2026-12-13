@@ -179,3 +179,42 @@ manifest against the file with `shasum -a 256`. The manifest is unsigned.
 * Review the [NetWasm license and notices](https://github.com/zion-sati/NetWasm/blob/main/docs/licensing.md)
   for the intended build and distribution model. The candidate contains no
   compiler package. No package publishing or hosted build access is enabled.
+
+## Paired internal rehearsal
+
+Use an isolated checkout at this revision to build a .NET 10 WASI fallback.
+From its repository root run:
+
+```sh
+bash build/scripts/build-csharp-wasm.sh --rollback-reader
+```
+
+This mode publishes to a fresh artifacts/rollback-reader.* directory. It requires
+the named component there and leaves the checked-in guest unchanged. Use the
+printed absolute path below. Run the .NET 11 validation from a clean checkout
+of the same revision. Separate checkouts avoid sharing Docker build intermediates
+with host builds.
+
+```sh
+python3 benchmarks/netwasm/candidate.py --rollback-reader "$READER_PATH"
+```
+
+Supply only a trusted local component. The validation runs it. The unmodified
+legacy binary is still pinned and must still fail rollback for exactly
+EquipmentTypeProjector. A different discrepancy blocks staging. The fallback
+must preserve all eleven populated snapshots from Owned11, and vice versa.
+Its batch, query and replay results must match. Only the NetWasm guest has the
+32 MiB linear budget. Both guests run 1,024,000 measured weather updates each.
+
+The pair-<sha256> directory ID hashes the primary bytes followed by the fallback
+bytes. The unsigned manifest identifies the two files by separate hashes.
+Archive both with the manifest. Use only its rollback.module for fallback.
+Keep the pair isolated from older guest deployments.
+
+Before any rollout, stop equipment writes or capture an exact replay boundary.
+Replay equipment creation and updates from a complete, ordered history in a
+separate store. Check the IDs, quantities, final names and event positions.
+Keep the original store untouched. If history is incomplete, stop migration.
+An empty legacy snapshot cannot reconstruct a missing creation event. This
+command tests fixtures and stages a local pair. It does not migrate data,
+change a default, authorize deployment or publish a package.

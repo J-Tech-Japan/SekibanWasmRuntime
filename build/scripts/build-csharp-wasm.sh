@@ -16,6 +16,17 @@ NUGET_WASM_CONFIG_REL="NuGet.wasm.config"
 DOTNET_IMAGE="mcr.microsoft.com/dotnet/sdk:10.0"
 REQUIRED_SDK_PREFIX="10.0."
 
+READER=false
+if [[ $# == 1 && "$1" == "--rollback-reader" ]]; then
+  READER=true
+  mkdir -p "$ROOT/artifacts"
+  PUBLISH_DIR="$(mktemp -d "$ROOT/artifacts/rollback-reader.XXXXXXXX")"
+  PUBLISH_DIR_REL="artifacts/${PUBLISH_DIR##*/}"
+elif [[ $# != 0 ]]; then
+  echo "Usage: $0 [--rollback-reader]" >&2
+  exit 2
+fi
+
 HOST_OS="$(uname -s)"
 if [[ "${BUILD_CSHARP_WASM_MODE:-}" == "docker" ]]; then
   BUILD_MODE="docker"
@@ -38,7 +49,7 @@ echo "[build-csharp-wasm] publish-dir: $PUBLISH_DIR"
 
 publish_native() {
   dotnet publish "$WASM_PROJ" -c Release -r wasi-wasm -o "$PUBLISH_DIR" \
-    --configfile "$NUGET_WASM_CONFIG"
+    -p:EquipmentRollbackReader="$READER" --configfile "$NUGET_WASM_CONFIG"
 }
 
 publish_docker() {
@@ -68,7 +79,7 @@ publish_docker() {
       curl -sSfL '${wasi_sdk_url}' | tar xz -C /opt
       ln -sf /opt/wasi-sdk-${wasi_sdk_version}.0-x86_64-linux /opt/wasi-sdk
       dotnet publish ${WASM_PROJ_REL} -c Release -r wasi-wasm -o ${PUBLISH_DIR_REL} \
-        --configfile ${NUGET_WASM_CONFIG_REL}
+        -p:EquipmentRollbackReader=${READER} --configfile ${NUGET_WASM_CONFIG_REL}
     "
 }
 
@@ -89,6 +100,14 @@ fi
 echo "[build-csharp-wasm] Publish succeeded. Scanning for .wasm output..."
 
 WASM_FILE="$PUBLISH_DIR/$EXPECTED_WASM_NAME"
+if [[ "$READER" == true ]]; then
+  if [[ ! -s "$WASM_FILE" ]]; then
+    echo "Expected rollback reader missing from fresh publish directory" >&2
+    exit 1
+  fi
+  echo "[build-csharp-wasm] rollback reader: $WASM_FILE"
+  exit 0
+fi
 if [[ ! -f "$WASM_FILE" ]]; then
   echo "[build-csharp-wasm] Expected $EXPECTED_WASM_NAME not found at publish root; searching recursively..." >&2
   WASM_FILE=$(find "$PUBLISH_DIR" -name '*.wasm' -type f | head -n 1)
