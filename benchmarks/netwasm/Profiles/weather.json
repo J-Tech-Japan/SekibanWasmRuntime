@@ -1,0 +1,11 @@
+{
+  "Source": "../../../src/internalUsages/cs/SekibanWasm.Cs.Domain/Weather",
+  "Namespace": "SekibanWasm.Cs.Domain.Weather",
+  "Projection": "WeatherForecastMultiProjection",
+  "Export": "WeatherForecastProjection",
+  "Models": ["WeatherForecastItem"],
+  "Owned": true,
+  "QueryAdapter": "WeatherQueries.cs",
+  "TagProjector": "WeatherForecastProjector",
+  "TagState": "WeatherForecastState"
+}

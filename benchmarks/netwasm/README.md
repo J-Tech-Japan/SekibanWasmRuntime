@@ -290,3 +290,65 @@ Only the validated fallback can read the populated equipment snapshots.
   NetWasm.App.Ref/0.16.1/licenses/Microsoft.NETCore.App.Ref and the SDK's
   Mono.Cecil build-tool license alone cannot establish the linked inventory.
   No complete notice bundle or legal approval is asserted here.
+
+## Generate a projection guest
+
+Run from benchmarks/netwasm with the SDKs pinned at the repo root and in
+net11, wasm-tools, Python 3.9+ and the existing Wasmtime setup above.
+
+```sh
+python3 -m unittest test_generate test_candidate test_rehearse
+python3 generate.py
+# Set GEN to the new directory printed on the last line.
+python3 verify_profiles.py "$GEN" "$PAIR/csharp-weather-netwasm.wasm"
+dotnet Runner/bin/Release/net11.0/Runner.dll "$GEN/projection.wasm" 100
+```
+
+Use only trusted local source/config files and verified modules. PAIR is the
+G108 directory verified in the rehearsal above. The verifier executes the
+specified full guest and generated modules. It compares serialized weather
+snapshots after create, update, delete and restore, tests actual batch and
+query exports when selected, and checks tag replay in multi. The last command
+warms up and then updates 256 records 1,024,000 times. Each sample includes
+the host process RSS after serialization and guest linear memory in bytes.
+Use run.measure(module, 100, True) for process peak RSS including compilation.
+
+| --profile | Included behavior | WIT exports |
+|---|---|---:|
+| projection | Single multi-projector, apply one event, save and restore | 6 |
+| batch | projection plus event array input | 7 |
+| query | batch plus count and list queries | 9 |
+| multi | query plus a selectable tag projector | 9 |
+
+Omitting --profile builds all four. Each generated .NET 11 project and its
+stripped core Wasm are under a new artifacts/profiles-* directory. Review the
+generated Replay.g.cs, WIT and project there. The separate .NET 10 build tool
+uses SDK Roslyn syntax trees before the WIT and JSON source generators run.
+It emits direct dispatch and typed JSON metadata. The build checks the guest
+restore graph for Microsoft.CodeAnalysis packages. The compiler tool is not
+a guest dependency. No packaged default changes.
+
+To try a different payload-only domain use
+`python3 generate.py --config path/to/domain.json --profile projection`.
+Start from [weather.json](Profiles/weather.json). Source is relative to the
+configuration. Projection and Models are simple identifiers in the configured
+namespace, each in a matching .cs file. Export is the name requested by the
+host. Use a dedicated flat directory containing only the events to expose.
+Direct, non-generic top-level declarations implementing IEventPayload by
+simple or Sekiban.Dcb.Events-qualified name are included automatically.
+Aliases, inherited implementations, nested namespaces, conditional source
+and dependency inference are outside this syntax-based prototype. Review
+the printed event list. Supply supporting source files explicitly in Models.
+Unrecognized events fail. Only trusted, valid batch input is supported.
+A batch may apply a prefix before an error. Discard a failed store.
+
+The default calls GenerateInitialPayload and Project with empty tags and
+placeholder metadata, domain and safe-window values. Choose only projections
+that ignore these arguments. Owned defaults to false. Enable it only for a
+domain declaring an in-place ApplyOwned(Event) with exclusive state ownership.
+Each store accepts one instance and only one projector at a time.
+For query and multi, provide a QueryAdapter source path relative to the config
+implementing the query exports as in [WeatherQueries.cs](Profiles/WeatherQueries.cs).
+For multi also supply TagProjector and its single concrete TagState. Its
+empty wire value must be {}. Polymorphic restoration and metadata-dependent
+domains require additional adapters. The supplied verifier targets weather.

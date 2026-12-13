@@ -5,6 +5,12 @@ using System.Text.Json;
 using Sekiban.Dcb.WasmRuntime.Wasmtime;
 using Wasmtime;
 
+if (args[1] is "--batch" or "--query" or "--multi")
+{
+    Contract.Check(args[0], false, false, args[1]);
+    return;
+}
+
 if (args[1] == "--replay")
 {
     Replay.Run(args[0]);
@@ -26,6 +32,8 @@ store.SetWasiConfiguration(new WasiConfiguration().WithInheritedStandardError())
 using var guest = new WasmtimePrimitiveProjectionInstance(
     store, linker.Instantiate(store, module), "WeatherForecastProjection");
 
+using var process = Process.GetCurrentProcess();
+long initialRssBytes = process.WorkingSet64;
 long initialBytes = guest.GetLinearMemoryBytes();
 for (int i = 0; i < 256; i++)
 {
@@ -67,11 +75,13 @@ for (int j = 0; j <= rounds; j++)
             throw new InvalidOperationException($"Unexpected state for f{i} in round {j}");
     }
 
+    process.Refresh();
     samples.Add(new
     {
         ms = timer.Elapsed.TotalMilliseconds,
+        rssBytes = process.WorkingSet64,
         linearBytes = guest.GetLinearMemoryBytes(),
         hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(state)))
     });
 }
-Console.WriteLine(JsonSerializer.Serialize(new { initialBytes, samples }));
+Console.WriteLine(JsonSerializer.Serialize(new { initialBytes, initialRssBytes, samples }));
