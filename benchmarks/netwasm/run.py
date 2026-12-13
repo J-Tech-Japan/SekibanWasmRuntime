@@ -16,7 +16,7 @@ RUNNER = ROOT / "Runner/bin/Release/net10.0/Runner.dll"
 BASE = ROOT / "../../src/internalUsages/cs/modules/csharp-weather.wasm"
 
 
-def adapt(module, output):
+def adapt(module, output, full=False):
     """Wrap the pinned SDK's scalar WIT functions and invoke each post-return."""
     wat = subprocess.check_output(["wasm-tools", "print", module], text=True).rstrip()
     funcs = dict(re.findall(r'\(export "cm32p2\|\|([^"]+)" \(func (\d+)\)\)', wat))
@@ -24,10 +24,14 @@ def adapt(module, output):
         raise ValueError("Unexpected NetWasm module layout")
     wat = wat[:-1].replace('(export "cm32p2_memory"', '(export "memory"')
     wat = wat.replace('(export "cm32p2_initialize"', '(export "_initialize"')
-    for name, argc, result in [
+    exports = [
         ("alloc", 1, "i32"), ("dealloc", 2, ""), ("create-instance", 2, "i32"),
         ("apply-event", 5, ""), ("serialize-state", 1, "i64"), ("restore-state", 3, "")
-    ]:
+    ]
+    if full:
+        exports.extend([("apply-events-batch", 3, "i32"), ("execute-query", 5, "i64"),
+                        ("execute-list-query", 5, "i64")])
+    for name, argc, result in exports:
         wat += f'(func (export "{name.replace("-", "_")}")' + " (param i32)" * argc
         if result:
             wat += f" (result {result}) (local {result})"
@@ -43,9 +47,20 @@ def adapt(module, output):
     subprocess.run(["wasm-tools", "validate", output], check=True)
 
 
-def build():
+def build(full):
     subprocess.run(["dotnet", "build", "Runner", "-c", "Release"], check=True)
     variants = {"current": BASE}
+    if full:
+        dest = OUT / "Full"
+        subprocess.run(["dotnet", "publish", "Full", "-c", "Release", "-t:Rebuild",
+                        "-p:NetWasmGarbageCollector=NetWasm", "-o", dest], check=True)
+        variants["Full"] = dest / "projection.wasm"
+        adapt(dest / "Full.wasm", variants["Full"], full=True)
+        results = [json.loads(subprocess.check_output(["dotnet", RUNNER, module, "--check"]))
+                   for module in variants.values()]
+        if results[0] != results[1]:
+            raise ValueError("Projection, batch or query mismatch")
+        return variants
     for gc in ["Compact", "NetWasm", "NetWasmGen"]:
         dest = OUT / gc
         subprocess.run(["dotnet", "publish", "Guest", "-c", "Release", "-t:Rebuild",
@@ -73,11 +88,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--processes", type=int, default=5)
     parser.add_argument("--rounds", type=int, default=10)
+    parser.add_argument("--full", action="store_true", help="Compare the internal guest using NetWasm GC")
     args = parser.parse_args()
     if min(args.processes, args.rounds) < 1 or sys.platform not in ("darwin", "linux"):
         parser.error("Use positive counts on Linux or macOS")
     os.chdir(ROOT)
-    variants = build()
+    variants = build(args.full)
     names = list(variants)
     runs = {name: [] for name in names}
     reference = None
@@ -106,7 +122,8 @@ def main():
         compressed = len(gzip.compress(data, compresslevel=9, mtime=0))
         sizes[name] = {"wasmBytes": len(data), "gzipBytes": compressed}
         print(f"{name:12} {len(data):11} {compressed:12}")
-    report = OUT / f"results-{args.processes}x{args.rounds}.json"
+    prefix = "full" if args.full else "results"
+    report = OUT / f"{prefix}-{args.processes}x{args.rounds}.json"
     report.write_text(json.dumps({"sha256": digest, "sizes": sizes, "runs": runs}, indent=2) + "\n")
     print(report)
 

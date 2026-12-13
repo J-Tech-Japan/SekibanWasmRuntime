@@ -59,9 +59,16 @@ public static class WasmExports
     private static readonly Dictionary<int, ProjectorInstanceState> _instances = new();
     private static int _nextInstanceId = 1;
 
+#if NETWASM_BENCHMARK
+    private static readonly Sekiban.Dcb.Domains.AotEventTypes EventTypes = DomainType.CreateWasmEventTypes();
+#else
     private static DcbDomainTypes DomainTypes => DomainType.GetWasmDomainTypes();
+    private static Sekiban.Dcb.Domains.IEventTypes EventTypes => DomainTypes.EventTypes;
+#endif
 
+#if !NETWASM_BENCHMARK
     [UnmanagedCallersOnly(EntryPoint = "alloc")]
+#endif
     public static unsafe int Alloc(int size)
     {
         if (size <= 0) return 0;
@@ -69,14 +76,18 @@ public static class WasmExports
         return (int)ptr;
     }
 
+#if !NETWASM_BENCHMARK
     [UnmanagedCallersOnly(EntryPoint = "dealloc")]
+#endif
     public static unsafe void Dealloc(int ptr, int size)
     {
         if (ptr == 0) return;
         NativeMemory.Free((void*)ptr);
     }
 
+#if !NETWASM_BENCHMARK
     [UnmanagedCallersOnly(EntryPoint = "create_instance")]
+#endif
     public static int CreateInstance(int projectorTypePtr, int projectorTypeLen)
     {
         var projectorType = ReadString(projectorTypePtr, projectorTypeLen);
@@ -102,7 +113,9 @@ public static class WasmExports
         }
     }
 
+#if !NETWASM_BENCHMARK
     [UnmanagedCallersOnly(EntryPoint = "apply_event")]
+#endif
     public static void ApplyEvent(
         int instanceId,
         int eventTypePtr, int eventTypeLen,
@@ -116,7 +129,9 @@ public static class WasmExports
         ApplyEventInternal(instance, eventType, payloadJson);
     }
 
+#if !NETWASM_BENCHMARK
     [UnmanagedCallersOnly(EntryPoint = "apply_events_batch")]
+#endif
     public static int ApplyEventsBatch(int instanceId, int jsonPtr, int jsonLen)
     {
         var instance = GetInstance(instanceId);
@@ -151,7 +166,9 @@ public static class WasmExports
         }
     }
 
+#if !NETWASM_BENCHMARK
     [UnmanagedCallersOnly(EntryPoint = "execute_query")]
+#endif
     public static long ExecuteQuery(
         int instanceId,
         int queryTypePtr, int queryTypeLen,
@@ -177,7 +194,9 @@ public static class WasmExports
         return WriteString(result);
     }
 
+#if !NETWASM_BENCHMARK
     [UnmanagedCallersOnly(EntryPoint = "execute_list_query")]
+#endif
     public static long ExecuteListQuery(
         int instanceId,
         int queryTypePtr, int queryTypeLen,
@@ -204,7 +223,9 @@ public static class WasmExports
         return WriteString(result);
     }
 
+#if !NETWASM_BENCHMARK
     [UnmanagedCallersOnly(EntryPoint = "serialize_state")]
+#endif
     public static long SerializeState(int instanceId)
     {
         var instance = GetInstance(instanceId);
@@ -241,7 +262,9 @@ public static class WasmExports
         return WriteString(json);
     }
 
+#if !NETWASM_BENCHMARK
     [UnmanagedCallersOnly(EntryPoint = "restore_state")]
+#endif
     public static void RestoreState(int instanceId, int statePtr, int stateLen)
     {
         var instance = GetInstance(instanceId);
@@ -302,7 +325,7 @@ public static class WasmExports
 
     private static void ApplyEventInternal(ProjectorInstanceState instance, string eventType, string payloadJson)
     {
-        var payload = DomainTypes.EventTypes.DeserializeEventPayload(eventType, payloadJson);
+        var payload = EventTypes.DeserializeEventPayload(eventType, payloadJson);
         if (payload is null)
         {
             return;
@@ -315,8 +338,13 @@ public static class WasmExports
         {
             case ProjectorKind.WeatherList:
                 instance.WeatherMultiState = WeatherForecastMultiProjection.Project(
-                    instance.WeatherMultiState, ev, tags, DomainTypes,
+                    instance.WeatherMultiState, ev, tags,
+#if NETWASM_BENCHMARK
+                    null!, default!); // This projector reads neither the registry nor the safe window.
+#else
+                    DomainTypes,
                     SortableUniqueId.Generate(DateTime.UtcNow, Guid.NewGuid()));
+#endif
                 break;
             case ProjectorKind.WeatherTag:
                 instance.TagState = WeatherForecastProjector.Project(instance.TagState, ev);
@@ -627,10 +655,15 @@ public static class WasmExports
 
     private static Event CreateEvent(IEventPayload payload, string eventType)
     {
+#if NETWASM_BENCHMARK
+        // These projectors consume only the payload. Avoid clock and random dependencies.
+        return new Event(payload, "", eventType, Guid.Empty, new EventMetadata("", eventType, "wasm"), []);
+#else
         var id = Guid.NewGuid();
         var sortableId = SortableUniqueId.Generate(DateTime.UtcNow, id);
         var metadata = new EventMetadata(id.ToString(), eventType, "wasm");
         return new Event(payload, sortableId, eventType, id, metadata, []);
+#endif
     }
 
     private static WeatherForecastMultiProjection DeserializeWeatherMultiState(string? json)

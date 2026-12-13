@@ -5,6 +5,12 @@ using System.Text.Json;
 using Sekiban.Dcb.WasmRuntime.Wasmtime;
 using Wasmtime;
 
+if (args[1] == "--check")
+{
+    Contract.Check(args[0]);
+    return;
+}
+
 var rounds = int.Parse(args[1]);
 using var runtime = new WasmtimeRuntime();
 using var module = new WasmtimeModuleCache(runtime).GetOrLoad(Path.GetFullPath(args[0]));

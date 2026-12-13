@@ -127,7 +127,14 @@ public static class DomainType
         types.TagTypes.RegisterTagGroupType<EquipmentTypeTag>();
     }
 
-    private static void RegisterCommonAotTypes(AotDomainTypesBuilder builder)
+    public static AotEventTypes CreateWasmEventTypes()
+    {
+        var builder = new AotDomainTypesBuilder(DomainJsonContext.Default.Options);
+        RegisterAotEvents(builder);
+        return builder.EventTypes;
+    }
+
+    private static void RegisterAotEvents(AotDomainTypesBuilder builder)
     {
         // Weather events
         builder.EventTypes.Register(
@@ -254,6 +261,11 @@ public static class DomainType
         builder.EventTypes.Register(
             nameof(UserRegistered),
             DomainJsonContext.Default.UserRegistered);
+    }
+
+    private static void RegisterCommonAotTypes(AotDomainTypesBuilder builder)
+    {
+        RegisterAotEvents(builder);
 
         // Weather tag projector + state + tag
         builder.TagProjectorTypes.RegisterProjector<WeatherForecastProjector>();
