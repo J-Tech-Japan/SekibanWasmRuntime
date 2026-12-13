@@ -20,7 +20,17 @@ public record WeatherForecastMultiProjection : IMultiProjector<WeatherForecastMu
         Event ev,
         List<ITag> tags,
         DcbDomainTypes domainTypes,
-        SortableUniqueId safeWindowThreshold)
+        SortableUniqueId safeWindowThreshold) =>
+        Apply(payload, ev, reuse: false);
+
+    /// <summary>
+    /// Only for a caller with exclusive ownership of the dictionary. Retaining a
+    /// prior state reference across this call would expose subsequent changes.
+    /// </summary>
+    public void ApplyOwned(Event ev) => Apply(this, ev, reuse: true);
+
+    private static WeatherForecastMultiProjection Apply(
+        WeatherForecastMultiProjection payload, Event ev, bool reuse)
     {
         var forecastId = ev.Payload switch
         {
@@ -35,7 +45,9 @@ public record WeatherForecastMultiProjection : IMultiProjector<WeatherForecastMu
             return payload;
         }
 
-        var updatedForecasts = new Dictionary<string, WeatherForecastItem>(payload.Forecasts);
+        var updatedForecasts = reuse
+            ? payload.Forecasts
+            : new Dictionary<string, WeatherForecastItem>(payload.Forecasts);
 
         WeatherForecastItem? result = ev.Payload switch
         {
@@ -57,6 +69,6 @@ public record WeatherForecastMultiProjection : IMultiProjector<WeatherForecastMu
             updatedForecasts[forecastId] = result;
         }
 
-        return payload with { Forecasts = updatedForecasts };
+        return reuse ? payload : payload with { Forecasts = updatedForecasts };
     }
 }

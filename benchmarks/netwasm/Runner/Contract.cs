@@ -54,6 +54,15 @@ internal static class Contract
                     throw new InvalidOperationException("Unexpected query results");
                 snapshots.Add(count);
                 snapshots.Add(list);
+                var saved = guest.SerializeState();
+                guest.ApplyEvent("WeatherForecastDeleted",
+                    """{"forecastId":"a","deletedAt":"2026-01-03T00:00:00Z"}""", [], null);
+                using var after = JsonDocument.Parse(guest.ExecuteQuery("GetWeatherForecastCountQuery", "{}"));
+                if (after.RootElement.GetProperty("count").GetInt32() != 0 || guest.SerializeState() == saved)
+                    throw new InvalidOperationException("Delete failed");
+                snapshots.Add(guest.SerializeState());
+                guest.RestoreState(saved);
+                if (guest.SerializeState() != saved) throw new InvalidOperationException("Undo delete failed");
             }
             else if (name == "WeatherForecastProjector")
                 guest.ApplyEvent("WeatherForecastCreated", created, [], null);

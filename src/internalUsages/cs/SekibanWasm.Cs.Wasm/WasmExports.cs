@@ -337,6 +337,10 @@ public static class WasmExports
         switch (instance.Kind)
         {
             case ProjectorKind.WeatherList:
+#if NETWASM_BENCHMARK && OWNED_FORECASTS
+                // Each instance creates or restores its own dictionary. Only JSON crosses the ABI.
+                instance.WeatherMultiState.ApplyOwned(ev);
+#else
                 instance.WeatherMultiState = WeatherForecastMultiProjection.Project(
                     instance.WeatherMultiState, ev, tags,
 #if NETWASM_BENCHMARK
@@ -344,6 +348,7 @@ public static class WasmExports
 #else
                     DomainTypes,
                     SortableUniqueId.Generate(DateTime.UtcNow, Guid.NewGuid()));
+#endif
 #endif
                 break;
             case ProjectorKind.WeatherTag:

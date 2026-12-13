@@ -2,11 +2,13 @@
   <PropertyGroup>
     <TargetFramework>net10.0-netwasm</TargetFramework>
     <OutputType>CoreModule</OutputType>
+    <TargetFramework Condition="'$(BenchmarkNet11)' == 'true'">net11.0-netwasm</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <NetWasmGarbageCollector>NetWasm</NetWasmGarbageCollector>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DefineConstants>$(DefineConstants);NETWASM_BENCHMARK</DefineConstants>
+    <DefineConstants Condition="'$(OwnedForecasts)' == 'true'">$(DefineConstants);OWNED_FORECASTS</DefineConstants>
     <IsPackable>false</IsPackable>
     <NetWasmWorld>probe:weather@1.0.0/replay</NetWasmWorld>
     <NetWasmWitPath>$(MSBuildProjectDirectory)/wit</NetWasmWitPath>
