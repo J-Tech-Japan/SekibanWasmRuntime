@@ -105,7 +105,7 @@ using Sekiban.Dcb.Tags;
 using {{ns}};
 namespace Probe;
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, PropertyNameCaseInsensitive = true)]
 {{annotations}}
 internal partial class GuestJson : JsonSerializerContext { }
 

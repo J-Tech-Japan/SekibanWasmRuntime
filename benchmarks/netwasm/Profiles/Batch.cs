@@ -13,8 +13,12 @@ public static partial class ReplayExports
         foreach (var item in doc.RootElement.EnumerateArray())
         {
             if (item.ValueKind != JsonValueKind.Object ||
-                !item.TryGetProperty("eventType", out var kind) || kind.ValueKind != JsonValueKind.String ||
-                !item.TryGetProperty("payloadJson", out var body) || body.ValueKind != JsonValueKind.String)
+                !(item.TryGetProperty("eventType", out var kind) || item.TryGetProperty("EventType", out kind)) ||
+                kind.ValueKind != JsonValueKind.String ||
+                !(item.TryGetProperty("eventPayloadJson", out var body) ||
+                  item.TryGetProperty("EventPayloadJson", out body) ||
+                  item.TryGetProperty("payloadJson", out body) ||
+                  item.TryGetProperty("PayloadJson", out body)) || body.ValueKind != JsonValueKind.String)
                 break;
             Apply(kind.GetString()!, body.GetString()!);
             count++;

@@ -86,6 +86,16 @@ internal static class Contract
                     new { eventType = "WeatherForecastLocationUpdated", payloadJson =
                         """{"forecastId":"a","newLocation":"Osaka","updatedAt":"2026-01-02T00:00:00Z"}""" }
                 });
+                if (profile == "--host-batch")
+                {
+                    // Match WasmtimePrimitiveProjectionInstance's envelope, including its payload key.
+                    bytes = JsonSerializer.SerializeToUtf8Bytes(new[]
+                    {
+                        new { eventType = "WeatherForecastCreated", eventPayloadJson = created },
+                        new { eventType = "WeatherForecastLocationUpdated", eventPayloadJson =
+                            """{"ForecastId":"a","NewLocation":"Osaka","UpdatedAt":"2026-01-02T00:00:00Z"}""" }
+                    });
+                }
                 var ptr = instance.GetFunction<int, int>("alloc")!(bytes.Length);
                 try
                 {
@@ -98,7 +108,7 @@ internal static class Contract
                 {
                     instance.GetAction<int, int>("dealloc")!(ptr, bytes.Length);
                 }
-                if (profile == "--batch")
+                if (profile is "--batch" or "--host-batch")
                 {
                     snapshots.Add(name, guest.SerializeState());
                     continue;

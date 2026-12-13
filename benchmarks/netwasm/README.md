@@ -352,3 +352,8 @@ implementing the query exports as in [WeatherQueries.cs](Profiles/WeatherQueries
 For multi also supply TagProjector and its single concrete TagState. Its
 empty wire value must be {}. Polymorphic restoration and metadata-dependent
 domains require additional adapters. The supplied verifier targets weather.
+
+The generated JSON context accepts camelCase and PascalCase input. The
+verifier compares both with canonical camelCase states from G108, whose
+event binder can trap on PascalCase. Direct batch checks cover both the
+host's eventPayloadJson envelope and the reference sample's payloadJson.
