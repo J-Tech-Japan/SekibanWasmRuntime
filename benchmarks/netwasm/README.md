@@ -73,3 +73,22 @@ All snapshots matched, including the separate million-update replay.
 Compact used the least guest memory. NetWasm had the lowest median time on
 this workload. These observations are local measurements, with no performance
 threshold imposed on other machines.
+
+### Artifact sizes
+
+The runner measures the exact input file for each variant after timing. The
+baseline file is a component containing multiple projectors. Each experimental
+file is a standalone weather core module including its ABI adapter. The gzip
+column uses Python gzip level 9 with mtime zero as a transfer-size estimate.
+It excludes the .NET host, native runtime and any container layers.
+
+| Guest | Wasm bytes | gzip bytes |
+| --- | ---: | ---: |
+| Existing C# guest | 35,946,329 | 7,964,674 |
+| Compact | 921,183 | 245,395 |
+| NetWasm | 925,297 | 247,470 |
+| NetWasmGen | 933,604 | 249,798 |
+
+The adapter adds 180 bytes to each pinned SDK output in this run. The size
+difference from the baseline includes the reduced feature set. Compare builds
+with identical exports before estimating savings for an existing application.

@@ -1,5 +1,6 @@
 """Run from this directory with Python 3.9+ on Linux or macOS."""
 import argparse
+import gzip
 import hashlib
 import json
 import os
@@ -97,9 +98,16 @@ def main():
         linear = median(row["samples"][-1]["linearBytes"] for row in rows)
         rss = median(row["peakRssBytes"] for row in rows)
         print(f"{name:12} {ms:12.2f} {linear/2**20:18.2f} {rss/2**20:14.2f}")
-    digest = {k: hashlib.sha256(v.read_bytes()).hexdigest() for k, v in variants.items()}
+    digest, sizes = {}, {}
+    print("variant       wasm bytes   gzip bytes")
+    for name, path in variants.items():
+        data = path.read_bytes()
+        digest[name] = hashlib.sha256(data).hexdigest()
+        compressed = len(gzip.compress(data, compresslevel=9, mtime=0))
+        sizes[name] = {"wasmBytes": len(data), "gzipBytes": compressed}
+        print(f"{name:12} {len(data):11} {compressed:12}")
     report = OUT / f"results-{args.processes}x{args.rounds}.json"
-    report.write_text(json.dumps({"sha256": digest, "runs": runs}, indent=2) + "\n")
+    report.write_text(json.dumps({"sha256": digest, "sizes": sizes, "runs": runs}, indent=2) + "\n")
     print(report)
 
 
