@@ -47,7 +47,7 @@ internal static class Contract
         };
     }
 
-    public static void Check(string file, bool restorePeer, bool legacy)
+    public static void Check(string file, bool restorePeer, bool legacy, string? profile = null)
     {
         using var runtime = new WasmtimeRuntime();
         using var module = new WasmtimeModuleCache(runtime).GetOrLoad(Path.GetFullPath(file));
@@ -63,6 +63,8 @@ internal static class Contract
                      "RoomDailyActivityProjector", "UserAccessProjector", "UserDirectoryProjector",
                      "UserMonthlyReservationProjector", "EquipmentTypeProjector" })
         {
+            if (profile != null && name != "WeatherForecastProjection" &&
+                !(profile == "--multi" && name == "WeatherForecastProjector")) continue;
             using var store = new Store(runtime.Engine);
             store.SetWasiConfiguration(new WasiConfiguration().WithInheritedStandardError());
             var instance = linker.Instantiate(store, module);
@@ -84,6 +86,16 @@ internal static class Contract
                     new { eventType = "WeatherForecastLocationUpdated", payloadJson =
                         """{"forecastId":"a","newLocation":"Osaka","updatedAt":"2026-01-02T00:00:00Z"}""" }
                 });
+                if (profile == "--host-batch")
+                {
+                    // Match WasmtimePrimitiveProjectionInstance's envelope, including its payload key.
+                    bytes = JsonSerializer.SerializeToUtf8Bytes(new[]
+                    {
+                        new { eventType = "WeatherForecastCreated", eventPayloadJson = created },
+                        new { eventType = "WeatherForecastLocationUpdated", eventPayloadJson =
+                            """{"ForecastId":"a","NewLocation":"Osaka","UpdatedAt":"2026-01-02T00:00:00Z"}""" }
+                    });
+                }
                 var ptr = instance.GetFunction<int, int>("alloc")!(bytes.Length);
                 try
                 {
@@ -95,6 +107,11 @@ internal static class Contract
                 finally
                 {
                     instance.GetAction<int, int>("dealloc")!(ptr, bytes.Length);
+                }
+                if (profile is "--batch" or "--host-batch")
+                {
+                    snapshots.Add(name, guest.SerializeState());
+                    continue;
                 }
                 const string filter = """{"locationFilter":"osaka"}""";
                 var count = guest.ExecuteQuery("GetWeatherForecastCountQuery", filter);

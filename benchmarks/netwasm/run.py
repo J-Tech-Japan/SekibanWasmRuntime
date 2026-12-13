@@ -21,7 +21,7 @@ def runner(net11):
     return ROOT / "Runner/bin/Release" / framework / "Runner.dll"
 
 
-def adapt(module, output, full=False):
+def adapt(module, output, full=False, batch=False):
     """Wrap the pinned SDK's scalar WIT functions and invoke each post-return."""
     wat = subprocess.check_output(["wasm-tools", "print", module], text=True).rstrip()
     funcs = dict(re.findall(r'\(export "cm32p2\|\|([^"]+)" \(func (\d+)\)\)', wat))
@@ -33,8 +33,10 @@ def adapt(module, output, full=False):
         ("alloc", 1, "i32"), ("dealloc", 2, ""), ("create-instance", 2, "i32"),
         ("apply-event", 5, ""), ("serialize-state", 1, "i64"), ("restore-state", 3, "")
     ]
+    if full or batch:
+        exports.append(("apply-events-batch", 3, "i32"))
     if full:
-        exports.extend([("apply-events-batch", 3, "i32"), ("execute-query", 5, "i64"),
+        exports.extend([("execute-query", 5, "i64"),
                         ("execute-list-query", 5, "i64")])
     for name, argc, result in exports:
         wat += f'(func (export "{name.replace("-", "_")}")' + " (param i32)" * argc

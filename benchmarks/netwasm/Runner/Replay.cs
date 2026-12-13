@@ -27,7 +27,10 @@ internal static class Replay
                 guest.RestoreState(initial);
                 if (guest.SerializeState() != initial)
                     throw new InvalidOperationException($"Reset failed for {name} after {type}");
-                guest.RestoreState(state);
+                var snapshot = stream.TryGetProperty("pascalWeather", out var pascal) && pascal.GetBoolean()
+                    ? state.Replace("\"forecasts\":", "\"Forecasts\":").Replace("\"forecastId\":", "\"ForecastId\":")
+                    : state;
+                guest.RestoreState(snapshot);
                 if (guest.SerializeState() != state)
                     throw new InvalidOperationException($"Restore failed for {name} after {type}");
                 states.Add(state);
