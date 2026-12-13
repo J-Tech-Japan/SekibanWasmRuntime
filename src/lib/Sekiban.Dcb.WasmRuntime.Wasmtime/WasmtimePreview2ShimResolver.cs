@@ -13,9 +13,39 @@ internal static class WasmtimePreview2ShimResolver
     private static bool _buildAttempted;
     private static string? _resolvedPath;
 
+    [DllImport(ShimLibraryName, CallingConvention = CallingConvention.Cdecl)]
+    private static extern int wasmtime_preview2_extract_core_module(
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string componentPath,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string outputPath,
+        out IntPtr error);
+
+    [DllImport(ShimLibraryName, CallingConvention = CallingConvention.Cdecl)]
+    private static extern void wasmtime_preview2_free_error(IntPtr error);
+
+    internal static void ExtractMainModule(string componentPath, string outputPath)
+    {
+        if (wasmtime_preview2_extract_core_module(componentPath, outputPath, out var error) == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            throw new InvalidOperationException(
+                Marshal.PtrToStringUTF8(error) ?? "Failed to extract the core module.");
+        }
+        finally
+        {
+            if (error != IntPtr.Zero)
+            {
+                wasmtime_preview2_free_error(error);
+            }
+        }
+    }
+
     public static void EnsureAvailable()
     {
-        EnsureAvailableFor(typeof(global::Wasmtime.ComponentCoreExtractor).Assembly);
+        EnsureAvailableFor(typeof(WasmtimePreview2ShimResolver).Assembly);
     }
 
     public static string? EnsureAvailableFor(Assembly assembly)
@@ -118,7 +148,7 @@ internal static class WasmtimePreview2ShimResolver
         foreach (var baseDirectory in new[]
                  {
                      AppContext.BaseDirectory,
-                     Path.GetDirectoryName(typeof(global::Wasmtime.ComponentCoreExtractor).Assembly.Location),
+                     Path.GetDirectoryName(typeof(WasmtimePreview2ShimResolver).Assembly.Location),
                      Directory.GetCurrentDirectory()
                  })
         {
@@ -142,7 +172,7 @@ internal static class WasmtimePreview2ShimResolver
                  {
                      AppContext.BaseDirectory,
                      Directory.GetCurrentDirectory(),
-                     Path.GetDirectoryName(typeof(global::Wasmtime.ComponentCoreExtractor).Assembly.Location)
+                     Path.GetDirectoryName(typeof(WasmtimePreview2ShimResolver).Assembly.Location)
                  })
         {
             if (string.IsNullOrWhiteSpace(startPath))

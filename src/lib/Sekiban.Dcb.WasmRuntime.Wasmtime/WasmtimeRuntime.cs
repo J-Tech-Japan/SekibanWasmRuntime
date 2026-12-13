@@ -27,7 +27,7 @@ public sealed class WasmtimeRuntime : IDisposable
     {
         var linker = new Linker(Engine);
         linker.DefineWasi();
-        linker.DefineWasiPreview2Stubs();
+        new Preview2Imports(linker).DefineWasiPreview2Stubs();
         return linker;
     }
 

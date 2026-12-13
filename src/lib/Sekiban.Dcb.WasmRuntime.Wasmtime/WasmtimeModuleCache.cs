@@ -55,7 +55,7 @@ public sealed class WasmtimeModuleCache
         try
         {
             File.WriteAllBytes(sourcePath, sourceBytes.ToArray());
-            ComponentCoreExtractor.ExtractMainModule(sourcePath, corePath);
+            WasmtimePreview2ShimResolver.ExtractMainModule(sourcePath, corePath);
             var coreBytes = File.ReadAllBytes(corePath);
             if (!WasmBinaryFormatDetector.IsCoreModule(coreBytes))
             {
@@ -93,7 +93,7 @@ public sealed class WasmtimeModuleCache
 
             try
             {
-                ComponentCoreExtractor.ExtractMainModule(path, coreModulePath);
+                WasmtimePreview2ShimResolver.ExtractMainModule(path, coreModulePath);
                 if (!WasmBinaryFormatDetector.IsCoreModuleFile(coreModulePath))
                 {
                     throw new InvalidOperationException(

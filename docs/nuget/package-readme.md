@@ -31,19 +31,13 @@ package ships its own README with the full options table.
 
 ### Wasmtime Preview Caveat
 
-`Sekiban.Dcb.WasmRuntime.Wasmtime` is a preview-only package in this release
-line. It currently depends on the `Wasmtime` package version `14.0.0` for
-runtime/native assets, with `Compile`, `Build`, and `Analyzers` excluded in the
-generated nuspec, while compiling against the managed Wasmtime source pinned in
-this repository. Treat that dependency shape as provisional until the Wasmtime
-host policy is finalized.
-
-Package inspection is required before any publish. On macOS, the inspected
-`1.0.0-preview.1` package includes `libwasmtime.dylib` under both `content/` and
-`contentFiles/any/net10.0/`; Linux and Windows package candidates must be packed
-and inspected on their release build environments so the expected native asset
-for that platform is present. Do not treat this package as stable or
-platform-complete without that inspection evidence.
+The preview host in this source tree uses `Wasmtime` 50.0.1 from NuGet for
+both managed bindings and RID-specific native libraries. Remove stale copies
+of libwasmtime when upgrading and verify the published assets on each target.
+Component extraction and WIT calls still require the separate Rust
+`wasmtime_preview2_shim` from the pinned submodule. The runtime image includes
+it. For an in-process deployment set `WASMTIME_PREVIEW2_SHIM_PATH` to its path.
+Previously published packages retain their original dependency versions.
 
 ## Install
 
