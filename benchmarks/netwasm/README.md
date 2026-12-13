@@ -218,3 +218,75 @@ Keep the original store untouched. If history is incomplete, stop migration.
 An empty legacy snapshot cannot reconstruct a missing creation event. This
 command tests fixtures and stages a local pair. It does not migrate data,
 change a default, authorize deployment or publish a package.
+
+## Offline transition and migration rehearsal
+
+Use a trusted staged pair from the preceding procedure and its SHA-256
+(primary bytes followed by fallback bytes) recorded independently at staging.
+Do not derive trust from a downloaded directory name or manifest. The command
+copies and checks both modules before execution. It needs the same shim,
+Python 3.10+ and the .NET 11 runner SDK. Run from this directory.
+
+```sh
+python3 -m unittest test_candidate test_rehearse
+python3 rehearse.py --pair "$PAIR" --pair-sha256 "$TRUSTED_PAIR_HASH" \
+  --history equipment-example.json \
+  --history-sha256 d055bd526aeb4fbb8edd9546eb0dd91f4fef0e1daf0396553a97879c8431f7fc \
+  --output equipment-rehearsal.json
+```
+
+Omit all three history/output options for just the transition check. Each
+guest starts each stream in a fresh store, resets and restores after every
+step, then continues from that state. We compare every serialized state
+between guests and pin the transcript of the G108 pair as a regression check.
+Review the state sequences and registration list before updating the digest.
+The static registration scan assumes the current DomainType.cs syntax.
+21 paths cover 11 projectors, 17 polymorphic variants and 69 steps. Of 36
+registered event names, 28 cause changes (61 steps). ReservationDetailsUpdated
+leaves the draft unchanged. Seven item/loan events have no dedicated projector
+here. We check only that they leave EquipmentTypeProjector unchanged. This
+does not demonstrate decoding, all possible branches or domain correctness.
+
+For an offline rehearsal use a complete, ordered UTF-8 JSON export in the
+example schema. Obtain the SHA-256 of the exact export bytes independently
+from the authoritative export process after reconciling source counts and
+the last equipment position. A digest computed from an unverified input
+cannot detect an upstream omission. Never start from legacy snapshots.
+Use a single partition, only EquipmentTypeCreated and EquipmentTypeUpdated,
+dense filtered sequence from 1, strictly increasing positive signed 64-bit
+source positions (gaps allowed), count and last included position (through).
+This conservative subset requires canonical lowercase nonzero UUIDs,
+nonblank names, string descriptions, both at most 1024 UTF-8 bytes, positive
+Int32 quantities and a per-reservation maximum within total stock.
+Use small synthetic inputs only. The tool buffers up to 1000 events and
+8 MiB of input and captures all states in memory. Each runner has a 180s timeout.
+
+Compare count, through, both digests and the per-ID positions and counts
+in the new file with the export. Each stateJson is the exact last guest
+snapshot, checked at every step against an independent fold preserving
+totalQuantity. Keep the output private. Creation requires hard links and
+refuses existing paths. A failure requires investigation before retrying.
+No import, concurrent-write handling or production cutover is implemented.
+Only the validated fallback can read the populated equipment snapshots.
+
+### Distribution checks still required
+
+* Check the builder's entitlement under LICENSE.txt shipped with
+  [NetWasm.Sdk 0.16.1](https://www.nuget.org/packages/NetWasm.Sdk/0.16.1)
+  (sections 4–5, including contractor rules). The 30-day first-use evaluation
+  excludes production and customer deliverables. Section 4.6 requires a
+  non-government organization with fewer than 250 employees **and** annual
+  revenue below USD 10 million, counting affiliates. Record the applicable
+  grant or commercial coverage before production builds.
+* Section 8 allows distribution of normal generated Wasm under the author's
+  terms subject to separate component licenses. Offering the compiler or
+  hosted builds to others requires separate written authorization. See the
+  [upstream explanation](https://github.com/zion-sati/NetWasm/blob/main/docs/licensing.md).
+* Review the [repository license](../../LICENSE), including redistribution
+  of terms, modification notices and managed service limitations, or document
+  separate rights. Inventory both final binaries, including linked .NET,
+  WASI, injected runtime code and application dependencies. Preserve applicable
+  license texts and third-party notices. SDK reference-pack notices under
+  NetWasm.App.Ref/0.16.1/licenses/Microsoft.NETCore.App.Ref and the SDK's
+  Mono.Cecil build-tool license alone cannot establish the linked inventory.
+  No complete notice bundle or legal approval is asserted here.

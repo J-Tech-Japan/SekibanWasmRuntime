@@ -1,0 +1,41 @@
+{
+  "count": 3,
+  "through": 21,
+  "events": [
+    {
+      "sequence": 1,
+      "position": 7,
+      "type": "EquipmentTypeCreated",
+      "payload": {
+        "equipmentTypeId": "00000000-0000-0000-0000-000000000006",
+        "name": "Screen",
+        "description": "HD",
+        "totalQuantity": 4,
+        "maxPerReservation": 2
+      }
+    },
+    {
+      "sequence": 2,
+      "position": 14,
+      "type": "EquipmentTypeCreated",
+      "payload": {
+        "equipmentTypeId": "00000000-0000-0000-0000-000000000009",
+        "name": "Camera",
+        "description": "HD",
+        "totalQuantity": 4,
+        "maxPerReservation": 2
+      }
+    },
+    {
+      "sequence": 3,
+      "position": 21,
+      "type": "EquipmentTypeUpdated",
+      "payload": {
+        "equipmentTypeId": "00000000-0000-0000-0000-000000000006",
+        "name": "画面",
+        "description": "HD",
+        "maxPerReservation": 1
+      }
+    }
+  ]
+}
