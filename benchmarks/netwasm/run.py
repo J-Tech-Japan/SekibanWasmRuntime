@@ -78,7 +78,8 @@ def compare_contracts(modules, net11):
     # Legacy serializes even active equipment as {}. Check the new schema
     # independently and compare all other snapshots against the pinned guest.
     expected = dict(results[0])
-    expected["EquipmentTypeProjector"] = results[1]["EquipmentTypeProjector"]
+    if expected["EquipmentTypeProjector"] == "{}":
+        expected["EquipmentTypeProjector"] = results[1]["EquipmentTypeProjector"]
     for value in results[1:]:
         if value != expected:
             keys = [k for k in expected.keys() | value.keys() if expected.get(k) != value.get(k)]

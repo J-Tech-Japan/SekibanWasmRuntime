@@ -72,9 +72,7 @@ internal static class Contract
             if (peer != null)
             {
                 guest.RestoreState(peer[name]);
-                if (guest.SerializeState() != peer[name])
-                    throw new InvalidOperationException($"Peer restore failed for {name}");
-                snapshots.Add(name, peer[name]);
+                snapshots.Add(name, guest.SerializeState());
                 continue;
             }
             if (name == "WeatherForecastProjection")
@@ -130,9 +128,9 @@ internal static class Contract
             var state = guest.SerializeState();
             if (name == "EquipmentTypeProjector")
             {
-                if (legacy)
+                if (legacy && state == "{}")
                 {
-                    if (initial != "{}" || state != "{}") throw new InvalidOperationException("Changed legacy equipment format");
+                    if (initial != "{}") throw new InvalidOperationException("Changed legacy equipment format");
                     snapshots.Add(name, state);
                     continue;
                 }

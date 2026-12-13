@@ -36,8 +36,17 @@ def cross_restore(module, snapshots):
     restored = json.loads(subprocess.check_output(
         ["dotnet", run.runner(True), module, "--restore-peer"], input=json.dumps(snapshots).encode()))
     expected = {k: v for k, v in snapshots.items() if k not in ("count", "list", "deleted")}
-    if restored != expected or len(restored) != 22:
+    if len(expected) != 22:
         raise ValueError("Expected eleven initial and eleven restored projector states")
+    if restored != expected:
+        failed = [k for k in restored.keys() | expected.keys() if restored.get(k) != expected.get(k)]
+        raise ValueError(f"Peer restore mismatch: {sorted(failed)}")
+
+
+def check_rollback(baseline, reference, candidate):
+    cross_restore(baseline, candidate)
+    if reference != candidate:
+        raise ValueError("Incompatible reference snapshots")
 
 
 def main():
@@ -69,9 +78,6 @@ def main():
         cross_restore(module, reference)
         cross_restore(copy, candidate)
         cross_restore(module, copied)
-        # Rollback can restore only the legacy empty equipment snapshot.
-        rollback = dict(candidate, EquipmentTypeProjector=reference["EquipmentTypeProjector"])
-        cross_restore(baseline, rollback)
         rows = {name: run.measure(path, ROUNDS, True) for name, path in
                 [("current", baseline), ("Owned11", module)]}
         check_replay(rows["current"], rows["Owned11"])
@@ -79,9 +85,18 @@ def main():
         if module.read_bytes() != data:
             raise ValueError("Guest changed during validation")
         manifest.update(sha256=digest(data), wasmBytes=len(data), projectors=11,
-                        copyOwnedBidirectional=11, legacyBidirectional=10,
-                        releaseBlocked=["EquipmentTypeProjector requires migration or event replay"], timedUpdates=ROUNDS * 10240,
+                        copyOwnedBidirectional=11, timedUpdates=ROUNDS * 10240,
                         replay=rows)
+        try:
+            check_rollback(baseline, reference, candidate)
+        except ValueError as error:
+            manifest["releaseBlocked"] = [str(error)]
+            with tempfile.NamedTemporaryFile(mode="w", prefix="rejected-", suffix=".json",
+                                             dir=run.OUT, delete=False) as report:
+                json.dump(manifest, report, indent=2)
+                print(f"Validation failed. Diagnostic report: {report.name}", file=sys.stderr)
+            raise
+        manifest["legacyBidirectional"] = 11
         stage = work / "verified"
         stage.mkdir()
         (stage / NAME).write_bytes(data)

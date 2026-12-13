@@ -151,7 +151,12 @@ directions. It compares every saved weather state hash for one warm-up and
 this fixed-cardinality replay. These are regression checks for this workload.
 Peak process RSS includes Wasmtime compilation and is recorded separately.
 
-After verification a new `artifacts/candidate-<sha256>/` directory contains
+The pinned legacy binary currently fails the active equipment rollback test.
+Expect a nonzero exit and a diagnostic rejected-*.json report under artifacts.
+The command submits the actual active snapshot to the old reader. A mismatch
+prevents staging. Use --net11 on run.py for experimental modules only.
+
+After all checks pass a new `artifacts/candidate-<sha256>/` directory contains
 only `csharp-weather-netwasm.wasm` and `manifest.json`. Existing output is
 preserved. This command neither publishes nor changes the default. Check the
 manifest against the file with `shasum -a 256`. The manifest is unsigned.
@@ -161,8 +166,8 @@ manifest against the file with `shasum -a 256`. The manifest is unsigned.
 * The checked-in guest writes {} for both empty and active equipment types.
   NetWasm guests now save the concrete active record. They exchange all eleven
   tested snapshots. The checked-in guest and Owned11 exchange ten populated
-  snapshots and the legacy empty equipment value. The manifest records this
-  as a release blocker. Never downgrade by feeding an active equipment
+  snapshots and the legacy empty equipment value. A compatible reference
+  and an event replay plan are needed before promotion. Never downgrade by feeding an active equipment
   snapshot to that old reader. Rebuild equipment projections from complete
   event history in a separate store before switching. An old {} alone cannot
   distinguish a missing record from an active record or recover its fields.

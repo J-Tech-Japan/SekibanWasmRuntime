@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -41,6 +42,19 @@ class CandidateTests(unittest.TestCase):
         ]):
             with self.assertRaisesRegex(ValueError, "count"):
                 run.compare_contracts(["reference", "new"], True)
+
+    def test_rollback_submits_active_equipment_and_rejects_empty_result(self):
+        equipment = "EquipmentTypeProjector"
+        baseline = {str(i): "{}" for i in range(21)}
+        baseline[equipment] = "{}"
+        active = dict(baseline)
+        active[equipment] = '{"name":"Screen","totalQuantity":4}'
+        with patch("candidate.subprocess.check_output", return_value=json.dumps(baseline)) as restore:
+            with self.assertRaisesRegex(ValueError, equipment):
+                candidate.check_rollback("legacy", baseline, active)
+            self.assertEqual(active, json.loads(restore.call_args.kwargs["input"]))
+        with patch("candidate.subprocess.check_output", return_value=json.dumps(active)):
+            candidate.check_rollback("compatible", active, active)
 
     def test_incomplete_restore(self):
         with patch("candidate.subprocess.check_output", return_value=b'{}'):
