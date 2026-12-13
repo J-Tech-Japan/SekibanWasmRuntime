@@ -5,9 +5,9 @@ using System.Text.Json;
 using Sekiban.Dcb.WasmRuntime.Wasmtime;
 using Wasmtime;
 
-if (args[1] == "--check")
+if (args[1] is "--check" or "--check-legacy" or "--restore-peer")
 {
-    Contract.Check(args[0]);
+    Contract.Check(args[0], args[1] == "--restore-peer", args[1] == "--check-legacy");
     return;
 }
 

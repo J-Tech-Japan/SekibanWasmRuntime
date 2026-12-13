@@ -102,11 +102,10 @@ Find the adapted module at `artifacts/Full/projection.wasm` and results in
 `artifacts/full-5x10.json` for the default counts. The size comparison includes
 the different module formats. It does not isolate the effect of GC.
 
-A separate process checks each module before timing. It compares initial snapshots
-for all eleven projector kinds, exercises the batch export directly, checks filtered
-count and list queries, and compares mutation and snapshot restoration for weather
-list, weather tag and room tag. Other tag transitions and invalid inputs are
-outside this smoke test. The timed workload remains single-event weather updates.
+A separate process checks each module before timing. It checks initial snapshots and representative mutations for all eleven
+projector kinds, exercises the batch export directly and checks filtered count
+and list queries. Equipment snapshots have a legacy limitation described below.
+These checks cover selected transitions and valid inputs. The timed workload remains single-event weather updates.
 
 Full links the internal guest source, including the AOT event registrations and
 payload binder. The NETWASM_BENCHMARK build uses WIT entry points, skips the
@@ -135,3 +134,43 @@ filtered count and restores the previous JSON snapshot.
 
 Use artifacts/Copy11/projection.wasm and artifacts/Owned11/projection.wasm
 for other workloads. The default report is artifacts/net11-5x10.json.
+
+## Internal candidate validation
+
+Use a clean checkout and the .NET 11 prerequisites above. Run
+`python3 benchmarks/netwasm/candidate.py` separately from any other build.
+The command pins the checked-in reference by SHA-256. Running the normal
+C# Wasm build first can replace that file. Use a fresh checkout in that case.
+Run the negative checks from this directory with `python3 -m unittest test_candidate`.
+
+The command builds Copy11 and Owned11 in temporary output directories, checks
+the nine ABI functions, and transfers snapshots into fresh stores in both
+directions. It compares every saved weather state hash for one warm-up and
+100 measured rounds of 10,240 updates. The provisional local budgets are
+5 MiB for the adapted binary and 32 MiB for sampled linear capacity during
+this fixed-cardinality replay. These are regression checks for this workload.
+Peak process RSS includes Wasmtime compilation and is recorded separately.
+
+After verification a new `artifacts/candidate-<sha256>/` directory contains
+only `csharp-weather-netwasm.wasm` and `manifest.json`. Existing output is
+preserved. This command neither publishes nor changes the default. Check the
+manifest against the file with `shasum -a 256`. The manifest is unsigned.
+
+### Compatibility limits before release
+
+* The checked-in guest writes {} for both empty and active equipment types.
+  NetWasm guests now save the concrete active record. They exchange all eleven
+  tested snapshots. The checked-in guest and Owned11 exchange ten populated
+  snapshots and the legacy empty equipment value. The manifest records this
+  as a release blocker. Never downgrade by feeding an active equipment
+  snapshot to that old reader. Rebuild equipment projections from complete
+  event history in a separate store before switching. An old {} alone cannot
+  distinguish a missing record from an active record or recover its fields.
+* For reservations, approvals, user access and user directory, the NetWasm
+  reader selects a concrete source-generated JSON type from the projector
+  kind and existing $type field. Test coverage includes an initial and a
+  populated state per kind. More transitions, malformed input handling, and
+  metadata-dependent projections still require validation before rollout.
+* Review the [NetWasm license and notices](https://github.com/zion-sati/NetWasm/blob/main/docs/licensing.md)
+  for the intended build and distribution model. The candidate contains no
+  compiler package. No package publishing or hosted build access is enabled.
