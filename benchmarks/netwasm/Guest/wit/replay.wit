@@ -1,0 +1,9 @@
+package probe:weather@1.0.0;
+world replay {
+ export alloc: func(size: s32) -> s32;
+ export dealloc: func(ptr: s32, size: s32);
+ export create-instance: func(ptr: s32, size: s32) -> s32;
+ export apply-event: func(id: s32, k: s32, kl: s32, v: s32, vl: s32);
+ export serialize-state: func(id: s32) -> s64;
+ export restore-state: func(id: s32, ptr: s32, size: s32);
+}
