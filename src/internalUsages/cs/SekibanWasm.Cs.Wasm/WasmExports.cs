@@ -254,7 +254,7 @@ public static class WasmExports
                 instance.TagState, DomainJsonContext.Default.UserDirectoryState),
             ProjectorKind.UserMonthlyReservationTag => SerializeTagState<UserMonthlyReservationState>(
                 instance.TagState, DomainJsonContext.Default.UserMonthlyReservationState),
-#if NETWASM_BENCHMARK
+#if NETWASM_BENCHMARK || EQUIPMENT_ROLLBACK_READER
             // The legacy abstract record serializes every active equipment type as {}.
             ProjectorKind.EquipmentTypeTag => instance.TagState is EquipmentTypeState.EquipmentTypeActive active
                 ? JsonSerializer.Serialize(active, DomainJsonContext.Default.EquipmentTypeActive)
@@ -337,7 +337,7 @@ public static class WasmExports
                     DomainJsonContext.Default.UserMonthlyReservationState);
                 break;
             case ProjectorKind.EquipmentTypeTag:
-#if NETWASM_BENCHMARK
+#if NETWASM_BENCHMARK || EQUIPMENT_ROLLBACK_READER
                 instance.TagState = json == "{}" ? EquipmentTypeState.Empty :
                     DeserializeTagState(json, DomainJsonContext.Default.EquipmentTypeActive);
 #else

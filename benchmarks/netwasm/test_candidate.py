@@ -16,6 +16,32 @@ class CandidateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "pinned"):
                 candidate.check_reference(path)
 
+    def test_only_distinct_components_as_reader(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "reader.wasm"
+            path.write_bytes(bytes.fromhex("0061736d01000000"))
+            with self.assertRaises(ValueError):
+                candidate.reader_bytes(path)
+            path.write_bytes(bytes.fromhex("0061736d0d000100"))
+            with patch.object(candidate, "REFERENCE", candidate.digest(path.read_bytes())):
+                with self.assertRaises(ValueError):
+                    candidate.reader_bytes(path)
+
+    def test_paired_mode_requires_only_the_known_legacy_failure(self):
+        with patch.object(candidate, "check_rollback") as rollback:
+            with self.assertRaisesRegex(ValueError, "behavior changed"):
+                candidate.confirm_legacy_limit("legacy", {}, {})
+            rollback.side_effect = candidate.RestoreMismatch(["RoomProjector", "EquipmentTypeProjector"])
+            with self.assertRaises(candidate.RestoreMismatch):
+                candidate.confirm_legacy_limit("legacy", {}, {})
+            rollback.side_effect = candidate.RestoreMismatch(["EquipmentTypeProjector"])
+            self.assertEqual(["EquipmentTypeProjector"], candidate.confirm_legacy_limit("legacy", {}, {}))
+
+    def test_reader_cannot_differ_on_equipment(self):
+        with patch("candidate.subprocess.check_output", return_value=b'{"EquipmentTypeProjector":"{}"}'):
+            with self.assertRaisesRegex(ValueError, "Different rollback"):
+                candidate.validate_reader("reader", "module", {}, {"EquipmentTypeProjector": "active"}, {})
+
     def test_replay_limits(self):
         def row():
             return {"samples": [{"hash": str(i), "linearBytes": 1024} for i in range(candidate.ROUNDS + 1)]}

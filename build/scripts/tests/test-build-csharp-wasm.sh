@@ -75,7 +75,7 @@ assert_contains "docker run uses --platform linux/amd64" "$SCRIPT_CONTENT" "--pl
 
 # Test 6: SDK version validation in Docker
 echo "[Test: SDK version validation]"
-assert_contains "REQUIRED_SDK_PREFIX defined" "$SCRIPT_CONTENT" 'REQUIRED_SDK_PREFIX="10.0.1"'
+assert_contains "REQUIRED_SDK_PREFIX defined" "$SCRIPT_CONTENT" 'REQUIRED_SDK_PREFIX="10.0."'
 assert_contains "dotnet --info in container" "$SCRIPT_CONTENT" "dotnet --info"
 assert_contains "dotnet --list-sdks validation" "$SCRIPT_CONTENT" "dotnet --list-sdks"
 
