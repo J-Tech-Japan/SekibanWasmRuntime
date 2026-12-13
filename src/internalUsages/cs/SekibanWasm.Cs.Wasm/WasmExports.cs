@@ -254,8 +254,15 @@ public static class WasmExports
                 instance.TagState, DomainJsonContext.Default.UserDirectoryState),
             ProjectorKind.UserMonthlyReservationTag => SerializeTagState<UserMonthlyReservationState>(
                 instance.TagState, DomainJsonContext.Default.UserMonthlyReservationState),
+#if NETWASM_BENCHMARK
+            // The legacy abstract record serializes every active equipment type as {}.
+            ProjectorKind.EquipmentTypeTag => instance.TagState is EquipmentTypeState.EquipmentTypeActive active
+                ? JsonSerializer.Serialize(active, DomainJsonContext.Default.EquipmentTypeActive)
+                : "{}",
+#else
             ProjectorKind.EquipmentTypeTag => SerializeTagState(
                 instance.TagState, DomainJsonContext.Default.EquipmentTypeState),
+#endif
             _ => "{}"
         };
 
@@ -286,12 +293,20 @@ public static class WasmExports
                     DomainJsonContext.Default.RoomState);
                 break;
             case ProjectorKind.ReservationTag:
+#if NETWASM_BENCHMARK
+                instance.TagState = RestoreVariant(json, instance.Kind);
+#else
                 instance.TagState = DeserializeTagState(json,
                     DomainJsonContext.Default.ReservationState);
+#endif
                 break;
             case ProjectorKind.ApprovalRequestTag:
+#if NETWASM_BENCHMARK
+                instance.TagState = RestoreVariant(json, instance.Kind);
+#else
                 instance.TagState = DeserializeTagState(json,
                     DomainJsonContext.Default.ApprovalRequestState);
+#endif
                 break;
             case ProjectorKind.RoomReservationsTag:
                 instance.TagState = DeserializeTagState(json,
@@ -302,20 +317,33 @@ public static class WasmExports
                     DomainJsonContext.Default.RoomDailyActivityState);
                 break;
             case ProjectorKind.UserAccessTag:
+#if NETWASM_BENCHMARK
+                instance.TagState = RestoreVariant(json, instance.Kind);
+#else
                 instance.TagState = DeserializeTagState(json,
                     DomainJsonContext.Default.UserAccessState);
+#endif
                 break;
             case ProjectorKind.UserDirectoryTag:
+#if NETWASM_BENCHMARK
+                instance.TagState = RestoreVariant(json, instance.Kind);
+#else
                 instance.TagState = DeserializeTagState(json,
                     DomainJsonContext.Default.UserDirectoryState);
+#endif
                 break;
             case ProjectorKind.UserMonthlyReservationTag:
                 instance.TagState = DeserializeTagState(json,
                     DomainJsonContext.Default.UserMonthlyReservationState);
                 break;
             case ProjectorKind.EquipmentTypeTag:
+#if NETWASM_BENCHMARK
+                instance.TagState = json == "{}" ? EquipmentTypeState.Empty :
+                    DeserializeTagState(json, DomainJsonContext.Default.EquipmentTypeActive);
+#else
                 instance.TagState = DeserializeTagState(json,
                     DomainJsonContext.Default.EquipmentTypeState);
+#endif
                 break;
             default:
                 instance.TagState = new EmptyTagStatePayload();
@@ -548,6 +576,56 @@ public static class WasmExports
             return "{}";
         return JsonSerializer.Serialize((T)tagState, typeInfo);
     }
+
+#if NETWASM_BENCHMARK
+    // NetWasm 0.16.1 writes the $type discriminator but cannot restore the
+    // abstract records through the polymorphic System.Text.Json reader.
+    private static ITagStatePayload RestoreVariant(string json, ProjectorKind kind)
+    {
+        if (string.IsNullOrWhiteSpace(json) || json == "{}") return new EmptyTagStatePayload();
+        using var doc = JsonDocument.Parse(json);
+        var type = doc.RootElement.GetProperty("$type").GetString();
+        var context = DomainJsonContext.Default;
+        return (kind, type) switch
+        {
+            (ProjectorKind.ReservationTag, nameof(ReservationState.ReservationEmpty)) =>
+                DeserializeTagState(json, context.ReservationEmpty),
+            (ProjectorKind.ReservationTag, nameof(ReservationState.ReservationDraft)) =>
+                DeserializeTagState(json, context.ReservationDraft),
+            (ProjectorKind.ReservationTag, nameof(ReservationState.ReservationHeld)) =>
+                DeserializeTagState(json, context.ReservationHeld),
+            (ProjectorKind.ReservationTag, nameof(ReservationState.ReservationConfirmed)) =>
+                DeserializeTagState(json, context.ReservationStateConfirmed),
+            (ProjectorKind.ReservationTag, nameof(ReservationState.ReservationCancelled)) =>
+                DeserializeTagState(json, context.ReservationStateCancelled),
+            (ProjectorKind.ReservationTag, nameof(ReservationState.ReservationRejected)) =>
+                DeserializeTagState(json, context.ReservationStateRejected),
+            (ProjectorKind.ReservationTag, nameof(ReservationState.ReservationExpired)) =>
+                DeserializeTagState(json, context.ReservationExpired),
+            (ProjectorKind.ApprovalRequestTag, nameof(ApprovalRequestState.ApprovalRequestEmpty)) =>
+                DeserializeTagState(json, context.ApprovalRequestEmpty),
+            (ProjectorKind.ApprovalRequestTag, nameof(ApprovalRequestState.ApprovalRequestPending)) =>
+                DeserializeTagState(json, context.ApprovalRequestPending),
+            (ProjectorKind.ApprovalRequestTag, nameof(ApprovalRequestState.ApprovalRequestApproved)) =>
+                DeserializeTagState(json, context.ApprovalRequestApproved),
+            (ProjectorKind.ApprovalRequestTag, nameof(ApprovalRequestState.ApprovalRequestRejected)) =>
+                DeserializeTagState(json, context.ApprovalRequestRejected),
+            (ProjectorKind.UserAccessTag, nameof(UserAccessState.UserAccessEmpty)) =>
+                DeserializeTagState(json, context.UserAccessEmpty),
+            (ProjectorKind.UserAccessTag, nameof(UserAccessState.UserAccessActive)) =>
+                DeserializeTagState(json, context.UserAccessActive),
+            (ProjectorKind.UserAccessTag, nameof(UserAccessState.UserAccessDeactivated)) =>
+                DeserializeTagState(json, context.UserAccessStateDeactivated),
+            (ProjectorKind.UserDirectoryTag, nameof(UserDirectoryState.UserDirectoryEmpty)) =>
+                DeserializeTagState(json, context.UserDirectoryEmpty),
+            (ProjectorKind.UserDirectoryTag, nameof(UserDirectoryState.UserDirectoryActive)) =>
+                DeserializeTagState(json, context.UserDirectoryActive),
+            (ProjectorKind.UserDirectoryTag, nameof(UserDirectoryState.UserDirectoryDeactivated)) =>
+                DeserializeTagState(json, context.UserDirectoryDeactivated),
+            _ => throw new JsonException("Unexpected snapshot type for projector")
+        };
+    }
+#endif
 
     private static ITagStatePayload DeserializeTagState<T>(string? json,
         System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> typeInfo) where T : ITagStatePayload

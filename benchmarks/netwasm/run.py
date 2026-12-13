@@ -9,6 +9,7 @@ import re
 from statistics import median
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "artifacts"
@@ -51,24 +52,48 @@ def adapt(module, output, full=False):
     subprocess.run(["wasm-tools", "validate", output], check=True)
 
 
-def build(full, net11):
+def build_runner(net11):
     sdk = ROOT / "net11" if net11 else ROOT
     flags = ["-p:BenchmarkNet11=true"] if net11 else []
     subprocess.run(["dotnet", "build", ROOT / "Runner", "-c", "Release", *flags], cwd=sdk, check=True)
+
+
+def publish_full(name, dest, net11):
+    sdk = ROOT / "net11" if net11 else ROOT
+    flags = ["-p:BenchmarkNet11=true"] if net11 else []
+    owned = "true" if name == "Owned11" else "false"
+    subprocess.run(["dotnet", "publish", ROOT / "Full", "-c", "Release", "-t:Rebuild",
+                    *flags, "-p:OwnedForecasts=" + owned, "-p:NetWasmGarbageCollector=NetWasm",
+                    "-o", dest], cwd=sdk, check=True)
+    module = dest / "projection.wasm"
+    adapt(dest / "Full.wasm", module, full=True)
+    return module
+
+
+def compare_contracts(modules, net11):
+    results = []
+    for index, module in enumerate(modules):
+        mode = "--check-legacy" if index == 0 else "--check"
+        results.append(json.loads(subprocess.check_output(["dotnet", runner(net11), module, mode])))
+    # Legacy serializes even active equipment as {}. Check the new schema
+    # independently and compare all other snapshots against the pinned guest.
+    expected = dict(results[0])
+    if expected["EquipmentTypeProjector"] == "{}":
+        expected["EquipmentTypeProjector"] = results[1]["EquipmentTypeProjector"]
+    for value in results[1:]:
+        if value != expected:
+            keys = [k for k in expected.keys() | value.keys() if expected.get(k) != value.get(k)]
+            raise ValueError(f"Projection, batch or query mismatch: {sorted(keys)}")
+    return results
+
+
+def build(full, net11):
+    build_runner(net11)
     variants = {"current": BASE}
     if full or net11:
         for name in (["Copy11", "Owned11"] if net11 else ["Full"]):
-            dest = OUT / name
-            owned = "true" if name == "Owned11" else "false"
-            subprocess.run(["dotnet", "publish", ROOT / "Full", "-c", "Release", "-t:Rebuild",
-                            *flags, "-p:OwnedForecasts=" + owned, "-p:NetWasmGarbageCollector=NetWasm",
-                            "-o", dest], cwd=sdk, check=True)
-            variants[name] = dest / "projection.wasm"
-            adapt(dest / "Full.wasm", variants[name], full=True)
-        results = [json.loads(subprocess.check_output(["dotnet", runner(net11), module, "--check"]))
-                   for module in variants.values()]
-        if any(value != results[0] for value in results[1:]):
-            raise ValueError("Projection, batch or query mismatch")
+            variants[name] = publish_full(name, OUT / name, net11)
+        compare_contracts(variants.values(), net11)
         return variants
     for gc in ["Compact", "NetWasm", "NetWasmGen"]:
         dest = OUT / gc
@@ -81,7 +106,7 @@ def build(full, net11):
 
 def measure(module, rounds, net11):
     # wait4 supplies this child's high-water mark, independent of prior compiler runs.
-    with (OUT / "runner.json").open("w+") as stream:
+    with tempfile.TemporaryFile(mode="w+") as stream:
         with subprocess.Popen(["dotnet", runner(net11), module, str(rounds)], stdout=stream) as proc:
             _, status, usage = os.wait4(proc.pid, 0)
             proc.returncode = os.waitstatus_to_exitcode(status)
