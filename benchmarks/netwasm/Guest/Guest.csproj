@@ -1,0 +1,17 @@
+<Project Sdk="NetWasm.Sdk/0.16.1">
+  <PropertyGroup>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <OutputType>CoreModule</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <NetWasmWorld>probe:weather@1.0.0/replay</NetWasmWorld>
+    <NetWasmWitPath>$(MSBuildProjectDirectory)/wit</NetWasmWitPath>
+    <WeatherPath>../../../src/internalUsages/cs/SekibanWasm.Cs.Domain/Weather</WeatherPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <NetWasmWit Include="wit/replay.wit" World="$(NetWasmWorld)" Namespace="Probe" />
+    <PackageReference Include="Sekiban.Dcb.WithoutResult" />
+    <Compile Include="$(WeatherPath)/WeatherForecastCreated.cs;$(WeatherPath)/WeatherForecastLocationUpdated.cs;$(WeatherPath)/WeatherForecastDeleted.cs;$(WeatherPath)/WeatherForecastItem.cs;$(WeatherPath)/WeatherForecastMultiProjection.cs" />
+  </ItemGroup>
+</Project>
