@@ -73,9 +73,14 @@ The current Sekiban.Dcb baseline is `10.24.2`. <!-- release-lane: current-dcb-ve
 Package metadata and package README content are maintained in
 [`docs/nuget/package-readme.md`](docs/nuget/package-readme.md). The same ELv2
 usage boundary described above applies to all SekibanWasmRuntime packages.
-The Wasmtime preview package currently exposes a `Wasmtime` `14.0.0`
-runtime/native asset dependency in its generated nuspec while compiling against
-the managed Wasmtime source pinned in this repository.
+The preview host in this source tree uses `Wasmtime` 50.0.1 from NuGet for
+both managed bindings and RID-specific native libraries. Remove stale copies
+of libwasmtime when upgrading and verify the published assets on each target.
+Component extraction and WIT calls still require the separate Rust
+`wasmtime_preview2_shim` from the pinned submodule. The runtime image includes
+it. For an in-process deployment set `WASMTIME_PREVIEW2_SHIM_PATH` to its path.
+Previously published packages retain their original dependency versions.
+
 Preview version, changelog, migration-note, and release evidence rules are
 defined in
 [`docs/release/versioning-and-changelog.md`](docs/release/versioning-and-changelog.md),

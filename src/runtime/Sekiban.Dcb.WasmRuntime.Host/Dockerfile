@@ -25,34 +25,15 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# wasmtime-dotnet downloads its native runtime as a .tar.xz and extracts it with
-# `xz` during the build (see external/wasmtime-dotnet/src/Wasmtime.csproj). The
-# .NET SDK image does not ship xz, so without it the extraction silently produces
-# nothing and the build fails with MSB3030 (libwasmtime.so not found).
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends xz-utils \
-    && rm -rf /var/lib/apt/lists/*
-
 COPY . .
 
-# Build wasmtime-dotnet on its own first so its native library is downloaded and
-# extracted into obj/. Its DownloadWasmtime target runs
-# BeforeTargets="DispatchToInnerBuilds", which only fires for the multi-targeting
-# top-level build. `dotnet publish` of the host builds Wasmtime.csproj as a
-# transitive ProjectReference for a single TFM, skips DispatchToInnerBuilds, and
-# would otherwise fail with MSB3030 because libwasmtime.so was never downloaded.
-RUN dotnet build external/wasmtime-dotnet/src/Wasmtime.csproj -c Release
-
+# Publish for the build leg's Linux RID so NuGet places libwasmtime.so beside the host.
 RUN dotnet publish src/runtime/Sekiban.Dcb.WasmRuntime.Host/Sekiban.Dcb.WasmRuntime.Host.csproj \
-    -c Release \
+    -c Release --use-current-runtime --self-contained false \
     -o /app/publish \
     /p:UseAppHost=false
 
-# Fail closed early if the Wasmtime native asset for THIS build platform is
-# missing from the publish output or is the wrong architecture. wasmtime-dotnet's
-# CopyWasmtimeLibrary target copies only the build host's libwasmtime.so to the
-# output root (its Copy condition keys off the build OSArchitecture), so this
-# assertion runs per Buildx platform leg. ELF e_machine: 0x3e = x86-64,
+# Verify the native asset for each Buildx leg. ELF e_machine: 0x3e = x86-64,
 # 0xb7 = AArch64. TARGETARCH is populated by BuildKit for `--platform` builds;
 # fall back to the Debian arch for a plain single-platform build.
 ARG TARGETARCH
