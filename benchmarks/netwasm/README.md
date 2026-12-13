@@ -115,3 +115,23 @@ sortable IDs. The current projectors use the event payload and the weather list
 ignores the domain and safe window arguments. Recheck these assumptions before
 changing any projector. This is an opt-in benchmark and does not establish
 production compatibility or change the default artifact.
+
+## .NET 11 and guest-owned weather state
+
+Run `python3 benchmarks/netwasm/run.py --net11` with the .NET 11 SDK and runtime
+installed. The local net11/global.json selects the SDK for this mode only.
+The runner targets net11.0 and the guest entry assembly targets net11.0-netwasm.
+Referenced domain and Wasmtime libraries still target net10.0. The standalone
+module uses NetWasm GC regardless of the host runtime's garbage collector.
+
+Compare the checked-in guest, Copy11 and Owned11 with the same .NET 11 runner.
+Both new guests build from Full with all nine exports. Only Owned11 defines
+OWNED_FORECASTS. Its weather list instance owns a dictionary created at
+initialization or reconstructed from JSON. No prior object escapes to the
+host. Each event updates that dictionary in place. Do not use ApplyOwned with
+shared state or retained object snapshots. Ordinary Project calls keep their
+copy semantics. The contract check also deletes a forecast, verifies the
+filtered count and restores the previous JSON snapshot.
+
+Use artifacts/Copy11/projection.wasm and artifacts/Owned11/projection.wasm
+for other workloads. The default report is artifacts/net11-5x10.json.

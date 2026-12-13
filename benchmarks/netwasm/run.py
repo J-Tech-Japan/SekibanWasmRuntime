@@ -12,8 +12,12 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "artifacts"
-RUNNER = ROOT / "Runner/bin/Release/net10.0/Runner.dll"
 BASE = ROOT / "../../src/internalUsages/cs/modules/csharp-weather.wasm"
+
+
+def runner(net11):
+    framework = "net11.0" if net11 else "net10.0"
+    return ROOT / "Runner/bin/Release" / framework / "Runner.dll"
 
 
 def adapt(module, output, full=False):
@@ -47,18 +51,23 @@ def adapt(module, output, full=False):
     subprocess.run(["wasm-tools", "validate", output], check=True)
 
 
-def build(full):
-    subprocess.run(["dotnet", "build", "Runner", "-c", "Release"], check=True)
+def build(full, net11):
+    sdk = ROOT / "net11" if net11 else ROOT
+    flags = ["-p:BenchmarkNet11=true"] if net11 else []
+    subprocess.run(["dotnet", "build", ROOT / "Runner", "-c", "Release", *flags], cwd=sdk, check=True)
     variants = {"current": BASE}
-    if full:
-        dest = OUT / "Full"
-        subprocess.run(["dotnet", "publish", "Full", "-c", "Release", "-t:Rebuild",
-                        "-p:NetWasmGarbageCollector=NetWasm", "-o", dest], check=True)
-        variants["Full"] = dest / "projection.wasm"
-        adapt(dest / "Full.wasm", variants["Full"], full=True)
-        results = [json.loads(subprocess.check_output(["dotnet", RUNNER, module, "--check"]))
+    if full or net11:
+        for name in (["Copy11", "Owned11"] if net11 else ["Full"]):
+            dest = OUT / name
+            owned = "true" if name == "Owned11" else "false"
+            subprocess.run(["dotnet", "publish", ROOT / "Full", "-c", "Release", "-t:Rebuild",
+                            *flags, "-p:OwnedForecasts=" + owned, "-p:NetWasmGarbageCollector=NetWasm",
+                            "-o", dest], cwd=sdk, check=True)
+            variants[name] = dest / "projection.wasm"
+            adapt(dest / "Full.wasm", variants[name], full=True)
+        results = [json.loads(subprocess.check_output(["dotnet", runner(net11), module, "--check"]))
                    for module in variants.values()]
-        if results[0] != results[1]:
+        if any(value != results[0] for value in results[1:]):
             raise ValueError("Projection, batch or query mismatch")
         return variants
     for gc in ["Compact", "NetWasm", "NetWasmGen"]:
@@ -70,10 +79,10 @@ def build(full):
     return variants
 
 
-def measure(module, rounds):
+def measure(module, rounds, net11):
     # wait4 supplies this child's high-water mark, independent of prior compiler runs.
     with (OUT / "runner.json").open("w+") as stream:
-        with subprocess.Popen(["dotnet", RUNNER, module, str(rounds)], stdout=stream) as proc:
+        with subprocess.Popen(["dotnet", runner(net11), module, str(rounds)], stdout=stream) as proc:
             _, status, usage = os.wait4(proc.pid, 0)
             proc.returncode = os.waitstatus_to_exitcode(status)
             if proc.returncode:
@@ -88,18 +97,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--processes", type=int, default=5)
     parser.add_argument("--rounds", type=int, default=10)
-    parser.add_argument("--full", action="store_true", help="Compare the internal guest using NetWasm GC")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--net11", action="store_true", help="Compare copied and owned guest state on .NET 11")
+    modes.add_argument("--full", action="store_true", help="Compare the internal guest using NetWasm GC")
     args = parser.parse_args()
     if min(args.processes, args.rounds) < 1 or sys.platform not in ("darwin", "linux"):
         parser.error("Use positive counts on Linux or macOS")
     os.chdir(ROOT)
-    variants = build(args.full)
+    variants = build(args.full, args.net11)
     names = list(variants)
     runs = {name: [] for name in names}
     reference = None
     for i in range(args.processes):
         for name in names:
-            row = measure(variants[name], args.rounds)
+            row = measure(variants[name], args.rounds, args.net11)
             hashes = [s["hash"] for s in row["samples"]]
             if reference is None:
                 reference = hashes
@@ -122,7 +133,7 @@ def main():
         compressed = len(gzip.compress(data, compresslevel=9, mtime=0))
         sizes[name] = {"wasmBytes": len(data), "gzipBytes": compressed}
         print(f"{name:12} {len(data):11} {compressed:12}")
-    prefix = "full" if args.full else "results"
+    prefix = "net11" if args.net11 else "full" if args.full else "results"
     report = OUT / f"{prefix}-{args.processes}x{args.rounds}.json"
     report.write_text(json.dumps({"sha256": digest, "sizes": sizes, "runs": runs}, indent=2) + "\n")
     print(report)
