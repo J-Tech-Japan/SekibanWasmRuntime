@@ -92,3 +92,26 @@ It excludes the .NET host, native runtime and any container layers.
 The adapter adds 180 bytes to each pinned SDK output in this run. The size
 difference from the baseline includes the reduced feature set. Compare builds
 with identical exports before estimating savings for an existing application.
+
+## Internal C# guest with NetWasm GC
+
+Initialize both submodules (including submodules/Sekiban), then run
+`python3 benchmarks/netwasm/run.py --full`. This compares only the checked-in
+component and a NetWasm GC core module with all nine projection ABI functions.
+Find the adapted module at `artifacts/Full/projection.wasm` and results in
+`artifacts/full-5x10.json` for the default counts. The size comparison includes
+the different module formats. It does not isolate the effect of GC.
+
+A separate process checks each module before timing. It compares initial snapshots
+for all eleven projector kinds, exercises the batch export directly, checks filtered
+count and list queries, and compares mutation and snapshot restoration for weather
+list, weather tag and room tag. Other tag transitions and invalid inputs are
+outside this smoke test. The timed workload remains single-event weather updates.
+
+Full links the internal guest source, including the AOT event registrations and
+payload binder. The NETWASM_BENCHMARK build uses WIT entry points, skips the
+unused projector and tag registries and supplies empty event metadata IDs and
+sortable IDs. The current projectors use the event payload and the weather list
+ignores the domain and safe window arguments. Recheck these assumptions before
+changing any projector. This is an opt-in benchmark and does not establish
+production compatibility or change the default artifact.

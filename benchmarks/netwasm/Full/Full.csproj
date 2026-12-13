@@ -1,0 +1,19 @@
+<Project Sdk="NetWasm.Sdk/0.16.1">
+  <PropertyGroup>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <OutputType>CoreModule</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NetWasmGarbageCollector>NetWasm</NetWasmGarbageCollector>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);NETWASM_BENCHMARK</DefineConstants>
+    <IsPackable>false</IsPackable>
+    <NetWasmWorld>probe:weather@1.0.0/replay</NetWasmWorld>
+    <NetWasmWitPath>$(MSBuildProjectDirectory)/wit</NetWasmWitPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <NetWasmWit Include="wit/replay.wit" World="$(NetWasmWorld)" Namespace="Probe" />
+    <Compile Include="../../../src/internalUsages/cs/SekibanWasm.Cs.Wasm/WasmExports.cs;../../../src/internalUsages/cs/SekibanWasm.Cs.Wasm/WasmJsonContext.cs" />
+    <ProjectReference Include="../../../src/internalUsages/cs/SekibanWasm.Cs.Domain/SekibanWasm.Cs.Domain.csproj" />
+  </ItemGroup>
+</Project>
