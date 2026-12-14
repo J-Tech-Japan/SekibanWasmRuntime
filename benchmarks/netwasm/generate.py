@@ -1,6 +1,6 @@
 """Generate disposable NetWasm profiles. Run from benchmarks/netwasm."""
 import argparse
-import json
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -14,19 +14,9 @@ GENERATOR = run.ROOT / "Generator/bin/Release/net10.0/Generator.dll"
 
 def build(profile, directory, config=CONFIG):
     project = directory / profile
-    subprocess.run(["dotnet", GENERATOR, config, profile, project], check=True)
-    output = directory / (profile + "-out")
-    subprocess.run(["dotnet", "publish", project, "-c", "Release", "-o", output],
-                   cwd=run.ROOT / "net11", check=True)
-    assets = json.loads((project / "obj/project.assets.json").read_bytes())
-    if any(p.lower().startswith("microsoft.codeanalysis") for p in assets["libraries"]):
-        raise ValueError("Roslyn dependency in guest")
-    adapted = output / "adapted.wasm"
-    run.adapt(output / "Generated.wasm", adapted, full=profile in ("query", "multi"),
-              batch=profile == "batch")
+    subprocess.run(["dotnet", GENERATOR, config, profile, project, "--build"], check=True)
     module = directory / (profile + ".wasm")
-    subprocess.run(["wasm-tools", "strip", "--all", adapted, "-o", module], check=True)
-    subprocess.run(["wasm-tools", "validate", module], check=True)
+    shutil.copyfile(project / "projection.wasm", module)
     return module
 
 

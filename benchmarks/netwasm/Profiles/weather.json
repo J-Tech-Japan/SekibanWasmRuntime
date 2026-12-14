@@ -4,6 +4,7 @@
   "Projection": "WeatherForecastMultiProjection",
   "Export": "WeatherForecastProjection",
   "Models": ["WeatherForecastItem"],
+  "PayloadOnly": true,
   "Owned": true,
   "QueryAdapter": "WeatherQueries.cs",
   "TagProjector": "WeatherForecastProjector",

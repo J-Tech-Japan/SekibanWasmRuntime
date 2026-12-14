@@ -1,0 +1,8 @@
+{
+  "Source": ".",
+  "Namespace": "Demo.Stock",
+  "Projection": "StockProjection",
+  "Export": "StockProjection",
+  "PayloadOnly": true,
+  "Models": []
+}
