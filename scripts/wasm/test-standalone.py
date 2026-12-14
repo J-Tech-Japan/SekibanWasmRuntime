@@ -1,9 +1,11 @@
 """Run a relocated stock publish on loopback, without cloud or a database server."""
+import base64
 import json
 import os
 from pathlib import Path
 import shutil
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -12,7 +14,7 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 
-def check(folder, args, initial):
+def check(folder, args, initial, saved_id):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         url = f"http://127.0.0.1:{sock.getsockname()[1]}"
@@ -25,6 +27,10 @@ def check(folder, args, initial):
 
     env = dict(os.environ, ASPNETCORE_URLS=url, SEKIBAN_STORAGE_PROVIDER="sqlite",
                SEKIBAN_SQLITE_PATH=str(folder / "events.db"))
+    # Do not write the test commit to a configured external SQLite file.
+    env = {key: value for key, value in env.items()
+           if not key.lower().startswith(("connectionstrings", "sekiban:", "sekiban__"))}
+    env["SEKIBAN_SERVICE_ID"] = "stock-smoke"
     env.pop("WASMTIME_PREVIEW2_SHIM_PATH", None)
     with subprocess.Popen([folder / "run.sh", *args], cwd=folder.parent, env=env) as child:
         try:
@@ -32,12 +38,24 @@ def check(folder, args, initial):
                 if child.poll() is not None:
                     raise RuntimeError("Runtime stopped during startup")
                 try:
-                    request("/health")
+                    request("/ready")
                     break
                 except URLError:
                     time.sleep(.25)
             else:
                 raise RuntimeError("Runtime did not start")
+
+            # Exercise the durable store separately from the transient instance API.
+            tag = "Stock:12345678-1234-1234-1234-123456789012"
+            base = "/api/sekiban/serialized/"
+            if saved_id is None:
+                payload = base64.b64encode(b'{"quantity":10}').decode()
+                request(base + "commit", {"version": 1, "consistencyTags": [], "eventCandidates": [
+                    {"eventPayloadName": "Received", "payload": payload, "tags": [tag]}]})
+            latest = request(base + "tag-latest-sortable", {"tag": tag})
+            position = latest["lastSortableUniqueId"]
+            if not latest["exists"] or not position or (saved_id is not None and position != saved_id):
+                raise ValueError(latest)
 
             def create():
                 data = request("/v1/instances", {"projectorName": "StockProjection"})
@@ -67,6 +85,7 @@ def check(folder, args, initial):
             request(instance, method="DELETE")
             request(peer, method="DELETE")
             print("Stock replay and restore passed", args, flush=True)
+            return position
         finally:
             child.terminate()
             try:
@@ -79,5 +98,13 @@ def check(folder, args, initial):
 with tempfile.TemporaryDirectory() as temp:
     target = Path(temp) / "relocated runtime"
     shutil.copytree(sys.argv[1], target)
-    for flags in ([], ["--low-memory"]):
-        check(target, flags, int(sys.argv[2]) if len(sys.argv) > 2 else 0)
+    initial = int(sys.argv[2]) if len(sys.argv) > 2 else 0
+    saved = check(target, [], initial, None)
+    db = sqlite3.connect(target / "events.db")
+    try:
+        rows = db.execute("SELECT EventType, SortableUniqueId FROM dcb_events").fetchall()
+        if rows != [("Received", saved)]:
+            raise ValueError(rows)
+    finally:
+        db.close()
+    check(target, ["--low-memory"], initial, saved)
