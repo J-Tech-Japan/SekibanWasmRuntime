@@ -1,22 +1,33 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-
-WASM_PROJ="${WASM_PROJ:-$ROOT/src/internalUsages/cs/SekibanWasm.Cs.Wasm/SekibanWasm.Cs.Wasm.csproj}"
-OUT_DIR="$ROOT/artifacts/wasm"
-PUBLISH_DIR="$OUT_DIR/publish"
-
-mkdir -p "$OUT_DIR"
-
-echo "[build-wasm] Publishing WASM module..."
-dotnet publish "$WASM_PROJ" -c Release -r wasi-wasm -o "$PUBLISH_DIR"
-
-WASM_FILE=$(find "$PUBLISH_DIR" -maxdepth 1 -name '*.wasm' -type f | head -n 1)
-if [[ -z "$WASM_FILE" ]]; then
-  echo "[build-wasm] ERROR: No .wasm file found in $PUBLISH_DIR" >&2
-  exit 1
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+if [[ ${1:-} == --native-aot || ( $# == 0 && -n ${WASM_PROJ:-} ) ]]; then
+  [[ $# -le 1 ]] || exit 2
+  exec "$root/scripts/wasm/build-native-aot.sh"
 fi
-
-cp "$WASM_FILE" "$OUT_DIR/sekibanwasm.wasm"
-echo "[build-wasm] WASM module built: $OUT_DIR/sekibanwasm.wasm"
+if [[ $# -gt 2 || ${1:-} == -* ]]; then
+  echo "Usage: scripts/build-wasm.sh [domain.json [new-output-directory]] | --native-aot" >&2
+  [[ ${1:-} == --help ]] && exit 0
+  exit 2
+fi
+domain="${1:-$root/benchmarks/netwasm/Profiles/Stock/domain.json}"
+domain="$(cd "$(dirname "$domain")" && pwd -P)/$(basename "$domain")"
+dest="${2:-$root/artifacts/wasm/standalone}"
+[[ -f "$domain" ]] || { echo "Missing domain: $domain" >&2; exit 1; }
+[[ ! -e "$dest" && ! -L "$dest" ]] || { echo "Choose a new output directory: $dest" >&2; exit 1; }
+mkdir -p -- "$(dirname "$dest")"
+dest="$(cd "$(dirname "$dest")" && pwd -P)/$(basename "$dest")"
+# Keep the generated project outside the checkout's central MSBuild configuration.
+work="$(mktemp -d)"
+work="$(cd "$work" && pwd -P)"
+trap 'rm -rf -- "$work"' EXIT
+cd "$root"
+NetWasmOptimization=O3 NetWasmManagedMethodInlining=Auto dotnet run -c Release \
+  --project benchmarks/netwasm/Generator -- "$domain" projection "$work/guest" --build
+dotnet publish src/runtime/Sekiban.Dcb.WasmRuntime.Host -c Release \
+  --no-self-contained -p:UseAppHost=false -o "$work/runtime"
+cp "$work/guest/"{projection.wasm,sekiban-manifest.json} "$work/runtime/"
+cp LICENSE NOTICE scripts/wasm/run.sh "$work/runtime/"
+mkdir -- "$dest"
+cp -R "$work/runtime/." "$dest/"
+echo "Start the published runtime with $dest/run.sh"

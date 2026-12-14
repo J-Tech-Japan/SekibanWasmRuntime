@@ -28,7 +28,7 @@ on:
       runtime_package_version:
         description: 'Runtime package version asserted by the Templates README'
         required: true
-        default: '1.0.0-preview.7'
+        default: '1.0.0-preview.8'
       dcb_version:
         description: 'Sekiban.Dcb baseline asserted by the Templates README'
         required: true
@@ -47,7 +47,7 @@ permissions:
 env:
   # templates-v* release tag wins; workflow_dispatch input is the fallback.
   RAW_PACKAGE_VERSION: ${{ github.event.release.tag_name || inputs.package_version || '1.0.0-preview.1' }}
-  RUNTIME_PACKAGE_VERSION: ${{ inputs.runtime_package_version || '1.0.0-preview.7' }}
+  RUNTIME_PACKAGE_VERSION: ${{ inputs.runtime_package_version || '1.0.0-preview.8' }}
   SEKIBAN_DCB_VERSION: ${{ inputs.dcb_version || '10.24.2' }}
 
 jobs:
@@ -89,9 +89,9 @@ jobs:
         id: runtime-image
         run: |
           set -euo pipefail
-          echo "RUNTIME_IMAGE_VERSION=${RUNTIME_PACKAGE_VERSION}" >> "$GITHUB_ENV"
-          echo "version=${RUNTIME_PACKAGE_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "Consumer docs target runtime image ${RUNTIME_PACKAGE_VERSION}"
+          echo "RUNTIME_IMAGE_VERSION=1.0.0-preview.7" >> "$GITHUB_ENV"
+          echo "version=1.0.0-preview.7" >> "$GITHUB_OUTPUT"
+          echo "Consumer docs target runtime image 1.0.0-preview.7"
 
       - name: Consumer README accuracy (produced Templates nupkg)
         env:
@@ -106,7 +106,7 @@ jobs:
 
       - name: Prepare validation runtime image for generated smokes
         env:
-          RUNTIME_IMAGE_TAG: ${{ env.RUNTIME_PACKAGE_VERSION }}
+          RUNTIME_IMAGE_TAG: '1.0.0-preview.7'
         run: bash scripts/release/prepare-validation-runtime-image.sh
 
       - uses: dtolnay/rust-toolchain@stable
@@ -238,9 +238,9 @@ jobs:
         id: runtime-image
         run: |
           set -euo pipefail
-          echo "RUNTIME_IMAGE_VERSION=${RUNTIME_PACKAGE_VERSION}" >> "$GITHUB_ENV"
-          echo "version=${RUNTIME_PACKAGE_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "Consumer docs target runtime image ${RUNTIME_PACKAGE_VERSION}"
+          echo "RUNTIME_IMAGE_VERSION=1.0.0-preview.7" >> "$GITHUB_ENV"
+          echo "version=1.0.0-preview.7" >> "$GITHUB_OUTPUT"
+          echo "Consumer docs target runtime image 1.0.0-preview.7"
 
       - name: Consumer README accuracy (produced Templates nupkg)
         env:

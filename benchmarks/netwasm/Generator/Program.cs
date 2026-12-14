@@ -205,7 +205,21 @@ static void Generate(string[] args)
     Console.WriteLine($"{args[1]} {wire} [{string.Join(", ", events)}]");
 
     File.Copy(Path.Combine(templates, "global.json"), Path.Combine(output, "global.json"));
-    if (args.Length == 4) GuestBuilder.Publish(output, level);
+    if (args.Length == 4)
+    {
+        GuestBuilder.Publish(output, level);
+        if (level == 0)
+        {
+            const string module = "projection.wasm";
+            var manifest = new
+            {
+                defaultModulePath = module,
+                eventTypes = events,
+                projectors = new[] { new { projectorName = wire, modulePath = module } }
+            };
+            File.WriteAllText(Path.Combine(output, "sekiban-manifest.json"), JsonSerializer.Serialize(manifest));
+        }
+    }
 }
 
 internal sealed record Domain(string Source, string Namespace, string Projection, string Export,

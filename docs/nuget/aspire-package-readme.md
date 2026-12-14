@@ -20,7 +20,7 @@ The package targets Aspire AppHost projects only (it depends on
 instead — `Sekiban.Dcb.WasmRuntime`, `.Remote`, or `.Wasmtime` (see
 [Related packages](#related-packages)).
 
-The current published package line is `1.0.0-preview.7`. <!-- release-lane: current-package-version -->
+The target package line is `1.0.0-preview.8`. <!-- release-lane: current-package-version -->
 The current Sekiban.Dcb baseline is `10.24.2`. <!-- release-lane: current-dcb-version -->
 
 ## Usage

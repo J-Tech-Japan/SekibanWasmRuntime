@@ -6,7 +6,20 @@ This repository is currently on the `1.0.0-preview.*` version line. See
 [`docs/release/versioning-and-changelog.md`](docs/release/versioning-and-changelog.md)
 for the version, changelog, migration-note, and compatibility evidence rules.
 
-## Unreleased
+## 1.0.0-preview.8
+
+- The Wasmtime package now brings in Wasmtime 50.0.1 with RID-specific
+  native assets. Remove stale native libraries when upgrading. Component
+  extraction and WIT still require the Preview 2 shim. Core modules do not.
+- The standalone build publishes the HTTP host with a NetWasm 0.17.0 O3 projection.
+  Generated guests keep the previous 2 GiB linear memory limit.
+  Use scripts/build-wasm.sh --native-aot for the previous weather output.
+  SQLite startup now skips Postgres-only EF migration.
+- NuGet targets DCB 10.24.2. The Aspire extension requires Aspire.Hosting
+  13.6.5 and MessagePack 2.5.307. Update lower direct pins. The public
+  container and published template are separate releases.
+
+### Earlier development milestones for this release
 
 - **SWR-G100:** Centrally managed `Sekiban.Dcb.*` dependencies and the
   `submodules/Sekiban` gitlink move to Sekiban.Dcb `10.24.2`, peeled commit
