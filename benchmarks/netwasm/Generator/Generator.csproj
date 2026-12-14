@@ -1,12 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>sekiban-netwasm</ToolCommandName>
+    <PackageId>Sekiban.Dcb.WasmRuntime.NetWasm.Tool</PackageId>
+    <Version>0.1.0-preview.1</Version>
+    <Authors>J-Tech Japan</Authors>
+    <Description>Local preview for payload-only Sekiban NetWasm projections</Description>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="../Profiles/Guest.xml;../Profiles/Batch.cs;../Full/wit/replay.wit"
+    <None Include="README.md" Pack="true" PackagePath="." />
+    <None Include="$(MSBuildToolsPath)/../../LICENSE.txt;$(MSBuildToolsPath)/../../ThirdPartyNotices.txt"
+          Pack="true" PackagePath="notices/dotnet/" />
+    <None Include="../net11/global.json;../Profiles/Guest.xml;../Profiles/Batch.cs;../Full/wit/replay.wit"
           Link="Templates/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Reference Include="Microsoft.CodeAnalysis" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.dll" />
     <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" />

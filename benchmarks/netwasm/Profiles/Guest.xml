@@ -11,6 +11,8 @@
   </PropertyGroup>
   <ItemGroup>
     <NetWasmWit Include="wit/replay.wit" World="$(NetWasmWorld)" Namespace="Probe" />
-    <PackageReference Include="Sekiban.Dcb.WithoutResult" />
+    <PackageReference Include="Sekiban.Dcb.WithoutResult">
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">10.24.2</Version>
+    </PackageReference>
   </ItemGroup>
 </Project>

@@ -291,6 +291,28 @@ Only the validated fallback can read the populated equipment snapshots.
   Mono.Cecil build-tool license alone cannot establish the linked inventory.
   No complete notice bundle or legal approval is asserted here.
 
+## Install the local generator preview
+
+Use a clean checkout and the pinned .NET 10 SDK. Pack the tool, then install
+it from a private local feed. The [tool readme](Generator/README.md) describes
+the prerequisites, input contract and standalone command.
+
+```sh
+dotnet pack Generator -c Release -o artifacts/feed
+dotnet tool install Sekiban.Dcb.WasmRuntime.NetWasm.Tool --version 0.1.0-preview.1 --tool-path artifacts/tools --add-source "$PWD/artifacts/feed"
+artifacts/tools/sekiban-netwasm Profiles/weather.json projection artifacts/first-build --build
+python3 test_tool.py
+```
+
+test_tool.py uses only its freshly packed local tool feed, stages a standalone
+stock domain outside the repository, builds a Wasm and exercises it in the
+runner. Normal guest dependencies still require a cache or package sources.
+No publication is performed. Existing G110 configs require explicit review
+and "PayloadOnly": true. Unsupported direct access to event metadata, tags,
+domain types or the safe window requires a different ABI. The guard accepts
+direct Payload access and simple in-type forwarding to a unique helper. It
+does not perform inter-assembly data flow analysis.
+
 ## Generate a projection guest
 
 Run from benchmarks/netwasm with the SDKs pinned at the repo root and in
