@@ -1,6 +1,6 @@
 # Preview Release Notes And Changelog Closeout
 
-## 1.0.0 candidate
+## 1.0.0-preview.8 candidate
 
 - Scope covers the four runtime NuGet packages, including Wasmtime 50.0.1
   for in-process hosts. The published image and template remain on preview.7.
