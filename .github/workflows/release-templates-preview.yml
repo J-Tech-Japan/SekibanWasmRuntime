@@ -14,6 +14,7 @@ on:
     paths:
       - '.github/workflows/release-templates-preview.yml'
       - 'templates/**'
+      - 'benchmarks/netwasm/**'
       - 'scripts/templates/**'
       - 'scripts/release/**'
       - 'docs/nuget/templates-package-readme.md'
@@ -24,7 +25,7 @@ on:
       package_version:
         description: 'Templates package version to validate (and publish when publish=true)'
         required: true
-        default: '1.0.0-preview.1'
+        default: '1.0.0-preview.8'
       runtime_package_version:
         description: 'Runtime package version asserted by the Templates README'
         required: true
@@ -46,7 +47,7 @@ permissions:
 
 env:
   # templates-v* release tag wins; workflow_dispatch input is the fallback.
-  RAW_PACKAGE_VERSION: ${{ github.event.release.tag_name || inputs.package_version || '1.0.0-preview.1' }}
+  RAW_PACKAGE_VERSION: ${{ github.event.release.tag_name || inputs.package_version || '1.0.0-preview.8' }}
   RUNTIME_PACKAGE_VERSION: ${{ inputs.runtime_package_version || '1.0.0-preview.8' }}
   SEKIBAN_DCB_VERSION: ${{ inputs.dcb_version || '10.24.2' }}
 
@@ -64,8 +65,9 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
-          dotnet-quality: 'preview'
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       - uses: docker/setup-buildx-action@v3
 
@@ -98,6 +100,11 @@ jobs:
           RUNTIME_IMAGE_VERSION: ${{ steps.runtime-image.outputs.version }}
         run: scripts/release/check-template-package-readme.sh
 
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install wasm-tools (component moduleSha256 for generated build-wasm.sh)
+        run: cargo install wasm-tools --version 1.244.0 --locked
+
       - name: Generation test (pack, install, generate, build, residue check)
         env:
           TEMPLATE_TEST_PACKAGE_VERSION: ${{ env.TEMPLATE_PACKAGE_VERSION }}
@@ -108,11 +115,6 @@ jobs:
         env:
           RUNTIME_IMAGE_TAG: '1.0.0-preview.7'
         run: bash scripts/release/prepare-validation-runtime-image.sh
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - name: Install wasm-tools (component moduleSha256 for generated build-wasm.sh)
-        run: cargo install wasm-tools --locked
 
       - name: Generated weather runtime smoke
         id: generated-weather-smoke
@@ -216,8 +218,9 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
-          dotnet-quality: 'preview'
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       - uses: docker/setup-buildx-action@v3
 

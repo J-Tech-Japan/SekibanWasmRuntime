@@ -2,14 +2,14 @@
 # SWR-G090 template generation test.
 #
 # Repeatable pack/install/generate/build validation for the
-# sekiban-wasm-decider template:
+# sekiban-wasm and sekiban-wasm-decider templates:
 #   1. Check the explicit template dependency pins against the current release
 #      lane and consumer-document defaults.
 #   2. dotnet pack Sekiban.Dcb.WasmRuntime.Templates (and the
 #      Sekiban.Dcb.WasmRuntime.Aspire dependency, so generated AppHosts can
 #      restore it from a local source until the first NuGet publish).
 #   3. dotnet new install from the local nupkg in an isolated CLI home.
-#   4. Generate with IncludeTests=true and IncludeTests=false under a temp dir
+#   4. Build and replay a NetWasm stock example. Generate Decider with IncludeTests=true and IncludeTests=false under a temp dir
 #      using a custom -n name.
 #   5. Restore/build the generated Domain, AppHost, and (when present) Tests
 #      projects; run the generated tests.
@@ -153,8 +153,19 @@ generate_and_build() {
     grep -rn "SekibanDcbDecider" "$sol" --exclude-dir=obj --exclude-dir=bin | head -5 >&2
     fail "residual SekibanDcbDecider strings found in $sol"
   fi
+  [[ -d "$sol/$name.AppHost/bin/Release/net11.0" && -d "$sol/$name.Domain/bin/Release/net11.0" ]] \
+    || fail "expected .NET 11 application and domain"
   log "$name (IncludeTests=$include_tests) OK"
 }
+
+log "generating and executing the .NET 11 NetWasm projection"
+stock="$WORK_DIR/AcmeStock"
+(cd "$WORK_DIR" && dotnet new sekiban-wasm -n AcmeStock) || fail "stock generation failed"
+[[ -f "$stock/Runner/AcmeStock.csproj" ]] || fail "stock project was not renamed"
+(cd "$stock" && bash run.sh) || fail "stock build or replay failed"
+[[ -s "$stock/artifacts/sekiban-manifest.json" ]] || fail "stock manifest missing"
+(cd "$stock" && RAYON_NUM_THREADS=2 dotnet run --no-build -c Release --project Runner -- artifacts/projection.wasm) \
+  || fail "stock replay with two workers failed"
 
 generate_and_build "$CUSTOM_NAME" true
 generate_and_build "$CUSTOM_NAME" false

@@ -4,7 +4,7 @@
     <PackageType>Template</PackageType>
     <PackageId>Sekiban.Dcb.WasmRuntime.Templates</PackageId>
     <Title>Sekiban WASM Runtime Templates</Title>
-    <Description>dotnet new templates for the Sekiban WASM Runtime: sekiban-wasm-decider generates an Aspire solution hosting the public runtime container (ghcr.io/j-tech-japan/sekiban-wasm-runtime-host) with a Postgres event store, a Decider-pattern domain compiled to a WASM projector module, sample commands/queries, and a smoke script</Description>
+    <Description>dotnet new templates for the Sekiban WASM Runtime: sekiban-wasm runs a .NET 11 NetWasm projection locally. sekiban-wasm-decider generates an Aspire solution hosting the public runtime container (ghcr.io/j-tech-japan/sekiban-wasm-runtime-host) with a Postgres event store, a Decider-pattern domain compiled to a WASM projector module, sample commands/queries, and a smoke script</Description>
     <PackageTags>$(PackageTags);templates;dotnet-new;aspire</PackageTags>
     <TargetFramework>netstandard2.0</TargetFramework>
     <IsPackable>true</IsPackable>
@@ -24,6 +24,13 @@
     <Content Include="content\**\*"
              Exclude="content\**\bin\**;content\**\obj\**;content\**\modules\**;content\**\config\**;content\**\publish\**"
              PackagePath="content\%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Share the standalone generator and stock domain without shipping a compiler binary. -->
+    <Content Include="../../benchmarks/netwasm/Generator/*.cs"
+             PackagePath="content/Sekiban.Dcb.WasmRuntime.NetWasm/Generator/" />
+    <Content Include="../../benchmarks/netwasm/Profiles/Guest.xml;../../benchmarks/netwasm/Profiles/Batch.cs;../../benchmarks/netwasm/Full/wit/replay.wit;../../benchmarks/netwasm/net11/global.json"
+             PackagePath="content/Sekiban.Dcb.WasmRuntime.NetWasm/Generator/Templates/" />
+    <Content Include="../../benchmarks/netwasm/Profiles/Stock/*.cs;../../benchmarks/netwasm/Profiles/Stock/domain.json"
+             PackagePath="content/Sekiban.Dcb.WasmRuntime.NetWasm/Domain/" />
     <Compile Remove="**\*" />
   </ItemGroup>
 

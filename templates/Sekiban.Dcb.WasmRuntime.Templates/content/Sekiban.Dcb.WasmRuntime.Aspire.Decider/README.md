@@ -58,5 +58,8 @@ NativeAOT-LLVM and is deliberately built by `scripts/build-wasm.sh` (which
 provisions the WASI SDK via Docker on non-Linux hosts) rather than by a plain
 `dotnet build`.
 
-Prerequisites: .NET 10 SDK, Docker (for the runtime container and, on
+The AppHost and tests use .NET 11. The shared domain also targets .NET 10
+for the NativeAOT WASI guest. The HTTP runtime stays on .NET 10.
+
+Prerequisites: .NET 11 SDK, .NET 10 SDK for native WASI builds, Docker (for the runtime container and, on
 macOS/Windows, the wasm build).

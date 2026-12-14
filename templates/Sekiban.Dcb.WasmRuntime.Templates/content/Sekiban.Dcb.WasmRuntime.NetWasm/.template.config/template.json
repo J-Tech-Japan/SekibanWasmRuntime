@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "J-Tech Japan, Inc.",
+  "classifications": ["Sekiban", "Event Sourcing", "WASM", "NetWasm"],
+  "identity": "Sekiban.Dcb.WasmRuntime.NetWasm",
+  "name": "Sekiban local NetWasm stock projection (.NET 11)",
+  "shortName": "sekiban-wasm",
+  "sourceName": "StockDemo",
+  "preferNameDirectory": true,
+  "tags": { "language": "C#", "type": "solution" },
+  "sources": [{ "copyOnly": ["Generator/**", "Domain/**"] }]
+}
