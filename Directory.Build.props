@@ -18,7 +18,7 @@
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageProjectUrl>https://github.com/J-Tech-Japan/SekibanWasmRuntime</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>Initial preview package baseline for Sekiban DCB WASM runtime packages.</PackageReleaseNotes>
+    <PackageReleaseNotes>DCB 10.24.2. The Wasmtime integration uses Wasmtime 50.0.1 with native assets. Remove stale native libraries on upgrade. The Aspire extension targets Aspire.Hosting 13.6.5.</PackageReleaseNotes>
     <PackageTags>sekiban;dcb;wasm;wasi;event-sourcing</PackageTags>
     <RepositoryType>git</RepositoryType>
     <RepositoryUrl>https://github.com/J-Tech-Japan/SekibanWasmRuntime</RepositoryUrl>

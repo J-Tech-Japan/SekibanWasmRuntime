@@ -48,7 +48,8 @@ four Rayon workers by default or two with --low-memory. The latter can save
 memory at the cost of longer initial compilation. This is a process-wide
 setting. The host defaults to loopback, SQLite and a local service ID.
 Use a writable directory or set SEKIBAN_SQLITE_PATH to a writable database.
-Keep this trusted-input API private. Instance state is in memory. Save
+Keep this trusted-input API private. The launcher disables instance pooling to preserve custom initial states.
+Close unused instances with DELETE to release their memory. Instance state is in memory. Save
 snapshots explicitly and keep databases and secrets out of release archives.
 To verify a fresh stock publish with Python 3, stop the host first and run
 `python3 scripts/wasm/test-standalone.py artifacts/wasm/standalone`.

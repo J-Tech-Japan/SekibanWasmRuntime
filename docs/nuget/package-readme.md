@@ -39,6 +39,9 @@ Component extraction and WIT calls still require the separate Rust
 it. For an in-process deployment set `WASMTIME_PREVIEW2_SHIM_PATH` to its path.
 For a NetWasm core guest, reference Sekiban.Dcb.WasmRuntime.Wasmtime,
 point DefaultModulePath at the adapted projection.wasm and use its export name.
+Set WasmtimeHostOptions.MaxPooledInstancesPerProjector to 0 when hosting
+these generated projections. Each instance must start with its domain's
+initial payload, which may differ from an empty JSON object.
 No component shim or compiler is needed for that path. The base package
 contains shared contracts. The compiler is a separate build dependency.
 

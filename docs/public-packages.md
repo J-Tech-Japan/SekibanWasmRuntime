@@ -61,7 +61,10 @@ recreates the runtime-host image on the same `1.0.0-preview.7` line as the NuGet
 packages; post-merge operators publish `runtime-host-v1.0.0-preview.7` and
 refresh registry evidence before the next release-lane check.
 
-### .NET — NuGet
+### .NET — NuGet release target
+
+The following references apply once the preview.8 packages are listed.
+The runtime image is versioned independently.
 
 ```xml
 <PackageReference Include="Sekiban.Dcb.WasmRuntime" Version="1.0.0-preview.8" />
