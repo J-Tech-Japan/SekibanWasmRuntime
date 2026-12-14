@@ -48,8 +48,10 @@ internal static class PayloadOnly
                     argument.Parent is ArgumentListSyntax list &&
                     list.Parent is InvocationExpressionSyntax { Expression: IdentifierNameSyntax helper } &&
                     list.Arguments.Take(list.Arguments.IndexOf(argument) + 1).All(a => a.NameColon == null) &&
-                    !method.DescendantNodes().OfType<LocalFunctionStatementSyntax>()
-                        .Any(f => f.Identifier.ValueText == helper.Identifier.ValueText))
+                    // Reject any competing declaration, including delegate locals,
+                    // parameters, pattern variables and local functions.
+                    !method.DescendantTokens().Any(t => t.ValueText == helper.Identifier.ValueText &&
+                        t.Parent is not IdentifierNameSyntax))
                 {
                     Visit(Unique(helper.Identifier.ValueText), list.Arguments.IndexOf(argument));
                     continue;

@@ -95,3 +95,16 @@ class GeneratorTests(unittest.TestCase):
         self.config["Owned"] = True
         self.project("state", "public void ApplyOwned(Event x) { var id = x.Id; }")
         self.assertIn("beyond Payload", self.generate(succeeds=False))
+
+    def test_shadowed_forwarder(self):
+        for local in ("Func<Event, object> Next = e => e.Metadata;",
+                      "object Next(Event x) => x.Metadata;",
+                      "var Next = (Event x) => x.Metadata;"):
+            with self.subTest(local=local):
+                (self.root / "Totals.cs").write_text(
+                    "namespace Demo; public record Totals { "
+                    "private static object Next(Event input) => input.Payload; "
+                    "public static object Project(Totals state, Event ev, List<ITag> tags, "
+                    "DcbDomainTypes domain, SortableUniqueId window) { " + local + " return Next(ev); } }")
+                self.assertIn("beyond Payload", self.generate(succeeds=False))
+                self.assertFalse((self.root / "guest").exists())
