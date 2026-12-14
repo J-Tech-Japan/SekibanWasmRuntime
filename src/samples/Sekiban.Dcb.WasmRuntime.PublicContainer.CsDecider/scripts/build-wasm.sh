@@ -38,10 +38,11 @@ mkdir -p "$ROOT/$PUBLISH_DIR_REL" "$MODULES_DIR" "$CONFIG_DIR"
 
 echo "[build-wasm] host=$HOST_OS mode=$BUILD_MODE project=$WASM_PROJ_REL"
 
-publish_native() {
-  EnableMacIlCompilerRuntime=true dotnet publish "$WASM_PROJ_REL" -c Release -r wasi-wasm \
-    -o "$ROOT/$PUBLISH_DIR_REL" --configfile "$NUGET_WASM_CONFIG_REL"
-}
+publish_native() (
+  cd "$ROOT/build/wasi"
+  EnableMacIlCompilerRuntime=true dotnet publish "$ROOT/$WASM_PROJ_REL" -c Release -r wasi-wasm \
+    -o "$ROOT/$PUBLISH_DIR_REL" --configfile "$ROOT/$NUGET_WASM_CONFIG_REL"
+)
 
 publish_docker() {
   if ! command -v docker >/dev/null 2>&1; then
@@ -51,7 +52,8 @@ publish_docker() {
   fi
   local wasi_sdk_version=29
   local wasi_sdk_url="https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-${wasi_sdk_version}/wasi-sdk-${wasi_sdk_version}.0-x86_64-linux.tar.gz"
-  docker run --rm --platform linux/amd64 -v "$ROOT":/work -w /work "$DOTNET_IMAGE" bash -c "
+  docker run --rm --platform linux/amd64 -v "$ROOT":/work \
+    -v "$ROOT/build/wasi/global.json":/work/global.json:ro -w /work "$DOTNET_IMAGE" bash -c "
     set -euo pipefail
     curl -sSfL '${wasi_sdk_url}' | tar xz -C /opt
     ln -sf /opt/wasi-sdk-${wasi_sdk_version}.0-x86_64-linux /opt/wasi-sdk

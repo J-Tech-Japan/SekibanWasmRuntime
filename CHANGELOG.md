@@ -1,10 +1,16 @@
 # Changelog
 
-All notable public-preview changes for SekibanWasmRuntime are tracked here.
+## 1.0.0
 
-This repository is currently on the `1.0.0-preview.*` version line. See
-[`docs/release/versioning-and-changelog.md`](docs/release/versioning-and-changelog.md)
-for the version, changelog, migration-note, and compatibility evidence rules.
+- Use the .NET 11 SDK for the standalone build, HTTP host, Aspire AppHost,
+  Dockerfile and generator. Install the ASP.NET Core 11 runtime on deployment
+  machines. The public libraries provide both net11.0 and net10.0 assets.
+- Install Sekiban.Dcb.WasmRuntime.Templates 1.0.0 for sekiban-wasm (local
+  projection with NetWasm.Sdk 0.17.0 GC and O3) and sekiban-wasm-decider
+  (Aspire and PostgreSQL). Existing generated projects require manual upgrades.
+- Keep Wasmtime 50.0.1 and the serialized API. The NativeAOT WASI guest and
+  independently published preview.7 container retain .NET 10.
+  See [migration notes](docs/release/migration-notes.md).
 
 ## 1.0.0-preview.8
 

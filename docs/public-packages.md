@@ -12,7 +12,7 @@ Statuses mean exactly one thing here:
   operator action.
 
 Two facts shape the version numbers below. The **runtime container** and the
-**.NET packages** use the same `1.0.0-preview.N` version syntax, but they are
+**.NET packages** use
 independent release lanes and their current versions do not have to match.
 Every **language SDK** carries its own line starting at `0.1.0`, because each
 ships on its own lane and moves at its own pace. So an SDK version never has to
@@ -63,17 +63,17 @@ refresh registry evidence before the next release-lane check.
 
 ### .NET — NuGet release target
 
-The following references apply once the preview.8 packages are listed.
+The following references apply to NuGet 1.0.0.
 The runtime image is versioned independently.
 
 ```xml
-<PackageReference Include="Sekiban.Dcb.WasmRuntime" Version="1.0.0-preview.8" />
-<PackageReference Include="Sekiban.Dcb.WasmRuntime.Wasmtime" Version="1.0.0-preview.8" />
-<PackageReference Include="Sekiban.Dcb.WasmRuntime.Remote" Version="1.0.0-preview.8" />
-<PackageReference Include="Sekiban.Dcb.WasmRuntime.Aspire" Version="1.0.0-preview.8" />
+<PackageReference Include="Sekiban.Dcb.WasmRuntime" Version="1.0.0" />
+<PackageReference Include="Sekiban.Dcb.WasmRuntime.Wasmtime" Version="1.0.0" />
+<PackageReference Include="Sekiban.Dcb.WasmRuntime.Remote" Version="1.0.0" />
+<PackageReference Include="Sekiban.Dcb.WasmRuntime.Aspire" Version="1.0.0" />
 ```
 
-The target NuGet package line is `1.0.0-preview.8`. <!-- release-lane: current-package-version -->
+The target NuGet package line is `1.0.0`. <!-- release-lane: current-package-version -->
 The current Sekiban.Dcb baseline is `10.24.2`. <!-- release-lane: current-dcb-version -->
 
 | Package | What it is |

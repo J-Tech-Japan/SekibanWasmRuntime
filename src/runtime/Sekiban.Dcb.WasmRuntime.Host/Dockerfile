@@ -7,7 +7,7 @@
 # even though libwasmtime.so is present. Buildx runs this stage once per platform
 # leg, so the amd64 and arm64 images each get their own correctly-built shim.
 # Pinned to the crate's rust-version (1.86) on bookworm to match the
-# aspnet:10.0 (Debian 12) runtime glibc.
+# aspnet:11.0 runtime glibc.
 FROM rust:1.86-bookworm AS shim-build
 WORKDIR /shim
 ARG TARGETARCH
@@ -22,7 +22,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     mkdir -p /out; \
     cp target/release/libwasmtime_preview2_shim.so /out/libwasmtime_preview2_shim.so
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 COPY . .
@@ -57,7 +57,7 @@ RUN set -eux; \
     fi; \
     echo "OK: Wasmtime native asset present and matches $arch (e_machine=$machine) -> $lib"
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 WORKDIR /app
 
 # curl is used by the container/compose readiness healthcheck against /ready.

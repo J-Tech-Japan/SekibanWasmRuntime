@@ -31,6 +31,7 @@ fi
 mkdir -p "$PUBLISH_DIR" "$(dirname "$MODULE_PATH")"
 
 publish_native() {
+  cd "$ROOT/build/wasi"
   dotnet publish "$WASM_PROJ" -c Release -r wasi-wasm -o "$PUBLISH_DIR" \
     --configfile "$NUGET_WASM_CONFIG"
 }
@@ -47,6 +48,7 @@ publish_docker() {
   docker run --rm \
     --platform linux/amd64 \
     -v "$ROOT":/work \
+    -v "$ROOT/build/wasi/global.json":/work/global.json:ro \
     -w /work \
     "$DOTNET_IMAGE" \
     bash -c "

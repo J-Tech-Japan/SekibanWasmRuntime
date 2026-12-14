@@ -10,6 +10,8 @@ PUBLISH_DIR="$OUT_DIR/publish"
 mkdir -p "$OUT_DIR"
 
 echo "[build-wasm] Publishing WASM module..."
+WASM_PROJ="$(cd "$(dirname "$WASM_PROJ")" && pwd)/$(basename "$WASM_PROJ")"
+cd "$ROOT/build/wasi"
 dotnet publish "$WASM_PROJ" -c Release -r wasi-wasm -o "$PUBLISH_DIR"
 
 WASM_FILE=$(find "$PUBLISH_DIR" -maxdepth 1 -name '*.wasm' -type f | head -n 1)

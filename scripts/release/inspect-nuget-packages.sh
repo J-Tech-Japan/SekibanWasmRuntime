@@ -3,11 +3,11 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
-package_version="${PACKAGE_VERSION:-${1:-1.0.0-preview.1}}"
+package_version="${PACKAGE_VERSION:-${1:-1.0.0}}"
 package_version="${package_version#v}"
 
-if [[ ! "$package_version" =~ ^1\.0\.0-preview\.[0-9A-Za-z.-]+$ ]]; then
-  printf 'Package version must be 1.0.0-preview.*; got %s\n' "$package_version" >&2
+if [[ ! "$package_version" =~ ^1\.0\.0(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
+  printf 'Package version must be 1.0.0 or 1.0.0-preview.*; got %s\n' "$package_version" >&2
   exit 1
 fi
 
@@ -93,7 +93,7 @@ for package in packages:
         seen_ids.add(package_id)
         has_readme_file = "README.md" in names
         has_license_file = "LICENSE" in names
-        has_lib = any(name.startswith("lib/net10.0/") and name.endswith(".dll") for name in names)
+        missing_libs = [tfm for tfm in ("net11.0", "net10.0") if f"lib/{tfm}/{package_id}.dll" not in names]
         native_assets = sorted(
             name for name in names
             if name.startswith("content/") or name.startswith("contentFiles/")
@@ -109,8 +109,8 @@ for package in packages:
             errors.append(f"{package.name}: package LICENSE metadata/file is missing")
         if repository_url != "https://github.com/J-Tech-Japan/SekibanWasmRuntime":
             errors.append(f"{package.name}: repository URL is missing or incorrect")
-        if not has_lib:
-            errors.append(f"{package.name}: no net10.0 library asset found")
+        for tfm in missing_libs:
+            errors.append(f"{package.name}: no {tfm} library asset found")
 
         rows.append((package.name, package_id, version, str(package.stat().st_size), readme, license_text, repository_url))
 

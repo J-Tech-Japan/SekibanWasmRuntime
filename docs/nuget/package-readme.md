@@ -1,12 +1,11 @@
-# SekibanWasmRuntime Preview Packages
+# SekibanWasmRuntime Packages
 
-SekibanWasmRuntime provides preview packages for running Sekiban DCB projection
+SekibanWasmRuntime provides packages for running Sekiban DCB projection
 logic through WebAssembly contracts.
 
-These packages are published as `1.0.0-preview.*` while the public runtime
-contract, package split, and Wasmtime host policy are finalized.
+The standard host targets .NET 11. The NuGet packages include .NET 11 and .NET 10 assets.
 
-The target package line is `1.0.0-preview.8`. <!-- release-lane: current-package-version -->
+The target package line is `1.0.0`. <!-- release-lane: current-package-version -->
 The current Sekiban.Dcb baseline is `10.24.2`. <!-- release-lane: current-dcb-version -->
 
 ## Package Selection
@@ -19,9 +18,7 @@ Install `Sekiban.Dcb.WasmRuntime.Remote` when your application talks to a
 remote serialized Sekiban DCB runtime over HTTP.
 
 Install `Sekiban.Dcb.WasmRuntime.Wasmtime` when you host WASM projections
-in-process with Wasmtime. This package is part of the initial preview matrix and
-may carry preview Wasmtime dependency behavior while the host integration is
-stabilized.
+in-process with Wasmtime. Build new payload-only projections with the .NET 11 NetWasm template.
 
 Install `Sekiban.Dcb.WasmRuntime.Aspire` when an Aspire AppHost should run the
 public runtime container (`ghcr.io/j-tech-japan/sekiban-wasm-runtime-host`); its
@@ -29,9 +26,9 @@ public runtime container (`ghcr.io/j-tech-japan/sekiban-wasm-runtime-host`); its
 Postgres references, environment contract, endpoint, and health check. That
 package ships its own README with the full options table.
 
-### Wasmtime Preview Caveat
+### Wasmtime native dependencies
 
-The preview.8 Wasmtime host package uses `Wasmtime` 50.0.1 from NuGet for
+The Wasmtime host package uses `Wasmtime` 50.0.1 from NuGet for
 both managed bindings and RID-specific native libraries. Remove stale copies
 of libwasmtime when upgrading and verify the published assets on each target.
 Component extraction and WIT calls still require the separate Rust
@@ -47,13 +44,13 @@ contains shared contracts. The compiler is a separate build dependency.
 
 ## Install
 
-Install the preview packages with prerelease resolution enabled:
+Install the packages:
 
 ```bash
-dotnet add package Sekiban.Dcb.WasmRuntime --prerelease
-dotnet add package Sekiban.Dcb.WasmRuntime.Remote --prerelease
-dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --prerelease
-dotnet add package Sekiban.Dcb.WasmRuntime.Aspire --prerelease
+dotnet add package Sekiban.Dcb.WasmRuntime --version 1.0.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 1.0.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 1.0.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Aspire --version 1.0.0
 ```
 
 Most applications install only the package for their runtime boundary. Use the
@@ -64,7 +61,7 @@ public runtime container.
 
 Before publication, release readiness restores and builds a generated consumer
 project against locally packed `.nupkg` files for this package matrix. That
-smoke uses exact preview versions so broken package IDs, missing package files,
+smoke uses exact versions so broken package IDs, missing package files,
 or invalid package dependency references fail before publishing. See
 [`../quickstart.md`](../quickstart.md) for package selection guidance and
 [`../release/nuget-preview-release.md`](../release/nuget-preview-release.md) for

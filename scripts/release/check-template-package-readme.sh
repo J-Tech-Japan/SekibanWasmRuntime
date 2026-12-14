@@ -9,8 +9,8 @@ dcb_version="${SEKIBAN_DCB_VERSION:?SEKIBAN_DCB_VERSION must be supplied indepen
 runtime_image_version="${RUNTIME_IMAGE_VERSION:?RUNTIME_IMAGE_VERSION must come from the registry or runtime-host release lane}"
 template_package_path="${TEMPLATE_PACKAGE_PATH:-${TEMPLATE_PACKAGE_DIR:-artifacts/packages}/Sekiban.Dcb.WasmRuntime.Templates.${template_package_version}.nupkg}"
 
-if [[ ! "$template_package_version" =~ ^1\.0\.0-preview\.[0-9A-Za-z.-]+$ ]]; then
-  printf 'Templates package version must be 1.0.0-preview.*; got %s\n' "$template_package_version" >&2
+if [[ ! "$template_package_version" =~ ^1\.0\.0(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
+  printf 'Templates package version must be 1.0.0 or 1.0.0-preview.*; got %s\n' "$template_package_version" >&2
   exit 1
 fi
 

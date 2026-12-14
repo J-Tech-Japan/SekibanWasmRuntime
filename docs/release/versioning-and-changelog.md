@@ -1,14 +1,16 @@
-# Preview Versioning, Changelog, and Migration Notes
+# Versioning, changelog and migration notes
 
-This file is the release operator source of truth for SekibanWasmRuntime preview
-version, changelog, and migration-note discipline.
+The stable .NET release uses v1.0.0 for the four runtime libraries and
+templates-v1.0.0 for templates. Publish the runtime first, verify public restore,
+then publish templates. Retain existing environment approvals and OIDC workflow
+identities. Historical preview procedures below apply only to preview tags.
 
 ## Source Of Truth
 
 | Release input | Source of truth | Required update |
 | --- | --- | --- |
-| Current preview version line | `Directory.Build.props` `VersionPrefix` | Keep on the active `1.0.0-preview.*` line. |
-| Published package version | GitHub Release tag, normalized by `.github/workflows/release-nuget-preview.yml` | Use `v1.0.0-preview.<n>` or `1.0.0-preview.<n>`. |
+| Current preview version line | `Directory.Build.props` `VersionPrefix` | Set to `1.0.0` for stable packages. |
+| Published package version | GitHub Release tag, normalized by `.github/workflows/release-nuget-preview.yml` | Use `v1.0.0` for the stable release. |
 | Human changelog | `CHANGELOG.md` | Add an `Unreleased` entry before every public preview release. |
 | Public release notes | GitHub Release body | Summarize the matching `CHANGELOG.md` entry and link migration notes when required. |
 | Migration guidance | `docs/release/migration-notes.md` | Add an entry for every breaking public contract change. |

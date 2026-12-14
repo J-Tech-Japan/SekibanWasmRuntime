@@ -20,14 +20,14 @@ from pathlib import Path
 
 
 MARKER_RE = re.compile(r"<!--\s*release-lane:\s*(current-[a-z-]+)\s*-->")
-PREVIEW_VERSION_RE = re.compile(
-    r"(?<![A-Za-z0-9.-])1\.0\.0-preview\.[0-9A-Za-z][0-9A-Za-z.-]*(?![A-Za-z0-9.-])"
+RELEASE_VERSION_RE = re.compile(
+    r"(?<![A-Za-z0-9.-])1\.0\.0(?:-preview\.[0-9A-Za-z][0-9A-Za-z.-]*)?(?![A-Za-z0-9.-])"
 )
 DCB_VERSION_RE = re.compile(r"(?<![A-Za-z0-9.-])10\.[0-9]+\.[0-9]+(?![A-Za-z0-9.-])")
 MARKERS = {
-    "current-package-version": PREVIEW_VERSION_RE,
+    "current-package-version": RELEASE_VERSION_RE,
     "current-dcb-version": DCB_VERSION_RE,
-    "current-runtime-image-version": PREVIEW_VERSION_RE,
+    "current-runtime-image-version": RELEASE_VERSION_RE,
 }
 
 

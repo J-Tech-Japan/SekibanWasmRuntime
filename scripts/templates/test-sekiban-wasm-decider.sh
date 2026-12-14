@@ -65,13 +65,18 @@ if [[ -n "${TEMPLATE_TEST_PACKAGE_VERSION:-}" ]]; then
 fi
 
 # Generated AppHosts pin Sekiban.Dcb.WasmRuntime.Aspire to the lane package version
-# (currently 1.0.0-preview.8). Until that version is on NuGet, pack it locally at the
+# (currently 1.0.0). Until that version is on NuGet, pack it locally at the
 # same version the template expects so restore/build does not hit NU1102.
-ASPIRE_PACK_VERSION="${TEMPLATE_TEST_ASPIRE_PACKAGE_VERSION:-${RUNTIME_PACKAGE_VERSION:-1.0.0-preview.8}}"
+ASPIRE_PACK_VERSION="${TEMPLATE_TEST_ASPIRE_PACKAGE_VERSION:-${RUNTIME_PACKAGE_VERSION:-1.0.0}}"
 
 log "packing $PACKAGE_ID and Sekiban.Dcb.WasmRuntime.Aspire@${ASPIRE_PACK_VERSION}"
 dotnet pack "$TEMPLATE_PROJ" -c Release -o "$PKG_DIR" --nologo "${TEMPLATE_PACK_ARGS[@]+"${TEMPLATE_PACK_ARGS[@]}"}" >/dev/null || fail "template pack failed"
 dotnet pack "$ASPIRE_PROJ" -c Release -o "$PKG_DIR" --nologo "-p:Version=${ASPIRE_PACK_VERSION}" >/dev/null || fail "Aspire package pack failed"
+
+# Use the same release candidates for the stock runner before public indexing.
+for project in Sekiban.Dcb.WasmRuntime Sekiban.Dcb.WasmRuntime.Wasmtime; do
+  dotnet pack "src/lib/$project/$project.csproj" -c Release -o "$PKG_DIR" --nologo "-p:Version=$ASPIRE_PACK_VERSION" >/dev/null || fail "$project pack failed"
+done
 
 TEMPLATE_NUPKG="$(ls "$PKG_DIR"/$PACKAGE_ID.*.nupkg | head -1)"
 [[ -s "$TEMPLATE_NUPKG" ]] || fail "no template nupkg produced"
@@ -162,6 +167,7 @@ log "generating and executing the .NET 11 NetWasm projection"
 stock="$WORK_DIR/AcmeStock"
 (cd "$WORK_DIR" && dotnet new sekiban-wasm -n AcmeStock) || fail "stock generation failed"
 [[ -f "$stock/Runner/AcmeStock.csproj" ]] || fail "stock project was not renamed"
+grep -q 'NetWasm.Sdk/0.17.0"' "$stock/Generator/Templates/Guest.xml" || fail "expected NetWasm.Sdk 0.17.0"
 (cd "$stock" && bash run.sh) || fail "stock build or replay failed"
 [[ -s "$stock/artifacts/sekiban-manifest.json" ]] || fail "stock manifest missing"
 (cd "$stock" && RAYON_NUM_THREADS=2 dotnet run --no-build -c Release --project Runner -- artifacts/projection.wasm) \

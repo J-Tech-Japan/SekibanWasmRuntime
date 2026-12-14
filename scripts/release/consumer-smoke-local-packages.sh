@@ -4,11 +4,11 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 repo_root="$(pwd)"
-package_version="${PACKAGE_VERSION:-${1:-1.0.0-preview.1}}"
+package_version="${PACKAGE_VERSION:-${1:-1.0.0}}"
 package_version="${package_version#v}"
 
-if [[ ! "$package_version" =~ ^1\.0\.0-preview\.[0-9A-Za-z.-]+$ ]]; then
-  printf 'Package version must be 1.0.0-preview.*; got %s\n' "$package_version" >&2
+if [[ ! "$package_version" =~ ^1\.0\.0(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
+  printf 'Package version must be 1.0.0 or 1.0.0-preview.*; got %s\n' "$package_version" >&2
   exit 1
 fi
 
@@ -65,7 +65,7 @@ cat > "$project_dir/SekibanWasmRuntime.ConsumerSmoke.csproj" <<EOF
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
@@ -183,6 +183,14 @@ if ! dotnet restore "$project_dir/SekibanWasmRuntime.ConsumerSmoke.csproj" \
   exit 1
 fi
 
+# A .NET 11 consumer must resolve the matching library for every public package.
+for id in "${expected_packages[@]}"; do
+  if ! grep -Fq "lib/net11.0/$id.dll" "$project_dir/obj/project.assets.json"; then
+    echo "Missing .NET 11 asset for $id" >&2
+    exit 1
+  fi
+done
+
 if ! dotnet build "$project_dir/SekibanWasmRuntime.ConsumerSmoke.csproj" \
   -c Release \
   --no-restore \
@@ -192,7 +200,7 @@ if ! dotnet build "$project_dir/SekibanWasmRuntime.ConsumerSmoke.csproj" \
   exit 1
 fi
 
-if ! dotnet "$project_dir/bin/Release/net10.0/SekibanWasmRuntime.ConsumerSmoke.dll" >> "$build_log" 2>&1; then
+if ! dotnet "$project_dir/bin/Release/net11.0/SekibanWasmRuntime.ConsumerSmoke.dll" >> "$build_log" 2>&1; then
   write_failure_report "Wasmtime native execution"
   exit 1
 fi
@@ -214,7 +222,7 @@ fi
   printf 'dotnet build %q -c Release --no-restore --nologo\n' "$project_dir/SekibanWasmRuntime.ConsumerSmoke.csproj"
   printf '```\n\n'
   printf '## Result\n\n'
-  printf 'Passed. The generated consumer project restored, built and ran a Wasmtime module against the locally packed preview packages.\n\n'
+  printf 'Passed. The generated consumer project restored, built and ran a Wasmtime module against the locally packed packages.\n\n'
   printf '## Package Selection Guidance\n\n'
   printf 'See `docs/quickstart.md` and `docs/nuget/package-readme.md` for package selection guidance.\n\n'
   printf '## Restore Output\n\n'

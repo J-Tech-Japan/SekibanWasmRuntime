@@ -1,5 +1,12 @@
 # Public API And SemVer Baseline
 
+## 1.0.0
+
+The four package IDs from preview.8 retain the same public source contracts.
+Each ships lib/net11.0 and lib/net10.0 assets. The source HTTP host requires
+ASP.NET Core 11. No serialized DTOs or Wasmtime ABI signatures changed.
+The rest of this report describes the historical preview baseline.
+
 Issue: `#161` / `SWR-G024 Public API and SemVer baseline snapshot`
 
 ## Scope

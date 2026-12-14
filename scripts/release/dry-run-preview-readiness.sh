@@ -4,11 +4,11 @@ set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 repo_root="$(pwd)"
-package_version="${PACKAGE_VERSION:-${1:-1.0.0-preview.8}}"
+package_version="${PACKAGE_VERSION:-${1:-1.0.0}}"
 package_version="${package_version#v}"
 
-if [[ ! "$package_version" =~ ^1\.0\.0-preview\.[0-9A-Za-z.-]+$ ]]; then
-  printf 'Package version must be 1.0.0-preview.*; got %s\n' "$package_version" >&2
+if [[ ! "$package_version" =~ ^1\.0\.0(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
+  printf 'Package version must be 1.0.0 or 1.0.0-preview.*; got %s\n' "$package_version" >&2
   exit 1
 fi
 
@@ -176,7 +176,7 @@ run_step \
 
 run_step \
   "Consumer smoke" \
-  "A generated consumer project restored and built against the locally packed preview packages." \
+  "A generated consumer project restored and built against the locally packed packages." \
   "PACKAGE_VERSION='$package_version' NUGET_OUTPUT_DIR='$nuget_dir' CONSUMER_SMOKE_DIR='$artifact_root/consumer-smoke' RELEASE_REPORT_DIR='$artifact_report_dir' scripts/release/consumer-smoke-local-packages.sh '$package_version'"
 
 run_step \

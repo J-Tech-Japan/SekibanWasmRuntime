@@ -1,12 +1,12 @@
 # SekibanWasmRuntime Quickstart
 
 SekibanWasmRuntime is a WASM-first runtime layer for Sekiban DCB projection
-logic. The public preview packages are split by runtime boundary so applications
+logic. The public packages are split by runtime boundary so applications
 can depend on only the pieces they use.
 
 ## Standalone C# with NetWasm
 
-From the repository root on Linux or macOS, install the .NET 10 and 11 SDKs
+From the repository root on Linux or macOS, install the .NET 11 SDK
 and wasm-tools 1.244.0 on PATH. The default build uses NetWasm.Sdk 0.17.0
 (GC, O3) for the guest and publishes the existing ASP.NET Core runtime host
 with Wasmtime 50.0.1. No external service, Docker, separate generator install
@@ -68,27 +68,25 @@ and retain their own build scripts.
 | `Sekiban.Dcb.WasmRuntime.Remote` | HTTP clients that call a remote serialized Sekiban DCB runtime. | Blazor/Web clients, service clients, or workers that execute through serialized endpoints. |
 | `Sekiban.Dcb.WasmRuntime.Wasmtime` | In-process WASM projection hosting with Wasmtime. | API services or hosts that load projection modules from `.wasm` files. |
 
-All three packages are currently preview packages versioned as
-`1.0.0-preview.*`. The core and remote packages are primary preview packages.
-The Wasmtime package is included in the preview matrix while native asset
-packaging and host policy are finalized.
+The default HTTP host and NetWasm generator target .NET 11. The NuGet runtime
+libraries include .NET 11 and .NET 10 assets.
 
-The target package line is `1.0.0-preview.8`. <!-- release-lane: current-package-version -->
+The target package line is `1.0.0`. <!-- release-lane: current-package-version -->
 The current Sekiban.Dcb baseline is `10.24.2`. <!-- release-lane: current-dcb-version -->
 
-Install with prerelease resolution enabled:
+Install:
 
 ```bash
-dotnet add package Sekiban.Dcb.WasmRuntime --prerelease
-dotnet add package Sekiban.Dcb.WasmRuntime.Remote --prerelease
-dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --prerelease
+dotnet add package Sekiban.Dcb.WasmRuntime --version 1.0.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 1.0.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 1.0.0
 ```
 
 Most applications install only the package for their runtime boundary. SaaS
 credential helpers are intentionally outside this runtime package split.
 
 Release readiness also runs a local-package consumer smoke that restores and
-builds a generated project against exact `1.0.0-preview.*` package versions from
+builds a generated project against exact `1.0.0` package versions from
 the repository's locally packed `.nupkg` files. See
 [`docs/release/nuget-preview-release.md`](release/nuget-preview-release.md) for
 the release gate and generated evidence path.
@@ -238,11 +236,8 @@ and Materialized View catch-up). See the verification evidence in
 [`docs/release/runtime-host-preview-3-release-verification.md`](release/runtime-host-preview-3-release-verification.md).
 
 The GHCR runtime-host **container** tag and the **NuGet** package versions are
-independent release lanes. The preview.8 NuGet update does not change the image. Preview.7
-aligns both at **`1.0.0-preview.7`**: the NuGet packages and the runtime-host
-image tag use the same preview number after the GHCR catch-up publish. Older
-pairs (for example NuGet preview.6 with GHCR preview.3) remain documented as
-historical evidence only.
+independent release lanes. NuGet 1.0.0 does not update the preview.7 image.
+Use the source build above for the .NET 11 HTTP service.
 
 Rust support now has two lanes. Existing repo-development samples continue to
 use local path dependencies under `src/wasm-projectors/rust`, while the
