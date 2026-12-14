@@ -7,7 +7,7 @@ can depend on only the pieces they use.
 ## Standalone C# with NetWasm
 
 From the repository root on Linux or macOS, install the .NET 10 and 11 SDKs
-and wasm-tools 1.244.0 on PATH. The default build uses NetWasm.Sdk 0.16.1
+and wasm-tools 1.244.0 on PATH. The default build uses NetWasm.Sdk 0.17.0
 (GC, O3) for the guest and publishes the existing ASP.NET Core runtime host
 with Wasmtime 50.0.1. No external service, Docker, separate generator install
 or private checkout is needed. Check the [compiler terms](https://github.com/zion-sati/NetWasm/blob/main/docs/licensing.md)

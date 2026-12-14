@@ -3,7 +3,7 @@
 Generate a payload-only projection from trusted C# source. This tool requires
 a .NET 10 runtime. Install the .NET 11 SDK (tested with 11.0.100) and put
 wasm-tools 1.244.0 on PATH to build the Wasm. The generated project restores
-NetWasm.Sdk 0.16.1 and Sekiban.Dcb.WithoutResult 10.24.2 from NuGet. Check
+NetWasm.Sdk 0.17.0 and Sekiban.Dcb.WithoutResult 10.24.2 from NuGet. The guest keeps the 2 GiB linear memory limit. Check
 the SDK's build entitlement and applicable notices before building for
 distribution. The tool does not bundle the NetWasm compiler.
 

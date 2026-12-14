@@ -11,7 +11,8 @@ for the version, changelog, migration-note, and compatibility evidence rules.
 - The Wasmtime package now brings in Wasmtime 50.0.1 with RID-specific
   native assets. Remove stale native libraries when upgrading. Component
   extraction and WIT still require the Preview 2 shim. Core modules do not.
-- The standalone build publishes the HTTP host with a NetWasm O3 projection.
+- The standalone build publishes the HTTP host with a NetWasm 0.17.0 O3 projection.
+  Generated guests keep the previous 2 GiB linear memory limit.
   Use scripts/build-wasm.sh --native-aot for the previous weather output.
   SQLite startup now skips Postgres-only EF migration.
 - NuGet targets DCB 10.24.2. The Aspire extension requires Aspire.Hosting

@@ -1,5 +1,7 @@
-<Project Sdk="NetWasm.Sdk/0.16.1">
+<Project Sdk="NetWasm.Sdk/0.17.0">
   <PropertyGroup>
+    <!-- Preserve the 0.16.1 wasm32 ceiling across the SDK upgrade. -->
+    <NetWasmMaximumMemorySizeBytes>2147483648</NetWasmMaximumMemorySizeBytes>
     <TargetFramework>net11.0-netwasm</TargetFramework>
     <OutputType>CoreModule</OutputType>
     <NetWasmGarbageCollector>NetWasm</NetWasmGarbageCollector>

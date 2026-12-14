@@ -3,7 +3,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>sekiban-netwasm</ToolCommandName>
     <PackageId>Sekiban.Dcb.WasmRuntime.NetWasm.Tool</PackageId>
-    <Version>0.1.0-preview.1</Version>
+    <Version>0.1.0-preview.2</Version>
     <Authors>J-Tech Japan</Authors>
     <Description>Local preview for payload-only Sekiban NetWasm projections</Description>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
