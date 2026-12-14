@@ -6,11 +6,26 @@
 ## Install
 
 ```bash
-dotnet new install Sekiban.Dcb.WasmRuntime.Templates
+dotnet new install Sekiban.Dcb.WasmRuntime.Templates@1.0.0-preview.8
 ```
 
 The generated app uses the target runtime package line `1.0.0-preview.8`. <!-- release-lane: current-package-version -->
 The template source in this repository pins the current Sekiban.Dcb baseline `10.24.2`; the published `1.0.0-preview.7` template predates it (see `docs/release/sdk-runtime-compatibility.md`). <!-- release-lane: current-dcb-version -->
+
+## sekiban-wasm
+
+Run an in-process stock projection with the .NET 11 SDK, Bash and wasm-tools
+1.244.0 on macOS or Linux. Review the [compiler terms](https://github.com/zion-sati/NetWasm/blob/main/docs/licensing.md).
+The example builds a payload-only NetWasm 0.17.0 GC guest and restores a
+snapshot under Wasmtime 50.0.1. It prints the remaining stock of six units.
+
+```bash
+dotnet new sekiban-wasm -n MyInventory
+cd MyInventory
+bash run.sh
+```
+
+The generated README also covers optional SQLite hosting on .NET 10.
 
 ## sekiban-wasm-decider
 
@@ -45,7 +60,10 @@ Options:
 | `-n <name>` | directory name | Replaces the `SekibanDcbDecider` source name across projects, namespaces, and scripts. |
 | `--IncludeTests` | `true` | Include the xUnit domain test project. |
 
-Prerequisites: .NET 10 SDK and Docker (runtime container; also the wasm build
+The AppHost and tests use .NET 11. The shared domain also targets .NET 10
+for the NativeAOT WASI guest. The HTTP runtime stays on .NET 10.
+
+Prerequisites: .NET 11 SDK, .NET 10 SDK for native WASI builds and Docker (runtime container; also the wasm build
 on macOS/Windows).
 
 ## License
