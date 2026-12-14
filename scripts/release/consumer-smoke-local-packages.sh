@@ -107,6 +107,16 @@ var aspireOptions = new SekibanWasmRuntimeOptions
     HostPort = 58080,
 };
 
+// Exercise the transitive native library, not just managed type resolution.
+using var runtime = new WasmtimeRuntime();
+using var smokeModule = Wasmtime.Module.FromText(runtime.Engine, "smoke",
+    "(module (func (export \"answer\") (result i32) i32.const 42))");
+using var store = new Wasmtime.Store(runtime.Engine);
+using var linker = runtime.CreateLinker();
+var instance = linker.Instantiate(store, smokeModule);
+if (instance.GetFunction<int>("answer")?.Invoke() != 42)
+    throw new InvalidOperationException("Wasmtime native execution failed");
+
 Type[] publicSurface =
 [
     typeof(ISerializedDcbClient),
@@ -182,6 +192,11 @@ if ! dotnet build "$project_dir/SekibanWasmRuntime.ConsumerSmoke.csproj" \
   exit 1
 fi
 
+if ! dotnet "$project_dir/bin/Release/net10.0/SekibanWasmRuntime.ConsumerSmoke.dll" >> "$build_log" 2>&1; then
+  write_failure_report "Wasmtime native execution"
+  exit 1
+fi
+
 {
   printf '# NuGet Consumer Smoke\n\n'
   printf 'Package version: `%s`\n' "$package_version"
@@ -199,7 +214,7 @@ fi
   printf 'dotnet build %q -c Release --no-restore --nologo\n' "$project_dir/SekibanWasmRuntime.ConsumerSmoke.csproj"
   printf '```\n\n'
   printf '## Result\n\n'
-  printf 'Passed. The generated consumer project restored and built against the locally packed preview packages.\n\n'
+  printf 'Passed. The generated consumer project restored, built and ran a Wasmtime module against the locally packed preview packages.\n\n'
   printf '## Package Selection Guidance\n\n'
   printf 'See `docs/quickstart.md` and `docs/nuget/package-readme.md` for package selection guidance.\n\n'
   printf '## Restore Output\n\n'

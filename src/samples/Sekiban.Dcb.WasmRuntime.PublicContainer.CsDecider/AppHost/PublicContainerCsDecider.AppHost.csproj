@@ -1,4 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.2.0">
+<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -15,12 +15,12 @@
   <!--
     Public-consumer proof: this AppHost runs the PUBLIC runtime container image
     (AddContainer, never AddProject<...Host>) and a Postgres event DB through
-    Aspire. The repo pins the Aspire 13.2.x line; an external consumer would use
+    Aspire. An external consumer can select
     their own Aspire version.
   -->
   <ItemGroup>
-    <PackageReference Include="Aspire.Hosting" Version="13.2.2" />
-    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.2.2" />
+    <PackageReference Include="Aspire.Hosting" Version="13.6.5" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.6.5" />
     <!-- The published package is Sekiban.Dcb.WasmRuntime.Aspire; referenced as a
          project until the first NuGet publish. IsAspireProjectResource=false keeps
          the AppHost SDK from treating the library as an orchestrated project. -->

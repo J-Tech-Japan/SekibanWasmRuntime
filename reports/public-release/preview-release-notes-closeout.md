@@ -1,5 +1,19 @@
 # Preview Release Notes And Changelog Closeout
 
+## 1.0.0-preview.8 candidate
+
+- Scope covers the four runtime NuGet packages, including Wasmtime 50.0.1
+  for in-process hosts. The published image and template remain on preview.7.
+- [Changelog](../../CHANGELOG.md) and [standalone migration](../../docs/quickstart.md#standalone-c-with-netwasm)
+  describe direct dependency floors, the legacy switch and deployment limits.
+- [Dry run](preview-release-dry-run.md) and [contract baseline](../compatibility/serialized-dcb-contract-black-box-baseline.md)
+  passed locally. The dry run identifies the base revision of the working tree.
+  The release workflow repeats the package checks at the tagged commit.
+- The protected nuget-preview environment and Trusted Publishing remain
+  required. A successful readiness check alone does not publish packages.
+
+## Historical initial release
+
 Issue: `#153` / `SWR-G020 Preview release notes finalization and changelog closeout`
 
 ## Scope

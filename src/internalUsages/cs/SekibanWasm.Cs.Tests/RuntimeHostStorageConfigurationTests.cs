@@ -30,7 +30,7 @@ public class RuntimeHostStorageConfigurationTests
     [Theory]
     [InlineData("postgres")]
     [InlineData("sqlite")]
-    public void Resolve_RelationalProviders_RequireRelationalMigration(string provider)
+    public void Resolve_OnlyPostgresRequiresEfMigration(string provider)
     {
         var contentRoot = Path.Combine(Path.GetTempPath(), "runtime-host-storage-tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(contentRoot);
@@ -46,7 +46,7 @@ public class RuntimeHostStorageConfigurationTests
 
             var resolved = RuntimeHostStorageConfigurationResolver.Resolve(configuration, contentRoot);
 
-            Assert.True(resolved.RequiresRelationalMigration);
+            Assert.Equal(provider == "postgres", resolved.RequiresRelationalMigration);
         }
         finally
         {
@@ -73,7 +73,7 @@ public class RuntimeHostStorageConfigurationTests
             var resolved = RuntimeHostStorageConfigurationResolver.Resolve(configuration, contentRoot);
 
             Assert.Equal(RuntimeHostStorageProvider.Sqlite, resolved.Provider);
-            Assert.True(resolved.RequiresRelationalMigration);
+            Assert.False(resolved.RequiresRelationalMigration);
             Assert.Equal(
                 Path.Combine(contentRoot, "data", "runtime.sqlite"),
                 resolved.SqlitePath);

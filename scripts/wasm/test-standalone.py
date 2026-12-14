@@ -1,0 +1,72 @@
+"""Run a relocated stock publish on loopback, without cloud or a database server."""
+import json
+import os
+from pathlib import Path
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.error import URLError
+from urllib.request import Request, urlopen
+
+
+def check(folder, args):
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        url = f"http://127.0.0.1:{sock.getsockname()[1]}"
+
+    def request(path, body=None, method=None):
+        data = json.dumps(body).encode() if body is not None else None
+        req = Request(url + path, data, {"Content-Type": "application/json"}, method=method)
+        with urlopen(req, timeout=10) as response:
+            return json.loads(response.read() or b"null")
+
+    env = dict(os.environ, ASPNETCORE_URLS=url, SEKIBAN_STORAGE_PROVIDER="sqlite",
+               SEKIBAN_SQLITE_PATH=str(folder / "events.db"))
+    env.pop("WASMTIME_PREVIEW2_SHIM_PATH", None)
+    with subprocess.Popen([folder / "run.sh", *args], cwd=folder.parent, env=env) as child:
+        try:
+            for _ in range(120):
+                if child.poll() is not None:
+                    raise RuntimeError("Runtime stopped during startup")
+                try:
+                    request("/health")
+                    break
+                except URLError:
+                    time.sleep(.25)
+            else:
+                raise RuntimeError("Runtime did not start")
+
+            def create():
+                data = request("/v1/instances", {"projectorName": "StockProjection"})
+                return "/v1/instances/" + data["instanceId"]
+
+            instance = create()
+            for name, n, expected in [("Received", 10, 10), ("Dispatched", 4, 6), ("Received", 1, 7)]:
+                request(instance + "/events", {"events": [
+                    {"eventType": name, "payloadJson": json.dumps({"quantity": n}), "tags": []}]})
+                snapshot = request(instance + "/snapshot")
+                if json.loads(snapshot["stateJson"]) != {"quantity": expected}:
+                    raise ValueError(snapshot)
+                request(instance, method="DELETE")
+                instance = create()
+                request(instance + "/snapshot", snapshot, "PUT")
+                if request(instance + "/snapshot") != snapshot:
+                    raise ValueError("Restore failed")
+            print("Stock replay and restore passed", args, flush=True)
+        finally:
+            child.terminate()
+            try:
+                child.wait(15)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+
+
+with tempfile.TemporaryDirectory() as temp:
+    target = Path(temp) / "relocated runtime"
+    shutil.copytree(sys.argv[1], target)
+    for flags in ([], ["--low-memory"]):
+        check(target, flags)

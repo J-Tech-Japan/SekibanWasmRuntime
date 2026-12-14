@@ -47,7 +47,7 @@ was never created.
 ## Fix (in this repo)
 
 - `RuntimeHostStorageConfiguration.RequiresRelationalMigration` now includes
-  **Postgres** (both relational providers migrate at startup). The host runs EF
+  **Postgres**. As of preview.8 SQLite runs its own initialization instead. The host runs EF
   migrations for Postgres, reliably creating `dcb_events` before serving traffic.
   This does not depend on the upstream hosted service.
 - `/ready` is now **schema-aware and fail-closed** for Postgres: it probes the

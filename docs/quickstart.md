@@ -4,6 +4,61 @@ SekibanWasmRuntime is a WASM-first runtime layer for Sekiban DCB projection
 logic. The public preview packages are split by runtime boundary so applications
 can depend on only the pieces they use.
 
+## Standalone C# with NetWasm
+
+From the repository root on Linux or macOS, install the .NET 10 and 11 SDKs
+and wasm-tools 1.244.0 on PATH. The default build uses NetWasm.Sdk 0.16.1
+(GC, O3) for the guest and publishes the existing ASP.NET Core runtime host
+with Wasmtime 50.0.1. No external service, Docker, separate generator install
+or private checkout is needed. Check the [compiler terms](https://github.com/zion-sati/NetWasm/blob/main/docs/licensing.md)
+before building and review redistribution terms before sharing your output.
+
+```sh
+./scripts/build-wasm.sh
+./artifacts/wasm/standalone/run.sh
+```
+
+In a second shell, use the [instance API](../src/runtime/Sekiban.Dcb.WasmRuntime.Host/InstanceEndpoints.cs).
+For the default inventory sample this returns a snapshot with quantity 10.
+
+```sh
+api=http://127.0.0.1:5080/v1/instances
+id=$(curl -fsS "$api" -H 'Content-Type: application/json' -d '{"projectorName":"StockProjection"}' | jq -r .instanceId)
+curl -fsS "$api/$id/events" -H 'Content-Type: application/json' \
+  -d '{"events":[{"eventType":"Received","payloadJson":"{\"quantity\":10}","tags":[]}]}'
+curl -fsS "$api/$id/snapshot"
+curl -fsS -X DELETE "$api/$id"
+```
+
+Build a **new** output directory for each revision. To use your own trusted,
+payload-only projection, start with [Stock](../benchmarks/netwasm/Profiles/Stock)
+and review the [generator contract](../benchmarks/netwasm/Generator/README.md).
+Metadata and tags are placeholders. This path supports projection and snapshot
+operations, not arbitrary queries, batch exports or materialized views.
+
+```sh
+./scripts/build-wasm.sh /path/to/domain.json /path/to/new-release
+/path/to/new-release/run.sh --low-memory
+```
+
+Move the whole fresh publish directory to a compatible machine with the
+ASP.NET Core 10 runtime. It includes projection.wasm, a relative manifest,
+the host and its dependencies. Keep the launch script executable. It sets
+four Rayon workers by default or two with --low-memory. The latter can save
+memory at the cost of longer initial compilation. This is a process-wide
+setting. The host defaults to loopback, SQLite and a local service ID.
+Use a writable directory or set SEKIBAN_SQLITE_PATH to a writable database.
+Keep this trusted-input API private. Instance state is in memory. Save
+snapshots explicitly and keep databases and secrets out of release archives.
+To verify a fresh stock publish with Python 3, stop the host first and run
+`python3 scripts/wasm/test-standalone.py artifacts/wasm/standalone`.
+
+The root build script previously built the internal NativeAOT weather guest
+at artifacts/wasm/sekibanwasm.wasm. Use `./scripts/build-wasm.sh --native-aot`
+for that contract. Existing WASM_PROJ overrides still select the legacy build.
+The separate Aspire starter and primary Decider sample require other exports
+and retain their own build scripts.
+
 ## Choose a Package
 
 | Package | Use it for | Typical project |
@@ -17,7 +72,7 @@ All three packages are currently preview packages versioned as
 The Wasmtime package is included in the preview matrix while native asset
 packaging and host policy are finalized.
 
-The current published package line is `1.0.0-preview.7`. <!-- release-lane: current-package-version -->
+The target package line is `1.0.0-preview.8`. <!-- release-lane: current-package-version -->
 The current Sekiban.Dcb baseline is `10.24.2`. <!-- release-lane: current-dcb-version -->
 
 Install with prerelease resolution enabled:
@@ -182,7 +237,7 @@ and Materialized View catch-up). See the verification evidence in
 [`docs/release/runtime-host-preview-3-release-verification.md`](release/runtime-host-preview-3-release-verification.md).
 
 The GHCR runtime-host **container** tag and the **NuGet** package versions are
-independent release lanes that may share a compatible version string. Preview.7
+independent release lanes. The preview.8 NuGet update does not change the image. Preview.7
 aligns both at **`1.0.0-preview.7`**: the NuGet packages and the runtime-host
 image tag use the same preview number after the GHCR catch-up publish. Older
 pairs (for example NuGet preview.6 with GHCR preview.3) remain documented as

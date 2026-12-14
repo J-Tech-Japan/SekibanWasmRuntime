@@ -20,10 +20,19 @@ service, SaaS, or similar offering that gives users access to a substantial set
 of its features, unless a separate commercial license has been agreed with
 J-Tech Japan.
 
-## Prerequisites
+## Run a standalone C# projection
+
+With .NET SDKs 10 and 11 and wasm-tools 1.244.0 installed, run
+`./scripts/build-wasm.sh` then `./artifacts/wasm/standalone/run.sh`.
+The default build publishes a NetWasm GC O3 guest, a manifest and the
+Wasmtime HTTP host together. See the [standalone quickstart](docs/quickstart.md#standalone-c-with-netwasm)
+for the inventory example, user domains, packaging, compiler terms and the
+legacy NativeAOT switch.
+
+## Prerequisites for the broader samples
 
 - [.NET 10.0 SDK](https://dotnet.microsoft.com/download)
-- [Docker Desktop](https://docs.docker.com/get-docker/) (for Aspire emulators; also required for C# WASM build on macOS)
+- [Docker Desktop](https://docs.docker.com/get-docker/) (for Aspire emulators; also used for NativeAOT sample builds on macOS)
 - [Rust toolchain](https://rustup.rs/) with `wasm32-wasip1` target (for Rust WASM build)
 
 Install the Rust WASM target:
@@ -61,7 +70,7 @@ See [src/internalUsages/README.md](src/internalUsages/README.md) for detailed ar
 
 The first public packages are preview packages versioned as `1.0.0-preview.*`.
 
-The current published NuGet package line is `1.0.0-preview.7`. <!-- release-lane: current-package-version -->
+The target NuGet package line is `1.0.0-preview.8`. <!-- release-lane: current-package-version -->
 The current Sekiban.Dcb baseline is `10.24.2`. <!-- release-lane: current-dcb-version -->
 
 | Package | Install when | Support tier |

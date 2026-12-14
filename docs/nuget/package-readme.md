@@ -6,7 +6,7 @@ logic through WebAssembly contracts.
 These packages are published as `1.0.0-preview.*` while the public runtime
 contract, package split, and Wasmtime host policy are finalized.
 
-The current published package line is `1.0.0-preview.7`. <!-- release-lane: current-package-version -->
+The target package line is `1.0.0-preview.8`. <!-- release-lane: current-package-version -->
 The current Sekiban.Dcb baseline is `10.24.2`. <!-- release-lane: current-dcb-version -->
 
 ## Package Selection
@@ -31,13 +31,16 @@ package ships its own README with the full options table.
 
 ### Wasmtime Preview Caveat
 
-The preview host in this source tree uses `Wasmtime` 50.0.1 from NuGet for
+The preview.8 Wasmtime host package uses `Wasmtime` 50.0.1 from NuGet for
 both managed bindings and RID-specific native libraries. Remove stale copies
 of libwasmtime when upgrading and verify the published assets on each target.
 Component extraction and WIT calls still require the separate Rust
 `wasmtime_preview2_shim` from the pinned submodule. The runtime image includes
 it. For an in-process deployment set `WASMTIME_PREVIEW2_SHIM_PATH` to its path.
-Previously published packages retain their original dependency versions.
+For a NetWasm core guest, reference Sekiban.Dcb.WasmRuntime.Wasmtime,
+point DefaultModulePath at the adapted projection.wasm and use its export name.
+No component shim or compiler is needed for that path. The base package
+contains shared contracts. The compiler is a separate build dependency.
 
 ## Install
 
