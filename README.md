@@ -31,7 +31,7 @@ legacy NativeAOT switch.
 
 ## Prerequisites for the broader samples
 
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/download)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download)
 - [Docker Desktop](https://docs.docker.com/get-docker/) (for Aspire emulators; also used for NativeAOT sample builds on macOS)
 - [Rust toolchain](https://rustup.rs/) with `wasm32-wasip1` target (for Rust WASM build)
 
@@ -68,21 +68,21 @@ See [src/internalUsages/README.md](src/internalUsages/README.md) for detailed ar
 > container, plus what is still waiting on a credential? See
 > [docs/public-packages.md](docs/public-packages.md).
 
-The first public packages are preview packages versioned as `1.0.0-preview.*`.
+The default SDK and HTTP host target .NET 11. NuGet includes net11.0 and net10.0 assets.
 
-The target NuGet package line is `1.0.0-preview.8`. <!-- release-lane: current-package-version -->
+The target NuGet package line is `1.0.0`. <!-- release-lane: current-package-version -->
 The current Sekiban.Dcb baseline is `10.24.2`. <!-- release-lane: current-dcb-version -->
 
 | Package | Install when | Support tier |
 | --- | --- | --- |
-| `Sekiban.Dcb.WasmRuntime` | You need shared runtime contracts, projection abstractions, serialized command/query DTOs, and in-process client abstractions. | Primary preview package. |
-| `Sekiban.Dcb.WasmRuntime.Remote` | Your app talks to a remote serialized Sekiban DCB runtime over HTTP. The generic remote executor belongs to the runtime boundary. | Primary preview package. |
-| `Sekiban.Dcb.WasmRuntime.Wasmtime` | Your API/service process hosts WASM projections in-process with Wasmtime. | Preview package while the Wasmtime host policy and native asset packaging are finalized. |
+| `Sekiban.Dcb.WasmRuntime` | You need shared runtime contracts, projection abstractions, serialized command/query DTOs, and in-process client abstractions. | Runtime package. |
+| `Sekiban.Dcb.WasmRuntime.Remote` | Your app talks to a remote serialized Sekiban DCB runtime over HTTP. The generic remote executor belongs to the runtime boundary. | Runtime package. |
+| `Sekiban.Dcb.WasmRuntime.Wasmtime` | Your API/service process hosts WASM projections in-process with Wasmtime. | Runtime package with native Wasmtime assets. |
 
 Package metadata and package README content are maintained in
 [`docs/nuget/package-readme.md`](docs/nuget/package-readme.md). The same ELv2
 usage boundary described above applies to all SekibanWasmRuntime packages.
-The preview host in this source tree uses `Wasmtime` 50.0.1 from NuGet for
+The HTTP host in this source tree uses `Wasmtime` 50.0.1 from NuGet for
 both managed bindings and RID-specific native libraries. Remove stale copies
 of libwasmtime when upgrading and verify the published assets on each target.
 Component extraction and WIT calls still require the separate Rust
@@ -114,9 +114,9 @@ Start from the package that matches your runtime boundary:
   service that loads WASM projection modules.
 
 ```bash
-dotnet add package Sekiban.Dcb.WasmRuntime --prerelease
-dotnet add package Sekiban.Dcb.WasmRuntime.Remote --prerelease
-dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --prerelease
+dotnet add package Sekiban.Dcb.WasmRuntime --version 1.0.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 1.0.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 1.0.0
 ```
 
 Most applications install only the package for the boundary they own. SaaS

@@ -59,7 +59,7 @@ provisions the WASI SDK via Docker on non-Linux hosts) rather than by a plain
 `dotnet build`.
 
 The AppHost and tests use .NET 11. The shared domain also targets .NET 10
-for the NativeAOT WASI guest. The HTTP runtime stays on .NET 10.
+for the NativeAOT WASI guest. The separately versioned preview.7 container uses .NET 10. The 1.0.0 standalone host uses .NET 11.
 
 Prerequisites: .NET 11 SDK, .NET 10 SDK for native WASI builds, Docker (for the runtime container and, on
 macOS/Windows, the wasm build).

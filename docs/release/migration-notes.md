@@ -1,5 +1,14 @@
 # Migration Notes
 
+## 1.0.0
+
+Install the .NET 11 SDK for the standard build and the ASP.NET Core 11
+runtime for the framework-dependent HTTP host. Upgrade all runtime references
+to 1.0.0 together. Applications staying on .NET 10 can consume net10.0
+libraries. The NativeAOT WASI build still requires SDK 10 or Docker.
+Install the new templates explicitly. Rebuild existing payload-only modules
+to use NetWasm 0.17.0. The preview.7 container remains separately versioned.
+
 This file is the source of truth for public preview migration guidance.
 
 See [`versioning-and-changelog.md`](versioning-and-changelog.md) for the rules

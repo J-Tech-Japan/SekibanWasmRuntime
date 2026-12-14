@@ -9,7 +9,7 @@ import run
 
 PROFILES = ("projection", "batch", "query", "multi")
 CONFIG = run.ROOT / "Profiles/weather.json"
-GENERATOR = run.ROOT / "Generator/bin/Release/net10.0/Generator.dll"
+GENERATOR = run.ROOT / "Generator/bin/Release/net11.0/Generator.dll"
 
 
 def build(profile, directory, config=CONFIG):

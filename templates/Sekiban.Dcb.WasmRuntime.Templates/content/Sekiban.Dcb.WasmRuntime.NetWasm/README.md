@@ -21,15 +21,15 @@ compilation parallelism use `RAYON_NUM_THREADS=2 bash run.sh`.
 
 ## Optional SQLite HTTP service
 
-The console example keeps state in memory. To publish a .NET 10 HTTP host,
-install the .NET 10 SDK alongside 11, then run these commands from this
+The console example keeps state in memory. To publish a .NET 11 HTTP host,
+run these commands from this
 directory with a new output path. The host binds to loopback by default.
 
 ```sh
-git clone --depth 1 --branch v1.0.0-preview.8 https://github.com/J-Tech-Japan/SekibanWasmRuntime.git runtime
+git clone --depth 1 --branch v1.0.0 https://github.com/J-Tech-Japan/SekibanWasmRuntime.git runtime
 bash runtime/scripts/build-wasm.sh "$PWD/Domain/domain.json" "$PWD/standalone"
 bash standalone/run.sh
 ```
 
-See the [HTTP quickstart](https://github.com/J-Tech-Japan/SekibanWasmRuntime/blob/v1.0.0-preview.8/docs/quickstart.md#standalone-c-with-netwasm)
+See the [HTTP quickstart](https://github.com/J-Tech-Japan/SekibanWasmRuntime/blob/v1.0.0/docs/quickstart.md#standalone-c-with-netwasm)
 for the instance API and persistence boundaries.

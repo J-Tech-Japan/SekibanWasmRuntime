@@ -158,6 +158,13 @@ def main() -> int:
     expect("templates validate on v1.0.0-preview.2", job_runs(TEMPLATES_LANE, "validate", incident), False)
     expect("templates validate on rust-v0.1.1", job_runs(TEMPLATES_LANE, "validate", rust), False)
 
+    for tag, runtime in [("v1.0.0", True), ("templates-v1.0.0", False)]:
+        event = release(tag)
+        for job in ("readiness", "publish"):
+            expect(f"NuGet {job} on {tag}", job_runs(NUGET_LANE, job, event), runtime)
+        for job in ("validate", "publish"):
+            expect(f"Templates {job} on {tag}", job_runs(TEMPLATES_LANE, job, event), not runtime)
+
     ts = release("ts-v0.1.0")
     expect("ts verify on ts-v0.1.0", job_runs(TS_LANE, "verify", ts), True)
     expect("ts verify on v1.0.0-preview.2", job_runs(TS_LANE, "verify", incident), False)

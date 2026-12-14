@@ -48,6 +48,7 @@ echo "[build-csharp-wasm] project:     $WASM_PROJ"
 echo "[build-csharp-wasm] publish-dir: $PUBLISH_DIR"
 
 publish_native() {
+  cd "$ROOT/build/wasi"
   dotnet publish "$WASM_PROJ" -c Release -r wasi-wasm -o "$PUBLISH_DIR" \
     -p:EquipmentRollbackReader="$READER" --configfile "$NUGET_WASM_CONFIG"
 }
@@ -66,6 +67,7 @@ publish_docker() {
   docker run --rm \
     --platform linux/amd64 \
     -v "$ROOT":/work \
+    -v "$ROOT/build/wasi/global.json":/work/global.json:ro \
     -w /work \
     "$DOTNET_IMAGE" \
     bash -c "

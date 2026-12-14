@@ -25,11 +25,11 @@ on:
       package_version:
         description: 'Templates package version to validate (and publish when publish=true)'
         required: true
-        default: '1.0.0-preview.8'
+        default: '1.0.0'
       runtime_package_version:
         description: 'Runtime package version asserted by the Templates README'
         required: true
-        default: '1.0.0-preview.8'
+        default: '1.0.0'
       dcb_version:
         description: 'Sekiban.Dcb baseline asserted by the Templates README'
         required: true
@@ -47,8 +47,8 @@ permissions:
 
 env:
   # templates-v* release tag wins; workflow_dispatch input is the fallback.
-  RAW_PACKAGE_VERSION: ${{ github.event.release.tag_name || inputs.package_version || '1.0.0-preview.8' }}
-  RUNTIME_PACKAGE_VERSION: ${{ inputs.runtime_package_version || '1.0.0-preview.8' }}
+  RAW_PACKAGE_VERSION: ${{ github.event.release.tag_name || inputs.package_version || '1.0.0' }}
+  RUNTIME_PACKAGE_VERSION: ${{ inputs.runtime_package_version || '1.0.0' }}
   SEKIBAN_DCB_VERSION: ${{ inputs.dcb_version || '10.24.2' }}
 
 jobs:
