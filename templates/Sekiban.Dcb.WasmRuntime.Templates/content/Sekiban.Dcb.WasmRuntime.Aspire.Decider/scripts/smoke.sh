@@ -91,7 +91,7 @@ command -v dotnet >/dev/null 2>&1 || skip "dotnet SDK not found."
 if [[ ! -s "$MODULE" || ! -s "$MANIFEST" ]]; then
   log "building WASM module + manifest"
   if ! bash "$ROOT/scripts/build-wasm.sh"; then
-    skip "could not build the WASM module (see build output); set up the WASI/Docker build and re-run."
+    fail "could not build the .NET 11 NetWasm module (see build output)."
   fi
 fi
 

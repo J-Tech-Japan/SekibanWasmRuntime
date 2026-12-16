@@ -4,8 +4,7 @@ using System.Text.Json;
 using SekibanDcbDecider.Domain;
 using SekibanDcbDecider.Domain.Weather;
 using SekibanDcbDecider.Wasm.MaterializedView;
-using Sekiban.Dcb;
-using Sekiban.Dcb.Common;
+using Sekiban.Dcb.Domains;
 using Sekiban.Dcb.Events;
 using Sekiban.Dcb.Tags;
 
@@ -35,9 +34,8 @@ public static class WasmExports
     private static readonly Dictionary<int, ProjectorInstanceState> _instances = new();
     private static int _nextInstanceId = 1;
 
-    private static DcbDomainTypes DomainTypes => WeatherDomainTypes.CreateWasmDomainTypes();
+    private static readonly AotEventTypes EventTypes = WeatherDomainTypes.CreateWasmEventTypes();
 
-    [UnmanagedCallersOnly(EntryPoint = "alloc")]
     public static unsafe int Alloc(int size)
     {
         if (size <= 0) return 0;
@@ -45,14 +43,12 @@ public static class WasmExports
         return (int)ptr;
     }
 
-    [UnmanagedCallersOnly(EntryPoint = "dealloc")]
     public static unsafe void Dealloc(int ptr, int size)
     {
         if (ptr == 0) return;
         NativeMemory.Free((void*)ptr);
     }
 
-    [UnmanagedCallersOnly(EntryPoint = "create_instance")]
     public static int CreateInstance(int projectorTypePtr, int projectorTypeLen)
     {
         var projectorType = ReadString(projectorTypePtr, projectorTypeLen);
@@ -77,7 +73,6 @@ public static class WasmExports
         }
     }
 
-    [UnmanagedCallersOnly(EntryPoint = "apply_event")]
     public static void ApplyEvent(
         int instanceId,
         int eventTypePtr, int eventTypeLen,
@@ -91,7 +86,6 @@ public static class WasmExports
         ApplyEventInternal(instance, eventType, payloadJson);
     }
 
-    [UnmanagedCallersOnly(EntryPoint = "apply_events_batch")]
     public static int ApplyEventsBatch(int instanceId, int jsonPtr, int jsonLen)
     {
         var instance = GetInstance(instanceId);
@@ -126,7 +120,6 @@ public static class WasmExports
         }
     }
 
-    [UnmanagedCallersOnly(EntryPoint = "execute_query")]
     public static long ExecuteQuery(
         int instanceId,
         int queryTypePtr, int queryTypeLen,
@@ -152,7 +145,6 @@ public static class WasmExports
         return WriteString(result);
     }
 
-    [UnmanagedCallersOnly(EntryPoint = "execute_list_query")]
     public static long ExecuteListQuery(
         int instanceId,
         int queryTypePtr, int queryTypeLen,
@@ -179,7 +171,6 @@ public static class WasmExports
         return WriteString(result);
     }
 
-    [UnmanagedCallersOnly(EntryPoint = "serialize_state")]
     public static long SerializeState(int instanceId)
     {
         var instance = GetInstance(instanceId);
@@ -198,7 +189,6 @@ public static class WasmExports
         return WriteString(json);
     }
 
-    [UnmanagedCallersOnly(EntryPoint = "restore_state")]
     public static void RestoreState(int instanceId, int statePtr, int stateLen)
     {
         var instance = GetInstance(instanceId);
@@ -225,10 +215,8 @@ public static class WasmExports
     // is dual/materialized-view-only, and DcbMaterializedViewPostgres is configured. The projector
     // emits SQL statements; the host executes them against the MV Postgres in the apply transaction.
 
-    [UnmanagedCallersOnly(EntryPoint = "mv_metadata")]
     public static long MvMetadata() => WriteString(WasmMvRegistry.Metadata());
 
-    [UnmanagedCallersOnly(EntryPoint = "mv_initialize")]
     public static long MvInitialize(
         int viewNamePtr, int viewNameLen,
         int viewVersion,
@@ -246,7 +234,6 @@ public static class WasmExports
         }
     }
 
-    [UnmanagedCallersOnly(EntryPoint = "mv_apply_event")]
     public static long MvApplyEvent(
         int viewNamePtr, int viewNameLen,
         int viewVersion,
@@ -272,21 +259,16 @@ public static class WasmExports
 
     private static void ApplyEventInternal(ProjectorInstanceState instance, string eventType, string payloadJson)
     {
-        var payload = DomainTypes.EventTypes.DeserializeEventPayload(eventType, payloadJson);
+        var payload = EventTypes.DeserializeEventPayload(eventType, payloadJson);
         if (payload is null) return;
-
-        var ev = CreateEvent(payload, eventType);
-        var tags = ExtractTags(payload);
 
         switch (instance.Kind)
         {
             case ProjectorKind.WeatherList:
-                instance.WeatherMultiState = WeatherForecastMultiProjection.Project(
-                    instance.WeatherMultiState, ev, tags, DomainTypes,
-                    SortableUniqueId.Generate(DateTime.UtcNow, Guid.NewGuid()));
+                instance.WeatherMultiState = WeatherForecastMultiProjection.Apply(instance.WeatherMultiState, payload);
                 break;
             case ProjectorKind.WeatherTag:
-                instance.TagState = WeatherForecastProjector.Project(instance.TagState, ev);
+                instance.TagState = WeatherForecastProjector.Apply(instance.TagState, payload);
                 break;
         }
     }
@@ -360,22 +342,6 @@ public static class WasmExports
         string.IsNullOrWhiteSpace(json) || json == "{}"
             ? new LocationQuery(null)
             : JsonSerializer.Deserialize(json, WasmJsonContext.Default.LocationQuery) ?? new LocationQuery(null);
-
-    private static List<ITag> ExtractTags(IEventPayload payload) => payload switch
-    {
-        WeatherForecastCreated created => [new WeatherForecastTag(created.ForecastId)],
-        WeatherForecastLocationUpdated updated => [new WeatherForecastTag(updated.ForecastId)],
-        WeatherForecastDeleted deleted => [new WeatherForecastTag(deleted.ForecastId)],
-        _ => []
-    };
-
-    private static Event CreateEvent(IEventPayload payload, string eventType)
-    {
-        var id = Guid.NewGuid();
-        var sortableId = SortableUniqueId.Generate(DateTime.UtcNow, id);
-        var metadata = new EventMetadata(id.ToString(), eventType, "wasm");
-        return new Event(payload, sortableId, eventType, id, metadata, []);
-    }
 
     private static WeatherForecastMultiProjection DeserializeWeatherMultiState(string? json)
     {

@@ -16,9 +16,7 @@
 #   6. Verify sourceName substitution left no SekibanDcbDecider residue.
 #   7. Uninstall the template package.
 #
-# The generated Wasm project compiles via the generated scripts/build-wasm.sh
-# (NativeAOT-LLVM + WASI SDK) and the live-container smoke needs Docker; both
-# are exercised by the sample smokes, not by this generation test.
+# Both guests build here with .NET 11 and NetWasm. The live smoke also needs Docker.
 set -uo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
@@ -105,6 +103,15 @@ generate_and_build() {
   (cd "$out_dir" && dotnet new sekiban-wasm-decider -n "$name" --IncludeTests "$include_tests" >/dev/null) \
     || fail "generation failed ($name, IncludeTests=$include_tests)"
   local sol="$out_dir/$name"
+  local guest="$sol/$name.Wasm/$name.Wasm.csproj"
+  grep -Fq 'NetWasm.Sdk/0.17.0' "$guest" || fail "expected NetWasm guest"
+  grep -Fq '<TargetFramework>net11.0-netwasm</TargetFramework>' "$guest" || fail "expected .NET 11 guest"
+  grep -Fq '<NetWasmGarbageCollector>NetWasm</NetWasmGarbageCollector>' "$guest" || fail "expected NetWasm GC"
+  [[ ! -e "$sol/$name.Wasm/global.json" && ! -e "$sol/NuGet.wasm.config" ]] || fail "unexpected SDK or WASI override"
+  if [[ "$include_tests" == "true" ]]; then
+    (cd "$sol" && bash scripts/build-wasm.sh) || fail "generated decider build failed"
+    [[ -s "$sol/modules/$name.wasm" && -s "$sol/config/sekiban-manifest.json" ]] || fail "missing decider artifacts"
+  fi
 
   if [[ "$include_tests" == "true" ]]; then
     [[ -d "$sol/$name.Domain.Tests" ]] || fail "Tests project missing with IncludeTests=true"
@@ -175,6 +182,23 @@ grep -q 'NetWasm.Sdk/0.17.0"' "$stock/Generator/Templates/Guest.xml" || fail "ex
 
 generate_and_build "$CUSTOM_NAME" true
 generate_and_build "$CUSTOM_NAME" false
+
+# The runtime runner can pull ResultBoxes for ISerializedDcbClient. Generated
+# application code must never opt into it or the DCB WithResult API.
+python3 - "$stock" "$WORK_DIR/$CUSTOM_NAME-tests-true/$CUSTOM_NAME" "$WORK_DIR/$CUSTOM_NAME-tests-false/$CUSTOM_NAME" <<'PYTHON' || fail "template result contract"
+import json, pathlib, re, sys
+for path in (file for root in sys.argv[1:] for file in pathlib.Path(root).rglob("*")):
+    if path.name == "project.assets.json":
+        deps = json.loads(path.read_text())["libraries"]
+        if any("withresult" in dep.lower() for dep in deps):
+            raise SystemExit(f"Unexpected WithResult dependency in {path}")
+        if ".Wasm/obj/" in path.as_posix() or ".Domain/obj/" in path.as_posix():
+            if "Sekiban.Dcb.WithoutResult/11.0.1" not in deps or any(dep.startswith("ResultBoxes/") for dep in deps):
+                raise SystemExit(f"Expected pure WithoutResult dependencies in {path}")
+    elif path.suffix in {".cs", ".csproj", ".xml"} and not {"bin", "obj"}.intersection(path.parts):
+        if re.search(r"\bWithResult\b|\bResultBox(?:es)?\b", path.read_text(), re.IGNORECASE):
+            raise SystemExit(f"Unexpected result wrapper in {path}")
+PYTHON
 
 log "uninstalling $PACKAGE_ID"
 dotnet new uninstall "$PACKAGE_ID" >/dev/null || fail "dotnet new uninstall failed"

@@ -1,15 +1,12 @@
 using SekibanDcbDecider.Domain.Weather;
-using Sekiban.Dcb;
 using Sekiban.Dcb.Domains;
 
 namespace SekibanDcbDecider.Domain;
 
-// AOT domain-types registration for the WASM guest. Mirrors the manifest the
-// runtime container loads (weather tag group, WeatherForecastProjector,
-// WeatherForecastMultiProjection, GetWeatherForecastListQuery).
+// The guest needs only the event payload codecs. Both projectors consume payloads directly.
 public static class WeatherDomainTypes
 {
-    public static DcbDomainTypes CreateWasmDomainTypes()
+    public static AotEventTypes CreateWasmEventTypes()
     {
         var builder = new AotDomainTypesBuilder(DomainJsonContext.Default.Options);
 
@@ -23,12 +20,6 @@ public static class WeatherDomainTypes
             nameof(WeatherForecastDeleted),
             DomainJsonContext.Default.WeatherForecastDeleted);
 
-        builder.TagProjectorTypes.RegisterProjector<WeatherForecastProjector>();
-        builder.TagStatePayloadTypes.Register(
-            nameof(WeatherForecastState),
-            DomainJsonContext.Default.WeatherForecastState);
-        builder.TagTypes.RegisterTagGroupType<WeatherForecastTag>();
-
-        return builder.Build();
+        return builder.EventTypes;
     }
 }

@@ -5,7 +5,7 @@
   "identity": "Sekiban.Dcb.WasmRuntime.Aspire.Decider",
   "name": "Sekiban WASM Runtime Decider (Aspire + public container + Postgres)",
   "shortName": "sekiban-wasm-decider",
-  "description": "An Aspire solution hosting the public Sekiban WASM runtime container with a Postgres event store: a Decider-pattern domain compiled to a WASM projector module, AddSekibanWasmRuntime AppHost wiring, sample commands/queries, and a smoke script.",
+  "description": "An Aspire solution hosting the public Sekiban WASM runtime container with a Postgres event store: a .NET 11 WithoutResult domain compiled with NetWasm GC, AddSekibanWasmRuntime AppHost wiring, sample commands/queries, and a smoke script.",
   "sourceName": "SekibanDcbDecider",
   "preferNameDirectory": true,
   "tags": {

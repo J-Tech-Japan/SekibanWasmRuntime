@@ -11,9 +11,7 @@ through Aspire.
 ```text
 SekibanDcbDecider.Domain/        Decider domain (events, commands, tag projector,
                                  multi-projection, queries) on Sekiban.Dcb.WithoutResult.
-SekibanDcbDecider.Wasm/          NativeAOT-LLVM wasi-wasm reactor exposing the runtime
-                                 ABI for the domain (built by scripts/build-wasm.sh,
-                                 not by a regular dotnet build).
+SekibanDcbDecider.Wasm/          .NET 11 NetWasm guest and WIT bindings.
 SekibanDcbDecider.AppHost/       Aspire AppHost: AddSekibanWasmRuntime wires the public
                                  container + Postgres (SekibanDcb event store and
                                  DcbMaterializedViewPostgres for materialized views).
@@ -28,8 +26,7 @@ scripts/smoke.sh                 End-to-end smoke: health/ready, commit, tag-sta
 ## Run
 
 ```bash
-# 1. Build the WASM module + runtime manifest (Docker on macOS/Windows,
-#    native WASI SDK on Linux):
+# 1. Build the WASM module + runtime manifest:
 bash scripts/build-wasm.sh
 
 # 2. Start everything (Postgres + public runtime container):
@@ -53,13 +50,16 @@ dotnet build SekibanDcbDecider.AppHost
 dotnet test SekibanDcbDecider.Domain.Tests   # when generated with IncludeTests=true
 ```
 
-The `SekibanDcbDecider.Wasm` project compiles to `wasi-wasm` with
-NativeAOT-LLVM and is deliberately built by `scripts/build-wasm.sh` (which
-provisions the WASI SDK via Docker on non-Linux hosts) rather than by a plain
-`dotnet build`.
+The guest, domain, AppHost and tests use .NET 11. Use the .NET 11 SDK,
+Bash, Python 3 and wasm-tools 1.244.0 on macOS or Linux. Docker runs the
+public runtime container and PostgreSQL. The independently versioned
+preview.7 image still hosts .NET 10.
 
-The AppHost and tests use .NET 11. The shared domain also targets .NET 10
-for the NativeAOT WASI guest. The separately versioned preview.7 container uses .NET 10. The 2.0.0 standalone host uses .NET 11.
+`scripts/build-wasm.sh` publishes the guest with NetWasm.Sdk 0.17.0 (GC, O3),
+adapts the scalar WIT exports to the Sekiban ABI, strips debug sections and
+hashes the resulting module for the manifest. Run it after changing the domain.
 
-Prerequisites: .NET 11 SDK, .NET 10 SDK for native WASI builds, Docker (for the runtime container and, on
-macOS/Windows, the wasm build).
+Both the domain and guest use Sekiban.Dcb.WithoutResult 11.0.1. The guest
+deserializes registered event payloads and calls the same Apply methods as
+the domain projectors. Register new events in WeatherDomainTypes and
+DomainJsonContext and update the manifest in scripts/build-wasm.sh.

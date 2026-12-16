@@ -31,9 +31,13 @@ public record WeatherForecastMultiProjection : IMultiProjector<WeatherForecastMu
         Event ev,
         List<ITag> tags,
         DcbDomainTypes domainTypes,
-        SortableUniqueId safeWindowThreshold)
+        SortableUniqueId safeWindowThreshold) => Apply(payload, ev.Payload);
+
+    public static WeatherForecastMultiProjection Apply(
+        WeatherForecastMultiProjection payload,
+        IEventPayload eventPayload)
     {
-        var forecastId = ev.Payload switch
+        var forecastId = eventPayload switch
         {
             WeatherForecastCreated created => created.ForecastId,
             WeatherForecastLocationUpdated updated => updated.ForecastId,
@@ -48,7 +52,7 @@ public record WeatherForecastMultiProjection : IMultiProjector<WeatherForecastMu
 
         var updatedForecasts = new Dictionary<string, WeatherForecastItem>(payload.Forecasts);
 
-        WeatherForecastItem? result = ev.Payload switch
+        WeatherForecastItem? result = eventPayload switch
         {
             WeatherForecastCreated created => new WeatherForecastItem(
                 created.ForecastId,
