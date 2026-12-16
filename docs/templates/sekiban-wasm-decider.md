@@ -20,7 +20,7 @@ default remains the registry-verified `1.0.0-preview.7` image.
 
 ```bash
 # From NuGet (after the templates package is published):
-dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.0.0
+dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.1.0
 
 # From a locally packed nupkg (pre-publish / development):
 dotnet pack templates/Sekiban.Dcb.WasmRuntime.Templates/Sekiban.Dcb.WasmRuntime.Templates.csproj \
@@ -45,7 +45,7 @@ dotnet new sekiban-wasm-decider -n MyWeather
 MyWeather/
 ├── MyWeather.Domain/        Decider domain (events, commands, tag projector,
 │                            multi-projection, queries) on Sekiban.Dcb.WithoutResult.
-├── MyWeather.Wasm/          NativeAOT-LLVM wasi-wasm reactor exposing the runtime ABI.
+├── MyWeather.Wasm/          NetWasm GC guest exposing the runtime ABI.
 ├── MyWeather.AppHost/       Aspire AppHost; AddSekibanWasmRuntime (from the
 │                            Sekiban.Dcb.WasmRuntime.Aspire package) wires the public
 │                            runtime container + Postgres.
@@ -55,10 +55,14 @@ MyWeather/
 └── README.md
 ```
 
-There is deliberately no solution file: the `.Wasm` project targets `wasi-wasm`
-with NativeAOT-LLVM and must be built by `scripts/build-wasm.sh` (which
-provisions the WASI SDK via Docker on macOS/Windows), never by a plain
-`dotnet build`.
+The guest, domain, AppHost and tests use .NET 11. Use the .NET 11 SDK,
+Bash, Python 3 and wasm-tools 1.244.0 on macOS or Linux. Docker runs the
+public runtime container and PostgreSQL. The independently versioned
+preview.7 image still hosts .NET 10.
+
+`scripts/build-wasm.sh` publishes the guest with NetWasm.Sdk 0.17.0 (GC, O3),
+adapts the scalar WIT exports to the Sekiban ABI, strips debug sections and
+hashes the resulting module for the manifest. Run it after changing the domain.
 
 ## Run
 
@@ -71,28 +75,15 @@ bash scripts/smoke.sh
 ```
 
 The runtime image tag defaults to `1.0.0-preview.7`; override with
-`SAMPLE_RUNTIME_IMAGE_TAG`. Without Docker you can still build and test the
-Domain/AppHost/Tests projects (`dotnet build`, `dotnet test`) — only the wasm
-build (on macOS/Windows) and the live container run need Docker.
+`SAMPLE_RUNTIME_IMAGE_TAG`.
 
-The AppHost and tests use .NET 11. The shared domain also targets .NET 10
-for the NativeAOT WASI guest. The separately versioned preview.7 container uses .NET 10. The 2.0.0 standalone host uses .NET 11.
+## Upgrading an existing project
 
-Prerequisites: .NET 11 SDK, .NET 10 SDK for native WASI builds, Docker.
-
-## Package restore note (pre-publish)
-
-Generated AppHosts reference the `Sekiban.Dcb.WasmRuntime.Aspire` NuGet
-package. Until its first NuGet publish, pack it locally and add a local
-package source next to the generated solution:
-
-```bash
-dotnet pack src/lib/Sekiban.Dcb.WasmRuntime.Aspire/Sekiban.Dcb.WasmRuntime.Aspire.csproj \
-  -c Release -o <local-packages-dir>
-```
-
-`scripts/templates/test-sekiban-wasm-decider.sh` automates exactly this
-(local source + nuget.org NuGet.config).
+Generate a clean project alongside your existing code and port the domain
+changes. Keep the WIT bindings, adapter and build script together. Remove
+the old SDK 10 override under the guest and the LLVM feed configuration.
+Keep the runtime packages at 2.0.0. The domain and guest reference the
+WithoutResult line through the domain project.
 
 ## Validation and release lane
 

@@ -5,7 +5,7 @@ namespace SekibanDcbDecider.Wasm.MaterializedView;
 
 /// <summary>
 /// Implementation of <see cref="IWasmMvQueryPort"/> that calls back into the host via the
-/// `mv_host_*` WASI imports. The host runs the query against Postgres using the apply-time
+/// `env.mv_host_query_rows` import. The host runs the query against Postgres using the apply-time
 /// connection/transaction and returns the result as JSON.
 /// </summary>
 internal sealed class HostBackedMvQueryPort : IWasmMvQueryPort
@@ -81,7 +81,7 @@ internal sealed class HostBackedMvQueryPort : IWasmMvQueryPort
         fixed (byte* sqlPtr = sqlBytes)
         fixed (byte* paramsPtr = paramsBytes)
         {
-            long packed = MvHostImports.mv_host_query_rows(
+            long packed = HostImports.MvHostQueryRows(
                 (int)(IntPtr)sqlPtr, sqlBytes.Length,
                 (int)(IntPtr)paramsPtr, paramsBytes.Length,
                 rowLimit ?? WasmMvContract.MaxQueryRows);
@@ -100,20 +100,4 @@ internal sealed class HostBackedMvQueryPort : IWasmMvQueryPort
             return result;
         }
     }
-}
-
-/// <summary>
-/// WASI imports provided by the host for materialized view query callbacks. Return value is a
-/// packed (ptr, len) long — ptr is an allocation owned by WASM (created by `alloc`) that the
-/// caller must free after copying.
-/// </summary>
-internal static partial class MvHostImports
-{
-    [LibraryImport("env", EntryPoint = "mv_host_query_rows")]
-    internal static partial long mv_host_query_rows(
-        int sqlPtr,
-        int sqlLen,
-        int paramsPtr,
-        int paramsLen,
-        int rowLimit);
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## Templates 2.1.0
+
+- Build the weather Decider with .NET 11, NetWasm.Sdk 0.17.0 GC and O3.
+  Use Bash, Python 3 and wasm-tools 1.244.0. Docker is needed for the live smoke.
+- Both templates use Sekiban.Dcb.WithoutResult 11.0.1 for their guests.
+  Runtime NuGet packages stay at 2.0.0. Existing projects need a manual
+  [migration](docs/templates/sekiban-wasm-decider.md#upgrading-an-existing-project).
+
 ## 2.0.0
 
 - Build the .NET 11 host and runtime packages against Sekiban.Dcb 11.0.1.

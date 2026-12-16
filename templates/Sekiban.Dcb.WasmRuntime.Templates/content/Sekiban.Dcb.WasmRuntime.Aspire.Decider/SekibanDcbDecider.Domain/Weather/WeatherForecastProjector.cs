@@ -9,11 +9,13 @@ public record WeatherForecastProjector : ITagProjector<WeatherForecastProjector>
     public static string ProjectorVersion => "v1";
     public static string ProjectorName => "WeatherForecastProjector";
 
-    public static ITagStatePayload Project(ITagStatePayload current, Event ev)
+    public static ITagStatePayload Project(ITagStatePayload current, Event ev) => Apply(current, ev.Payload);
+
+    public static ITagStatePayload Apply(ITagStatePayload current, IEventPayload eventPayload)
     {
         if (current is EmptyTagStatePayload)
         {
-            return ev.Payload switch
+            return eventPayload switch
             {
                 WeatherForecastCreated created => new WeatherForecastState(
                     created.ForecastId,
@@ -27,7 +29,7 @@ public record WeatherForecastProjector : ITagProjector<WeatherForecastProjector>
 
         var state = current as WeatherForecastState ?? WeatherForecastState.Empty;
 
-        return ev.Payload switch
+        return eventPayload switch
         {
             WeatherForecastCreated created => new WeatherForecastState(
                 created.ForecastId,

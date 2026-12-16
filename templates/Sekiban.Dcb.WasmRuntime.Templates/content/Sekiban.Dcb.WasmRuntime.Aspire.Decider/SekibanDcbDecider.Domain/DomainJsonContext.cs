@@ -3,7 +3,7 @@ using SekibanDcbDecider.Domain.Weather;
 
 namespace SekibanDcbDecider.Domain;
 
-// AOT-friendly JSON context. The WASM guest is NativeAOT-compiled, so all
+// AOT-friendly JSON context. The NetWasm guest uses static codecs, so all
 // serialized domain types must be source-generated here.
 [JsonSerializable(typeof(WeatherForecastCreated))]
 [JsonSerializable(typeof(WeatherForecastLocationUpdated))]
