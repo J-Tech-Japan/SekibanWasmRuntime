@@ -1,4 +1,3 @@
-using ResultBoxes;
 using Sekiban.Dcb;
 using Sekiban.Dcb.Events;
 using Sekiban.Dcb.MultiProjections;
@@ -95,8 +94,8 @@ public sealed class DirectSnapshotQueryCacheTests
         public Task AddSerializableEventsAsync(IReadOnlyList<SerializableEvent> events, bool finishedCatchUp = true) =>
             Task.CompletedTask;
 
-        public Task<ResultBox<ProjectionStateMetadata>> GetStateMetadataAsync(bool includeUnsafe = true) =>
-            Task.FromResult(ResultBox.FromValue(new ProjectionStateMetadata(
+        public Task<ProjectionStateMetadata> GetStateMetadataAsync(bool includeUnsafe = true) =>
+            Task.FromResult(new ProjectionStateMetadata(
                 ProjectorName: "stub",
                 ProjectorVersion: "1.0.0",
                 IsCatchedUp: true,
@@ -104,20 +103,20 @@ public sealed class DirectSnapshotQueryCacheTests
                 UnsafeLastSortableUniqueId: string.Empty,
                 UnsafeLastEventId: null,
                 SafeVersion: 0,
-                SafeLastSortableUniqueId: string.Empty)));
+                SafeLastSortableUniqueId: string.Empty));
 
-        public Task<ResultBox<MultiProjectionState>> GetStateAsync(bool canGetUnsafeState = true) =>
+        public Task<MultiProjectionState> GetStateAsync(bool canGetUnsafeState = true) =>
             throw new NotSupportedException();
 
-        public Task<ResultBox<bool>> WriteSnapshotToStreamAsync(Stream target, bool canGetUnsafeState, CancellationToken cancellationToken) =>
-            Task.FromResult(ResultBox.FromValue(true));
+        public Task<bool> WriteSnapshotToStreamAsync(Stream target, bool canGetUnsafeState, CancellationToken cancellationToken) =>
+            Task.FromResult(true);
 
-        public Task<ResultBox<bool>> WriteSnapshotForPersistenceToStreamAsync(
+        public Task<bool> WriteSnapshotForPersistenceToStreamAsync(
             Stream target,
             bool canGetUnsafeState,
             int offloadThresholdBytes,
             CancellationToken cancellationToken) =>
-            Task.FromResult(ResultBox.FromValue(true));
+            Task.FromResult(true);
 
         public Task<ProjectionHeadStatus> GetProjectionHeadStatusAsync() =>
             Task.FromResult(new ProjectionHeadStatus(
@@ -131,10 +130,10 @@ public sealed class DirectSnapshotQueryCacheTests
                     TargetSortableUniqueId: null,
                     PendingStreamEventCount: 0)));
 
-        public Task<ResultBox<bool>> RestoreSnapshotFromStreamAsync(Stream source, CancellationToken cancellationToken) =>
-            Task.FromResult(ResultBox.FromValue(true));
+        public Task<bool> RestoreSnapshotFromStreamAsync(Stream source, CancellationToken cancellationToken) =>
+            Task.FromResult(true);
 
-        public Task<ResultBox<SerializableQueryResult>> ExecuteQueryAsync(
+        public Task<SerializableQueryResult> ExecuteQueryAsync(
             SerializableQueryParameter query,
             int? safeVersion,
             string? safeThreshold,
@@ -142,7 +141,7 @@ public sealed class DirectSnapshotQueryCacheTests
             int? unsafeVersion) =>
             throw new NotSupportedException();
 
-        public Task<ResultBox<SerializableListQueryResult>> ExecuteListQueryAsync(
+        public Task<SerializableListQueryResult> ExecuteListQueryAsync(
             SerializableQueryParameter query,
             int? safeVersion,
             string? safeThreshold,
@@ -172,12 +171,12 @@ public sealed class DirectSnapshotQueryCacheTests
 
         public string GetProjectorVersion() => "1.0.0";
 
-        public Task<ResultBox<bool>> RewriteSnapshotVersionAsync(
+        public Task<bool> RewriteSnapshotVersionAsync(
             Stream source,
             Stream target,
             string newVersion,
             CancellationToken cancellationToken) =>
-            Task.FromResult(ResultBox.FromValue(true));
+            Task.FromResult(true);
 
         public void Dispose() => IsDisposed = true;
     }

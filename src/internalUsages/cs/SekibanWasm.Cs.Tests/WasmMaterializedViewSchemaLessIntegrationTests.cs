@@ -102,10 +102,6 @@ public sealed class WasmMaterializedViewSchemaLessIntegrationTests
     private static async Task WriteAsync(IEventStore store, SerializableEvent serializableEvent)
     {
         var result = await store.WriteSerializableEventsAsync([serializableEvent]);
-        if (!result.IsSuccess)
-        {
-            throw result.GetException();
-        }
     }
 
     private static SerializableEvent CreateWeatherEvent(

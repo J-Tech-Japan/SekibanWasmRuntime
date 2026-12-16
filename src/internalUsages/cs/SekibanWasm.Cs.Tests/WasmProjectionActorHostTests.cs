@@ -23,6 +23,17 @@ public class WasmProjectionActorHostTests
     private static readonly JsonSerializerOptions DomainJsonOptions = DomainType.GetDomainTypes().JsonSerializerOptions;
 
     [Fact]
+    public async Task RestoreSnapshot_ThrowsForInvalidJsonWithoutChangingState()
+    {
+        using var host = CreateHost(new StubPrimitiveProjectionInstance());
+        var before = await host.GetStateMetadataAsync();
+        using var invalid = new MemoryStream("{"u8.ToArray());
+        await Assert.ThrowsAsync<JsonException>(() =>
+            host.RestoreSnapshotFromStreamAsync(invalid, CancellationToken.None));
+        Assert.Equal(before, await host.GetStateMetadataAsync());
+    }
+
+    [Fact]
     public async Task ExecuteListQueryAsync_Extracts_Items_And_Pagination_Metadata()
     {
         var instance = new StubPrimitiveProjectionInstance
@@ -44,8 +55,7 @@ public class WasmProjectionActorHostTests
             safeThresholdTime: null,
             unsafeVersion: null);
 
-        Assert.True(result.IsSuccess);
-        var payload = result.GetValue();
+        var payload = result;
         Assert.Equal(2, payload.TotalCount);
         Assert.Equal(1, payload.TotalPages);
         Assert.Equal(1, payload.CurrentPage);
@@ -75,8 +85,7 @@ public class WasmProjectionActorHostTests
             safeThresholdTime: null,
             unsafeVersion: null);
 
-        Assert.True(result.IsSuccess);
-        var payload = result.GetValue();
+        var payload = result;
         Assert.Equal(1, payload.TotalCount);
         Assert.Equal(1, payload.TotalPages);
         Assert.Equal(1, payload.CurrentPage);
@@ -100,8 +109,7 @@ public class WasmProjectionActorHostTests
             safeThresholdTime: null,
             unsafeVersion: null);
 
-        Assert.True(result.IsSuccess);
-        var payload = result.GetValue();
+        var payload = result;
         Assert.Equal(0, payload.TotalCount);
         Assert.Equal(0, payload.TotalPages);
         Assert.Equal(1, payload.CurrentPage);
@@ -147,7 +155,7 @@ public class WasmProjectionActorHostTests
 
         await using var snapshotStream = new MemoryStream();
         var writeResult = await host.WriteSnapshotToStreamAsync(snapshotStream, canGetUnsafeState: true, CancellationToken.None);
-        Assert.True(writeResult.IsSuccess);
+        Assert.True(writeResult);
 
         snapshotStream.Position = 0;
 
@@ -155,14 +163,11 @@ public class WasmProjectionActorHostTests
         var restoredHost = CreateHost(restoredInstance);
         var restoreResult = await restoredHost.RestoreSnapshotFromStreamAsync(snapshotStream, CancellationToken.None);
 
-        Assert.True(
-            restoreResult.IsSuccess,
-            restoreResult.IsSuccess ? string.Empty : restoreResult.GetException().ToString());
+        Assert.True(restoreResult);
 
         var metadataResult = await restoredHost.GetStateMetadataAsync(includeUnsafe: true);
-        Assert.True(metadataResult.IsSuccess);
-        Assert.Equal(1, metadataResult.GetValue().SafeVersion);
-        Assert.Equal("20260316010101000000000000000001", metadataResult.GetValue().SafeLastSortableUniqueId);
+        Assert.Equal(1, metadataResult.SafeVersion);
+        Assert.Equal("20260316010101000000000000000001", metadataResult.SafeLastSortableUniqueId);
 
         var queryResult = await restoredHost.ExecuteQueryAsync(
             new SerializableQueryParameter
@@ -175,10 +180,9 @@ public class WasmProjectionActorHostTests
             safeThresholdTime: null,
             unsafeVersion: null);
 
-        Assert.True(queryResult.IsSuccess);
         Assert.Equal(
             """{"forecastId":"f-1","location":"Tokyo"}""",
-            await DecompressToStringAsync(queryResult.GetValue().CompressedResultJson));
+            await DecompressToStringAsync(queryResult.CompressedResultJson));
     }
 
     [Fact]
@@ -201,9 +205,7 @@ public class WasmProjectionActorHostTests
 
         await using var snapshotStream = new MemoryStream();
         var writeResult = await host.WriteSnapshotToStreamAsync(snapshotStream, canGetUnsafeState: true, CancellationToken.None);
-        Assert.True(
-            writeResult.IsSuccess,
-            writeResult.IsSuccess ? string.Empty : writeResult.GetException().ToString());
+        Assert.True(writeResult);
 
         snapshotStream.Position = 0;
 
@@ -211,14 +213,11 @@ public class WasmProjectionActorHostTests
         var restoredHost = CreateHost(restoredInstance, CreateDomainTypesWithoutProjectorRegistry());
         var restoreResult = await restoredHost.RestoreSnapshotFromStreamAsync(snapshotStream, CancellationToken.None);
 
-        Assert.True(
-            restoreResult.IsSuccess,
-            restoreResult.IsSuccess ? string.Empty : restoreResult.GetException().ToString());
+        Assert.True(restoreResult);
 
         var metadataResult = await restoredHost.GetStateMetadataAsync(includeUnsafe: true);
-        Assert.True(metadataResult.IsSuccess);
-        Assert.Equal(1, metadataResult.GetValue().SafeVersion);
-        Assert.Equal("20260316010101000000000000000002", metadataResult.GetValue().SafeLastSortableUniqueId);
+        Assert.Equal(1, metadataResult.SafeVersion);
+        Assert.Equal("20260316010101000000000000000002", metadataResult.SafeLastSortableUniqueId);
     }
 
     [Fact]
@@ -244,9 +243,7 @@ public class WasmProjectionActorHostTests
 
         await using var snapshotStream = new MemoryStream();
         var writeResult = await host.WriteSnapshotToStreamAsync(snapshotStream, canGetUnsafeState: true, CancellationToken.None);
-        Assert.True(
-            writeResult.IsSuccess,
-            writeResult.IsSuccess ? string.Empty : writeResult.GetException().ToString());
+        Assert.True(writeResult);
         Assert.Equal(0, instance.SerializeStateCallCount);
         Assert.Equal(1, instance.SerializeStateUtf8CallCount);
 
@@ -259,9 +256,7 @@ public class WasmProjectionActorHostTests
         var restoredHost = CreateHost(restoredInstance);
         var restoreResult = await restoredHost.RestoreSnapshotFromStreamAsync(snapshotStream, CancellationToken.None);
 
-        Assert.True(
-            restoreResult.IsSuccess,
-            restoreResult.IsSuccess ? string.Empty : restoreResult.GetException().ToString());
+        Assert.True(restoreResult);
         Assert.Equal(0, restoredInstance.RestoreStateCallCount);
         Assert.Equal(1, restoredInstance.RestoreStateUtf8CallCount);
     }
@@ -285,7 +280,7 @@ public class WasmProjectionActorHostTests
 
         await using var snapshotStream = new MemoryStream();
         var writeResult = await sourceHost.WriteSnapshotToStreamAsync(snapshotStream, canGetUnsafeState: true, CancellationToken.None);
-        Assert.True(writeResult.IsSuccess);
+        Assert.True(writeResult);
 
         snapshotStream.Position = 0;
 
@@ -294,9 +289,7 @@ public class WasmProjectionActorHostTests
         var restoredHost = CreateHost(restoreAwareHost, "WeatherForecastMultiProjection");
         var restoreResult = await restoredHost.RestoreSnapshotFromStreamAsync(snapshotStream, CancellationToken.None);
 
-        Assert.True(
-            restoreResult.IsSuccess,
-            restoreResult.IsSuccess ? string.Empty : restoreResult.GetException().ToString());
+        Assert.True(restoreResult);
         Assert.Equal(0, restoreAwareHost.CreateInstanceCallCount);
         Assert.Equal(1, restoreAwareHost.CreateFreshInstanceCallCount);
     }
@@ -321,7 +314,7 @@ public class WasmProjectionActorHostTests
         await using var snapshotStream = new MemoryStream();
         var writeResult = await host.WriteSnapshotToStreamAsync(snapshotStream, canGetUnsafeState: true, CancellationToken.None);
 
-        Assert.True(writeResult.IsSuccess);
+        Assert.True(writeResult);
         snapshotStream.Position = 0;
 
         var envelope = await JsonSerializer.DeserializeAsync<SerializableMultiProjectionStateEnvelope>(
@@ -372,9 +365,7 @@ public class WasmProjectionActorHostTests
         var restoredHost = CreateHost(restoredInstance);
         var restoreResult = await restoredHost.RestoreSnapshotFromStreamAsync(snapshotStream, CancellationToken.None);
 
-        Assert.True(
-            restoreResult.IsSuccess,
-            restoreResult.IsSuccess ? string.Empty : restoreResult.GetException().ToString());
+        Assert.True(restoreResult);
         Assert.Equal("""{"forecastId":"legacy","location":"Kyoto"}""", restoredInstance.StateJson);
         Assert.Equal(0, restoredInstance.RestoreStateCallCount);
         Assert.Equal(1, restoredInstance.RestoreStateUtf8CallCount);
@@ -523,10 +514,9 @@ public class WasmProjectionActorHostTests
             safeThresholdTime: null,
             unsafeVersion: null);
 
-        Assert.True(queryResult.IsSuccess);
         Assert.Equal(
             """{"forecastId":"f-1","location":"Tokyo"}""",
-            await DecompressToStringAsync(queryResult.GetValue().CompressedResultJson));
+            await DecompressToStringAsync(queryResult.CompressedResultJson));
     }
 
     private static WasmProjectionActorHost CreateHost(

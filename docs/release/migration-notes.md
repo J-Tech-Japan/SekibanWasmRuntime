@@ -1,5 +1,41 @@
 # Migration Notes
 
+## 2.0.0
+
+Upgrade all Sekiban.Dcb.WasmRuntime packages to 2.0.0 together. Pin the
+host's Sekiban.Dcb packages to 11.0.1 and check transitive packages with
+`dotnet package list --include-transitive`. Remove 10.x DCB references.
+Use the .NET 11 SDK and ASP.NET Core 11 for the HTTP host. Rebuild the host
+and its adapters. Drain and restart Orleans silos together to avoid mixing
+DCB major versions in a cluster. A net10.0 library consumer still needs DCB 11.
+
+### Projection callers
+
+In 1.0.0, a caller used `types.GetProjectorVersion(name).GetValue()`.
+In 2.0.0, handle exceptions at the operation boundary and use direct values.
+
+```csharp
+string version = types.GetProjectorVersion(name);
+var metadata = await host.GetStateMetadataAsync();
+```
+
+Remove ResultBox checks from manifest projector lookup, payload creation,
+serialization and projection. An unknown projector throws. State reads,
+snapshot operations and queries on WasmProjectionActorHost return Task<T>.
+Await the operation inside the try block. Preserve OperationCanceledException.
+A missing persisted snapshot is a nullable store result.
+
+ISerializedDcbClient keeps ResultBox responses. InProcSerializedDcbClient
+converts tag read and commit errors back to that contract and propagates
+cancellation. The serialized HTTP payload and guest ABI are unchanged.
+No guest rebuild is required solely for this host upgrade.
+
+The stock template targets .NET 11 with NetWasm.Sdk 0.17.0. Existing
+generated projects need manual dependency updates. The Aspire decider
+continues to build its NativeAOT WASI guest with SDK 10. The separate
+preview.7 image does not contain the new host. Build the HTTP host from
+the v2.0.0 source for DCB 11.
+
 ## 1.0.0
 
 Install the .NET 11 SDK for the standard build and the ASP.NET Core 11

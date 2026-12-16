@@ -7,6 +7,50 @@ namespace SekibanWasm.Cs.Tests;
 
 public class RuntimeHostErrorResultsTests
 {
+    [Theory]
+    [InlineData(false, RuntimeHostErrorResults.TimeoutCode)]
+    [InlineData(true, RuntimeHostErrorResults.UnknownOutcomeCode)]
+    public async Task DcbEndpointTimeoutUsesOperationSpecificCode(bool commit, string code)
+    {
+        var filter = DcbHttp.HandleTimeout(commit);
+        var context = EndpointFilterInvocationContext.Create(new DefaultHttpContext());
+        var result = await filter(context, _ => throw new TimeoutException("deadline"));
+        var (status, body) = await ExecuteResultAsync(Assert.IsAssignableFrom<IResult>(result));
+        Assert.Equal(StatusCodes.Status504GatewayTimeout, status);
+        using var document = JsonDocument.Parse(body);
+        Assert.Equal(code, document.RootElement.GetProperty("code").GetString());
+    }
+
+    [Fact]
+    public async Task SnapshotTimeoutReachesEndpointHandler() =>
+        await Assert.ThrowsAsync<TimeoutException>(() =>
+            RuntimeHostErrorResults.ReadSnapshotAsync(() => Task.FromException<string?>(new TimeoutException())));
+
+    [Fact]
+    public async Task SnapshotCancellationReachesEndpointHandler() =>
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            RuntimeHostErrorResults.ReadSnapshotAsync(() => Task.FromCanceled<string?>(new CancellationToken(true))));
+
+    [Fact]
+    public async Task MissingSnapshotAllowsGrainFallback()
+    {
+        var (record, error) = await RuntimeHostErrorResults.ReadSnapshotAsync(() => Task.FromResult<string?>(null));
+        Assert.Null(record);
+        Assert.Null(error);
+    }
+
+    [Fact]
+    public async Task SnapshotReadErrorReturnsBadRequest()
+    {
+        var (record, error) = await RuntimeHostErrorResults.ReadSnapshotAsync<string>(
+            () => throw new InvalidOperationException("invalid snapshot"));
+        Assert.Null(record);
+        Assert.NotNull(error);
+        var (status, body) = await ExecuteResultAsync(error);
+        Assert.Equal(StatusCodes.Status400BadRequest, status);
+        Assert.Contains("invalid snapshot", body);
+    }
+
     [Fact]
     public async Task ReadTimeout_ShouldReturn504WithTimeoutCode()
     {

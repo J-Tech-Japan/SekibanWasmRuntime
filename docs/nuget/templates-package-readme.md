@@ -6,11 +6,11 @@
 ## Install
 
 ```bash
-dotnet new install Sekiban.Dcb.WasmRuntime.Templates@1.0.0
+dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.0.0
 ```
 
-The generated app uses the target runtime package line `1.0.0`. <!-- release-lane: current-package-version -->
-The template source in this repository pins the current Sekiban.Dcb baseline `10.24.2`; the published `1.0.0-preview.7` template predates it (see `docs/release/sdk-runtime-compatibility.md`). <!-- release-lane: current-dcb-version -->
+The generated app uses the target runtime package line `2.0.0`. <!-- release-lane: current-package-version -->
+The template source in this repository pins the current Sekiban.Dcb baseline `11.0.1`; the published `1.0.0-preview.7` template predates it (see `docs/release/sdk-runtime-compatibility.md`). <!-- release-lane: current-dcb-version -->
 
 ## sekiban-wasm
 
@@ -61,7 +61,7 @@ Options:
 | `--IncludeTests` | `true` | Include the xUnit domain test project. |
 
 The AppHost and tests use .NET 11. The shared domain also targets .NET 10
-for the NativeAOT WASI guest. The separately versioned preview.7 container uses .NET 10. The 1.0.0 standalone host uses .NET 11.
+for the NativeAOT WASI guest. The separately versioned preview.7 container uses .NET 10. The 2.0.0 standalone host uses .NET 11.
 
 Prerequisites: .NET 11 SDK, .NET 10 SDK for native WASI builds and Docker (runtime container; also the wasm build
 on macOS/Windows).

@@ -13,6 +13,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="ResultBoxes" />
     <PackageReference Include="Sekiban.Dcb.Core.Model" />
     <PackageReference Include="Sekiban.Dcb.Orleans.Core" />
     <PackageReference Include="Sekiban.Dcb.Core" />

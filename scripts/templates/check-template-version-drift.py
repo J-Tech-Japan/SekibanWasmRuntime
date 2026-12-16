@@ -16,8 +16,8 @@ import sys
 from pathlib import Path
 
 
-EXPECTED_DCB_VERSION = "10.24.2"
-EXPECTED_RUNTIME_PACKAGE_VERSION = "1.0.0"
+EXPECTED_DCB_VERSION = "11.0.1"
+EXPECTED_RUNTIME_PACKAGE_VERSION = "2.0.0"
 
 DOMAIN_PROJECT = Path(
     "templates/Sekiban.Dcb.WasmRuntime.Templates/content/"
@@ -44,9 +44,9 @@ CURRENT_DOCUMENTS = (
 )
 
 RELEASE_VERSION_RE = re.compile(
-    r"(?<![A-Za-z0-9.-])1\.0\.0(?:-preview\.[0-9A-Za-z][0-9A-Za-z.-]*)?(?![A-Za-z0-9.-])"
+    r"(?<![A-Za-z0-9.-])[12]\.0\.0(?:-preview\.[0-9A-Za-z][0-9A-Za-z.-]*)?(?![A-Za-z0-9.-])"
 )
-DCB_VERSION_RE = re.compile(r"(?<![A-Za-z0-9.-])10\.[0-9]+\.[0-9]+(?![A-Za-z0-9.-])")
+DCB_VERSION_RE = re.compile(r"(?<![A-Za-z0-9.-])(?:10|11)\.[0-9]+\.[0-9]+(?![A-Za-z0-9.-])")
 
 
 class DriftError(Exception):

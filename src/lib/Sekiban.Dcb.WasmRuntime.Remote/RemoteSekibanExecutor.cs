@@ -52,12 +52,7 @@ public sealed class RemoteSekibanExecutor(
         var payloadResult = _domainTypes.TagStatePayloadTypes.DeserializePayload(
             serializableState.ResolvedPayloadName,
             serializableState.Payload);
-        if (!payloadResult.IsSuccess)
-        {
-            throw payloadResult.GetException();
-        }
-
-        ITagStatePayload payload = payloadResult.GetValue();
+        ITagStatePayload payload = payloadResult;
         Type payloadType = payload.GetType();
 
         _logger.LogInformation(
@@ -328,9 +323,9 @@ public sealed class RemoteSekibanExecutor(
         ITag tag,
         IReadOnlyDictionary<ITag, TagState> accessedTagStates)
     {
-        if (tag is ConsistencyTag consistencyTag && consistencyTag.SortableUniqueId.HasValue)
+        if (tag is ConsistencyTag consistencyTag && consistencyTag.SortableUniqueId is not null)
         {
-            return new ConsistencyTagEntry(tag.GetTag(), consistencyTag.SortableUniqueId.GetValue().Value);
+            return new ConsistencyTagEntry(tag.GetTag(), consistencyTag.SortableUniqueId.Value);
         }
 
         ITag lookupTag = tag is ConsistencyTag innerConsistencyTag
@@ -345,12 +340,7 @@ public sealed class RemoteSekibanExecutor(
     private Event DeserializeEvent(SerializableEvent serializableEvent)
     {
         var eventResult = serializableEvent.ToEvent(_domainTypes.EventTypes);
-        if (!eventResult.IsSuccess)
-        {
-            throw eventResult.GetException();
-        }
-
-        return eventResult.GetValue();
+        return eventResult;
     }
 
     private SerializedQueryRequest BuildSerializedQueryRequest(object query) =>

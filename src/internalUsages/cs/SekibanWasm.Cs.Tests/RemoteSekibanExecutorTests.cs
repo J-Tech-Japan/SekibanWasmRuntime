@@ -25,8 +25,7 @@ public class RemoteSekibanExecutorTests
     public async Task GetTagStateAsync_ShouldDeserializeSerializableState()
     {
         byte[] payload = DomainTypes.TagStatePayloadTypes.SerializePayload(
-            new WeatherForecastState("f-1", "Tokyo", 20, "Cloudy", DateTimeOffset.Parse("2026-03-28T08:00:00+00:00")))
-            .GetValue();
+            new WeatherForecastState("f-1", "Tokyo", 20, "Cloudy", DateTimeOffset.Parse("2026-03-28T08:00:00+00:00")));
         var serializable = new SerializableTagState(
             payload,
             5,
@@ -270,8 +269,7 @@ public class RemoteSekibanExecutorTests
     public async Task RemoteCommandContext_ShouldCacheTagStateByTagStateId()
     {
         byte[] payload = DomainTypes.TagStatePayloadTypes.SerializePayload(
-            new WeatherForecastState("f-1", "Tokyo", 20, "Cloudy", DateTimeOffset.Parse("2026-03-28T08:00:00+00:00")))
-            .GetValue();
+            new WeatherForecastState("f-1", "Tokyo", 20, "Cloudy", DateTimeOffset.Parse("2026-03-28T08:00:00+00:00")));
         var serializable = new SerializableTagState(
             payload,
             5,

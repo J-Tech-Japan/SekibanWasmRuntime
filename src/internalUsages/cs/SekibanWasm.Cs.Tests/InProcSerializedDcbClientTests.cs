@@ -12,6 +12,18 @@ namespace SekibanWasm.Cs.Tests;
 public class InProcSerializedDcbClientTests
 {
     [Fact]
+    public async Task CancellationIsNotConvertedToAnErrorBox()
+    {
+        var executor = new StubSerializedSekibanDcbExecutor
+        {
+            TagStateToReturn = ResultBox<SerializableTagState>.FromException(new OperationCanceledException())
+        };
+        var client = new InProcSerializedDcbClient(executor, null!);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            client.GetSerializableTagStateAsync(TagStateId.Parse("weather:f-1:WeatherForecastProjector")));
+    }
+
+    [Fact]
     public async Task GetSerializableTagStateAsync_ShouldDelegateToExecutor()
     {
         // Given
@@ -274,23 +286,21 @@ public class InProcSerializedDcbClientTests
         public SerializedCommitRequest? LastCommitRequest { get; private set; }
         public CancellationToken LastCancellationToken { get; private set; }
 
-        public Task<ResultBox<SerializableTagState>> GetSerializableTagStateAsync(TagStateId tagStateId)
+        public Task<SerializableTagState> GetSerializableTagStateAsync(TagStateId tagStateId)
         {
             LastRequestedTagStateId = tagStateId.GetTagStateId();
-            return Task.FromResult(TagStateToReturn
-                ?? ResultBox<SerializableTagState>.FromException(
-                    new InvalidOperationException("TagStateToReturn not configured")));
+            var result = TagStateToReturn ?? throw new InvalidOperationException();
+            return result.IsSuccess ? Task.FromResult(result.GetValue()) : Task.FromException<SerializableTagState>(result.GetException());
         }
 
-        public Task<ResultBox<SerializedCommitResult>> CommitSerializableEventsAsync(
+        public Task<SerializedCommitResult> CommitSerializableEventsAsync(
             SerializedCommitRequest request,
             CancellationToken cancellationToken = default)
         {
             LastCommitRequest = request;
             LastCancellationToken = cancellationToken;
-            return Task.FromResult(CommitResultToReturn
-                ?? ResultBox<SerializedCommitResult>.FromException(
-                    new InvalidOperationException("CommitResultToReturn not configured")));
+            var result = CommitResultToReturn ?? throw new InvalidOperationException();
+            return result.IsSuccess ? Task.FromResult(result.GetValue()) : Task.FromException<SerializedCommitResult>(result.GetException());
         }
     }
 

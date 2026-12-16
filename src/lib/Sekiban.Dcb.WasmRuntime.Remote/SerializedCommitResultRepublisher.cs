@@ -28,16 +28,11 @@ public static class SerializedCommitResultRepublisher
         foreach (SerializableEvent writtenEvent in commitResult.WrittenEvents)
         {
             var eventResult = writtenEvent.ToEvent(domainTypes.EventTypes);
-            if (!eventResult.IsSuccess)
-            {
-                throw eventResult.GetException();
-            }
-
             IReadOnlyCollection<ITag> tags = writtenEvent.Tags
                 .Select(domainTypes.TagTypes.GetTag)
                 .ToList();
 
-            publishedEvents.Add((eventResult.GetValue(), tags));
+            publishedEvents.Add((eventResult, tags));
         }
 
         await eventPublisher.PublishAsync(publishedEvents, cancellationToken);

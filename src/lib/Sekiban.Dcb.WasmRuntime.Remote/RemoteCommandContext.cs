@@ -97,12 +97,7 @@ public sealed class RemoteCommandContext(
         var payloadResult = _domainTypes.TagStatePayloadTypes.DeserializePayload(
             serializableState.ResolvedPayloadName,
             serializableState.Payload);
-        if (!payloadResult.IsSuccess)
-        {
-            throw payloadResult.GetException();
-        }
-
-        ITagStatePayload payload = payloadResult.GetValue();
+        ITagStatePayload payload = payloadResult;
         Type payloadType = payload.GetType();
 
         _logger.LogInformation(

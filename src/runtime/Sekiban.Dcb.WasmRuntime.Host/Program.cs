@@ -436,8 +436,10 @@ app.MapPost("/api/sekiban/serialized/tag-state", async (HttpContext http, TagSta
         var tagGroupContent = $"{tagStateId.TagGroup}:{tagStateId.TagContent}";
         if (await tagProbe.ProbeAsync(tagGroupContent) == KnownTagExistence.Missing)
         {
-            var projectorVersionResult = domainTypes.TagProjectorTypes.GetProjectorVersion(tagStateId.TagProjectorName);
-            var projectorVersion = projectorVersionResult.IsSuccess ? projectorVersionResult.GetValue() : string.Empty;
+            var projectors = domainTypes.TagProjectorTypes;
+            var projectorVersion = projectors.GetAllProjectorNames().Contains(tagStateId.TagProjectorName)
+                ? projectors.GetProjectorVersion(tagStateId.TagProjectorName)
+                : string.Empty;
             return Results.Ok(new SerializableTagState(
                 Array.Empty<byte>(),
                 0,
@@ -509,13 +511,13 @@ app.MapPost("/api/sekiban/serialized/tag-latest-sortable", async (
     }
 
     var actorAccessor = http.RequestServices.GetRequiredService<IActorObjectAccessor>();
-    var actorResult = await actorAccessor.GetActorAsync<ITagConsistentActorCommon>(request.Tag);
+    var actorResult = await DcbHttp.CaptureAsync(() => actorAccessor.GetActorAsync<ITagConsistentActorCommon>(request.Tag));
     if (!actorResult.IsSuccess)
     {
         return Results.Ok(new TagLatestSortableResponse(false, string.Empty));
     }
 
-    var latestSortableResult = await actorResult.GetValue().GetLatestSortableUniqueIdAsync();
+    var latestSortableResult = await DcbHttp.CaptureAsync(() => actorResult.GetValue().GetLatestSortableUniqueIdAsync());
     if (!latestSortableResult.IsSuccess)
     {
         return Results.BadRequest(new { error = latestSortableResult.GetException().Message });
@@ -530,7 +532,7 @@ app.MapPost("/api/sekiban/serialized/tag-latest-sortable", async (
     return Results.Ok(new TagLatestSortableResponse(
         !string.IsNullOrWhiteSpace(lastSortableUniqueId),
         lastSortableUniqueId));
-});
+}).AddEndpointFilter(DcbHttp.HandleTimeout(commit: false));
 
 app.MapPost("/api/sekiban/serialized/commit", async (
     HttpContext http,
@@ -548,7 +550,7 @@ app.MapPost("/api/sekiban/serialized/commit", async (
 
         SerializedCommitRequest request = bind.Request!;
         var executor = http.RequestServices.GetRequiredService<ISerializedSekibanDcbExecutor>();
-        var result = await executor.CommitSerializableEventsAsync(request, ct);
+        var result = await DcbHttp.CaptureAsync(() => executor.CommitSerializableEventsAsync(request, ct));
         if (!result.IsSuccess)
         {
             return Results.BadRequest(new { error = result.GetException().Message });
@@ -840,7 +842,7 @@ static async Task<IResult?> TryExecuteDirectReplayQueryAsync(
         SortableUniqueId? since = string.IsNullOrWhiteSpace(sinceSortableUniqueId)
             ? null
             : new SortableUniqueId(sinceSortableUniqueId);
-        var eventsResult = await eventStore.ReadAllSerializableEventsAsync(since);
+        var eventsResult = await DcbHttp.CaptureAsync(() => eventStore.ReadAllSerializableEventsAsync(since));
         if (!eventsResult.IsSuccess)
         {
             return Results.BadRequest(new { error = eventsResult.GetException().Message });
@@ -859,7 +861,7 @@ static async Task<IResult?> TryExecuteDirectReplayQueryAsync(
             await cacheEntry.Host!.AddSerializableEventsAsync(newEvents, finishedCatchUp: true);
         }
 
-        var metadataResult = await cacheEntry.Host!.GetStateMetadataAsync(includeUnsafe: true);
+        var metadataResult = await DcbHttp.CaptureAsync(() => cacheEntry.Host!.GetStateMetadataAsync(includeUnsafe: true));
         if (!metadataResult.IsSuccess)
         {
             return Results.BadRequest(new { error = metadataResult.GetException().Message });
@@ -880,14 +882,14 @@ static async Task<IResult?> TryExecuteDirectReplayQueryAsync(
 
         if (!isListQuery)
         {
-            var result = await cacheEntry.Host.ExecuteQueryAsync(
+            var result = await DcbHttp.CaptureAsync(() => cacheEntry.Host.ExecuteQueryAsync(
                 parameter,
                 metadata.SafeVersion,
                 metadata.SafeLastSortableUniqueId,
                 string.IsNullOrWhiteSpace(metadata.SafeLastSortableUniqueId)
                     ? null
                     : new SortableUniqueId(metadata.SafeLastSortableUniqueId).GetDateTime(),
-                metadata.UnsafeVersion);
+                metadata.UnsafeVersion));
             if (!result.IsSuccess)
             {
                 return Results.BadRequest(new { error = result.GetException().Message });
@@ -897,14 +899,14 @@ static async Task<IResult?> TryExecuteDirectReplayQueryAsync(
             return Results.Ok(new SerializedQueryResponse(resultJson));
         }
 
-        var listResult = await cacheEntry.Host.ExecuteListQueryAsync(
+        var listResult = await DcbHttp.CaptureAsync(() => cacheEntry.Host.ExecuteListQueryAsync(
             parameter,
             metadata.SafeVersion,
             metadata.SafeLastSortableUniqueId,
             string.IsNullOrWhiteSpace(metadata.SafeLastSortableUniqueId)
                 ? null
                 : new SortableUniqueId(metadata.SafeLastSortableUniqueId).GetDateTime(),
-            metadata.UnsafeVersion);
+            metadata.UnsafeVersion));
         if (!listResult.IsSuccess)
         {
             return Results.BadRequest(new { error = listResult.GetException().Message });
@@ -960,19 +962,14 @@ static async Task<IResult?> TryExecuteDirectSnapshotQueryAsync(
         return null;
     }
 
-    var recordResult = await store.GetLatestForVersionAsync(projectorName, projector.ProjectorVersion, ct);
-    if (!recordResult.IsSuccess)
+    var (record, readError) = await RuntimeHostErrorResults.ReadSnapshotAsync(
+        () => store.GetLatestForVersionAsync(projectorName, projector.ProjectorVersion, ct));
+    if (record is null)
     {
-        return Results.BadRequest(new { error = recordResult.GetException().Message });
+        // A miss falls through to the grain. A failed read returns its HTTP error.
+        return readError;
     }
 
-    var recordOptional = recordResult.GetValue();
-    if (!recordOptional.HasValue)
-    {
-        return null;
-    }
-
-    var record = recordOptional.Value;
     var recordLastSortableUniqueId = record.LastSortableUniqueId ?? string.Empty;
     if (!string.IsNullOrWhiteSpace(request.WaitForSortableUniqueId) &&
         string.Compare(recordLastSortableUniqueId, request.WaitForSortableUniqueId, StringComparison.Ordinal) < 0)
@@ -1004,7 +1001,7 @@ static async Task<IResult?> TryExecuteDirectSnapshotQueryAsync(
 
         if (!cacheEntry.Matches(projector.ProjectorVersion, recordLastSortableUniqueId, record.EventsProcessed))
         {
-            var streamResult = await store.OpenStateDataReadStreamAsync(record, ct);
+            var streamResult = await DcbHttp.CaptureAsync(() => store.OpenStateDataReadStreamAsync(record, ct));
             if (!streamResult.IsSuccess)
             {
                 return Results.BadRequest(new { error = streamResult.GetException().Message });
@@ -1012,25 +1009,34 @@ static async Task<IResult?> TryExecuteDirectSnapshotQueryAsync(
 
             await using var snapshotStream = streamResult.GetValue();
             var restoredHost = hostFactory.Create(projectorName);
-            var restoreResult = await restoredHost.RestoreSnapshotFromStreamAsync(snapshotStream, ct);
-            if (!restoreResult.IsSuccess)
+            var cached = false;
+            try
             {
-                if (restoredHost is IDisposable restoredDisposable)
+                if (!await restoredHost.RestoreSnapshotFromStreamAsync(snapshotStream, ct))
                 {
-                    restoredDisposable.Dispose();
+                    return Results.BadRequest(new { error = "Snapshot restore failed." });
                 }
 
-                return Results.BadRequest(new { error = restoreResult.GetException().Message });
+                var restoredMetadata = await restoredHost.GetStateMetadataAsync(includeUnsafe: true);
+                cacheEntry.Replace(
+                    restoredHost,
+                    restoredMetadata,
+                    projector.ProjectorVersion,
+                    record.LastSortableUniqueId,
+                    record.EventsProcessed);
+                cached = true;
             }
-
-            var metadataResult = await restoredHost.GetStateMetadataAsync(includeUnsafe: true);
-            ProjectionStateMetadata? restoredMetadata = metadataResult.IsSuccess ? metadataResult.GetValue() : null;
-            cacheEntry.Replace(
-                restoredHost,
-                restoredMetadata,
-                projector.ProjectorVersion,
-                record.LastSortableUniqueId,
-                record.EventsProcessed);
+            catch (Exception error) when (error is not OperationCanceledException and not TimeoutException)
+            {
+                return Results.BadRequest(new { error = error.Message });
+            }
+            finally
+            {
+                if (!cached)
+                {
+                    (restoredHost as IDisposable)?.Dispose();
+                }
+            }
 
             logger.LogInformation(
                 "Direct snapshot query restored: QueryType={QueryType}, Projector={ProjectorName}, ElapsedMs={ElapsedMs}",
@@ -1059,12 +1065,12 @@ static async Task<IResult?> TryExecuteDirectSnapshotQueryAsync(
 
         if (!isListQuery)
         {
-            var result = await host.ExecuteQueryAsync(
+            var result = await DcbHttp.CaptureAsync(() => host.ExecuteQueryAsync(
                 parameter,
                 metadata?.SafeVersion,
                 null,
                 null,
-                metadata?.UnsafeVersion);
+                metadata?.UnsafeVersion));
             if (!result.IsSuccess)
             {
                 return Results.BadRequest(new { error = result.GetException().Message });
@@ -1090,12 +1096,12 @@ static async Task<IResult?> TryExecuteDirectSnapshotQueryAsync(
             return response;
         }
 
-        var listResult = await host.ExecuteListQueryAsync(
+        var listResult = await DcbHttp.CaptureAsync(() => host.ExecuteListQueryAsync(
             parameter,
             metadata?.SafeVersion,
             null,
             null,
-            metadata?.UnsafeVersion);
+            metadata?.UnsafeVersion));
         if (!listResult.IsSuccess)
         {
             return Results.BadRequest(new { error = listResult.GetException().Message });
@@ -1213,23 +1219,22 @@ static async Task WaitForSortableUniqueIdAsync(
                 // Fall through to persisted-state polling below.
             }
 
-            var recordResult = await stateStore.GetLatestForVersionAsync(projectorName, projectorVersion, ct);
-            if (recordResult.IsSuccess)
+            try
             {
-                var recordOptional = recordResult.GetValue();
-                if (recordOptional.HasValue &&
+                var recordOptional = await stateStore.GetLatestForVersionAsync(projectorName, projectorVersion, ct);
+                if (recordOptional is not null &&
                     string.Compare(
-                        recordOptional.Value.LastSortableUniqueId ?? string.Empty,
+                        recordOptional.LastSortableUniqueId ?? string.Empty,
                         sortableUniqueId,
                         StringComparison.Ordinal) >= 0)
                 {
                     return;
                 }
             }
-            else
+            catch (Exception error) when (error is not OperationCanceledException)
             {
                 logger.LogWarning(
-                    recordResult.GetException(),
+                    error,
                     "Failed to read persisted state while waiting for projector {ProjectorName}; falling back to grain polling",
                     projectorName);
                 break;

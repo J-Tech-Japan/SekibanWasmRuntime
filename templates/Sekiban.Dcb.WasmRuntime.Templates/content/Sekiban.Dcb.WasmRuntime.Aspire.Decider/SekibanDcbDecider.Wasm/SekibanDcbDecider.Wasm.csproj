@@ -45,7 +45,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.DotNet.ILCompiler.LLVM" Version="10.0.0-*" />
-    <PackageReference Include="ResultBoxes" Version="0.4.0" />
+    <PackageReference Include="ResultBoxes" Version="0.4.1" />
     <PackageReference Include="runtime.linux-x64.microsoft.dotnet.ilcompiler.llvm" Version="10.0.0-*" />
     <PackageReference Include="runtime.osx-arm64.microsoft.dotnet.ilcompiler.llvm"
                       Version="10.0.0-*"

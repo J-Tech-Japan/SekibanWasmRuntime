@@ -22,13 +22,31 @@ public class InProcSerializedDcbClient : ISerializedDcbClient
         _commandExecutor = commandExecutor;
     }
 
-    public Task<ResultBox<SerializableTagState>> GetSerializableTagStateAsync(TagStateId tagStateId) =>
-        _executor.GetSerializableTagStateAsync(tagStateId);
+    public async Task<ResultBox<SerializableTagState>> GetSerializableTagStateAsync(TagStateId tagStateId)
+    {
+        try
+        {
+            return ResultBox.FromValue(await _executor.GetSerializableTagStateAsync(tagStateId));
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            return ResultBox.Error<SerializableTagState>(error);
+        }
+    }
 
-    public Task<ResultBox<SerializedCommitResult>> CommitSerializableEventsAsync(
+    public async Task<ResultBox<SerializedCommitResult>> CommitSerializableEventsAsync(
         SerializedCommitRequest request,
-        CancellationToken cancellationToken) =>
-        _executor.CommitSerializableEventsAsync(request, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return ResultBox.FromValue(await _executor.CommitSerializableEventsAsync(request, cancellationToken));
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            return ResultBox.Error<SerializedCommitResult>(error);
+        }
+    }
 
     public Task<ResultBox<SerializedCommandExecuteResponse>> ExecuteSerializedCommandAsync(
         SerializedCommandExecuteRequest request,
