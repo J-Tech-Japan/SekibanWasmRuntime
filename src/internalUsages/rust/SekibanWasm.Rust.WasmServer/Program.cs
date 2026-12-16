@@ -137,7 +137,7 @@ app.MapPost("/api/sekiban/serialized/tag-state", async (HttpContext http, TagSta
         return Results.BadRequest(new { error = result.GetException().Message });
     }
     return Results.Ok(result.GetValue());
-});
+}).AddEndpointFilter(DcbHttp.HandleTimeout(commit: false));
 
 app.MapPost("/api/sekiban/serialized/tag-latest-sortable", async (
     HttpContext http,
@@ -160,7 +160,7 @@ app.MapPost("/api/sekiban/serialized/tag-latest-sortable", async (
     return Results.Ok(new TagLatestSortableResponse(
         !string.IsNullOrWhiteSpace(lastSortableUniqueId),
         lastSortableUniqueId));
-});
+}).AddEndpointFilter(DcbHttp.HandleTimeout(commit: false));
 
 app.MapPost("/api/sekiban/serialized/commit", async (HttpContext http, CancellationToken ct) =>
 {
@@ -180,7 +180,7 @@ app.MapPost("/api/sekiban/serialized/commit", async (HttpContext http, Cancellat
         return Results.BadRequest(new { error = result.GetException().Message });
     }
     return Results.Ok(result.GetValue());
-});
+}).AddEndpointFilter(DcbHttp.HandleTimeout(commit: true));
 
 app.MapPost("/api/sekiban/serialized/query", async (
     HttpContext http,

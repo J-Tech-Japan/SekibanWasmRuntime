@@ -14,8 +14,8 @@
 # environment approval and NuGet.org Trusted Publishing — unchanged by this kit.
 #
 # Usage:
-#   PACKAGE_VERSION=1.0.0-preview.1 scripts/release/prepare-nuget-preview-release.sh
-#   scripts/release/prepare-nuget-preview-release.sh 1.0.0-preview.1
+#   PACKAGE_VERSION=2.0.0 scripts/release/prepare-nuget-preview-release.sh
+#   scripts/release/prepare-nuget-preview-release.sh 2.0.0
 #
 # Optional:
 #   PREPARE_RUN_DRY_RUN=1   Also run scripts/release/dry-run-preview-readiness.sh
@@ -29,18 +29,18 @@ cd "$(git rev-parse --show-toplevel)" || {
 }
 
 REPO_ROOT="$(pwd)"
-package_version="${PACKAGE_VERSION:-${1:-1.0.0-preview.1}}"
+package_version="${PACKAGE_VERSION:-${1:-2.0.0}}"
 package_version="${package_version#v}"
 
-# Fail closed: only the 1.0.0-preview.* line is supported (matches the dry-run gate).
-if [[ ! "$package_version" =~ ^1\.0\.0-preview\.[0-9A-Za-z.-]+$ ]]; then
-  printf '[prepare] ERROR: PACKAGE_VERSION must be 1.0.0-preview.*; got %s\n' "$package_version" >&2
+# Fail closed: only the 2.0.0 or 2.0.0-preview.* line is supported (matches the dry-run gate).
+if [[ ! "$package_version" =~ ^2\.0\.0(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
+  printf '[prepare] ERROR: PACKAGE_VERSION must be 2.0.0 or 2.0.0-preview.*; got %s\n' "$package_version" >&2
   exit 1
 fi
 
-baseline_version="1.0.0-preview.1"
+baseline_version="2.0.0"
 template_body=".github/release-notes/nuget-preview.md"
-readiness_report="reports/public-release/preview-release-dry-run.md"
+readiness_report="${RELEASE_DRY_RUN_REPORT:-reports/public-release/preview-release-dry-run.md}"
 out_dir="artifacts/release/nuget-preview/${package_version}"
 body_path="$out_dir/release-body.md"
 checklist_path="$out_dir/release-checklist.md"
@@ -51,6 +51,7 @@ packages=(
   "Sekiban.Dcb.WasmRuntime"
   "Sekiban.Dcb.WasmRuntime.Remote"
   "Sekiban.Dcb.WasmRuntime.Wasmtime"
+  "Sekiban.Dcb.WasmRuntime.Aspire"
 )
 
 commit="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
@@ -97,7 +98,7 @@ sed "s/${baseline_version//./\\.}/${package_version//./\\.}/g" "$template_body" 
 
 printf '[prepare] writing %s\n' "$checklist_path"
 {
-  printf '# NuGet Preview Release Checklist — %s\n\n' "$package_version"
+  printf '# NuGet Release Checklist — %s\n\n' "$package_version"
   printf 'Prepared from commit `%s`. Publishing is GitHub Release driven; this checklist gates that publish.\n\n' "$commit"
   printf '## Before creating the GitHub Release\n\n'
   printf -- '- [ ] Readiness dry-run passed: `PACKAGE_VERSION=%s scripts/release/dry-run-preview-readiness.sh` (see `readiness-evidence.md`).\n' "$package_version"
@@ -118,7 +119,7 @@ printf '[prepare] writing %s\n' "$checklist_path"
 
 printf '[prepare] writing %s\n' "$summary_path"
 {
-  printf '# NuGet Preview Release Preparation Summary — %s\n\n' "$package_version"
+  printf '# NuGet Release Preparation Summary — %s\n\n' "$package_version"
   printf -- '- Version: `%s`\n' "$package_version"
   printf -- '- Prepared from commit: `%s`\n' "$commit"
   printf -- '- Packages: %s\n' "$(printf '`%s` ' "${packages[@]}")"

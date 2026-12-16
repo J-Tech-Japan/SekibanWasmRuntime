@@ -7,6 +7,20 @@ namespace SekibanWasm.Cs.Tests;
 
 public class RuntimeHostErrorResultsTests
 {
+    [Theory]
+    [InlineData(false, RuntimeHostErrorResults.TimeoutCode)]
+    [InlineData(true, RuntimeHostErrorResults.UnknownOutcomeCode)]
+    public async Task DcbEndpointTimeoutUsesOperationSpecificCode(bool commit, string code)
+    {
+        var filter = DcbHttp.HandleTimeout(commit);
+        var context = EndpointFilterInvocationContext.Create(new DefaultHttpContext());
+        var result = await filter(context, _ => throw new TimeoutException("deadline"));
+        var (status, body) = await ExecuteResultAsync(Assert.IsAssignableFrom<IResult>(result));
+        Assert.Equal(StatusCodes.Status504GatewayTimeout, status);
+        using var document = JsonDocument.Parse(body);
+        Assert.Equal(code, document.RootElement.GetProperty("code").GetString());
+    }
+
     [Fact]
     public async Task SnapshotTimeoutReachesEndpointHandler() =>
         await Assert.ThrowsAsync<TimeoutException>(() =>

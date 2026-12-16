@@ -532,7 +532,7 @@ app.MapPost("/api/sekiban/serialized/tag-latest-sortable", async (
     return Results.Ok(new TagLatestSortableResponse(
         !string.IsNullOrWhiteSpace(lastSortableUniqueId),
         lastSortableUniqueId));
-});
+}).AddEndpointFilter(DcbHttp.HandleTimeout(commit: false));
 
 app.MapPost("/api/sekiban/serialized/commit", async (
     HttpContext http,
