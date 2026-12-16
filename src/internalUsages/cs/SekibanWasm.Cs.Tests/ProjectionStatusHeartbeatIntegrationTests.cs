@@ -64,12 +64,10 @@ public sealed class ProjectionStatusHeartbeatIntegrationTests
                 },
                 expectedSequence: sequence - 1);
 
-            Assert.True(write.IsSuccess, write.IsSuccess ? string.Empty : write.GetException().ToString());
-            Assert.True(write.GetValue().Committed);
+            Assert.True(write.Committed);
 
             var rows = await statusStore.ListAsync(projectorName, projectorVersion);
-            Assert.True(rows.IsSuccess, rows.IsSuccess ? string.Empty : rows.GetException().ToString());
-            observedSequences.Add(Assert.Single(rows.GetValue()).Sequence);
+            observedSequences.Add(Assert.Single(rows).Sequence);
         }
 
         Assert.Equal([1L, 2L, 3L], observedSequences);

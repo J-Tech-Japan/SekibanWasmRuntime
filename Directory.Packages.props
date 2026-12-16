@@ -47,26 +47,26 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.15.0" />
 
     <!-- Sekiban DCB -->
-    <PackageVersion Include="Sekiban.Dcb.Core" Version="10.24.2" />
-    <PackageVersion Include="Sekiban.Dcb.Core.Model" Version="10.24.2" />
-    <PackageVersion Include="Sekiban.Dcb.Orleans.Core" Version="10.24.2" />
-    <PackageVersion Include="Sekiban.Dcb.Orleans.WithoutResult" Version="10.24.2" />
-    <PackageVersion Include="Sekiban.Dcb.CosmosDb" Version="10.24.2" />
-    <PackageVersion Include="Sekiban.Dcb.ColdStorage" Version="10.24.2" />
-    <PackageVersion Include="Sekiban.Dcb.Postgres" Version="10.24.2" />
-    <PackageVersion Include="Sekiban.Dcb.Sqlite" Version="10.24.2" />
-    <PackageVersion Include="Sekiban.Dcb.WithoutResult" Version="10.24.2" />
-    <PackageVersion Include="Sekiban.Dcb.WithoutResult.Model" Version="10.24.2" />
-    <PackageVersion Include="Sekiban.Dcb.MaterializedView" Version="10.24.2" />
-    <PackageVersion Include="Sekiban.Dcb.MaterializedView.Postgres" Version="10.24.2" />
-    <PackageVersion Include="Sekiban.Dcb.MaterializedView.Orleans" Version="10.24.2" />
+    <PackageVersion Include="Sekiban.Dcb.Core" Version="11.0.1" />
+    <PackageVersion Include="Sekiban.Dcb.Core.Model" Version="11.0.1" />
+    <PackageVersion Include="Sekiban.Dcb.Orleans.Core" Version="11.0.1" />
+    <PackageVersion Include="Sekiban.Dcb.Orleans.WithoutResult" Version="11.0.1" />
+    <PackageVersion Include="Sekiban.Dcb.CosmosDb" Version="11.0.1" />
+    <PackageVersion Include="Sekiban.Dcb.ColdStorage" Version="11.0.1" />
+    <PackageVersion Include="Sekiban.Dcb.Postgres" Version="11.0.1" />
+    <PackageVersion Include="Sekiban.Dcb.Sqlite" Version="11.0.1" />
+    <PackageVersion Include="Sekiban.Dcb.WithoutResult" Version="11.0.1" />
+    <PackageVersion Include="Sekiban.Dcb.WithoutResult.Model" Version="11.0.1" />
+    <PackageVersion Include="Sekiban.Dcb.MaterializedView" Version="11.0.1" />
+    <PackageVersion Include="Sekiban.Dcb.MaterializedView.Postgres" Version="11.0.1" />
+    <PackageVersion Include="Sekiban.Dcb.MaterializedView.Orleans" Version="11.0.1" />
 
     <!-- Dapper (used by MaterializedView read path) -->
     <PackageVersion Include="Dapper" Version="2.1.66" />
 
     <!-- Testing -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
-    <PackageVersion Include="ResultBoxes" Version="0.4.0" />
+    <PackageVersion Include="ResultBoxes" Version="0.4.1" />
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
 

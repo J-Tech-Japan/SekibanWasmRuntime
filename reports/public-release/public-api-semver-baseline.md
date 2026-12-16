@@ -1,5 +1,17 @@
 # Public API And SemVer Baseline
 
+## 2.0.0
+
+Compared with 1.0.0 (75deeb88), DCB 11.0.1 requires a major runtime bump.
+ManifestMultiProjectorTypes implements ICoreMultiProjectorTypes with direct
+return values for Project, GetProjectorVersion, GetInitialPayloadGenerator,
+GetProjectorType, registration and serialization methods. WasmProjectionActorHost
+implements IProjectionActorHost with Task<T> for state, metadata, snapshot
+read/write/rewrite, query and list query operations. These signatures break
+source and binary compatibility. ISerializedDcbClient keeps ResultBox.
+Both library TFMs now depend on the same DCB major wherever DCB is used.
+See [migration notes](../../docs/release/migration-notes.md#200).
+
 ## 1.0.0
 
 The four package IDs from preview.8 retain the same public source contracts.

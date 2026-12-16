@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.0
+
+- Build the .NET 11 host and runtime packages against Sekiban.Dcb 11.0.1.
+  The four runtime packages also ship net10.0 assets for applications using DCB 11.
+- **Breaking change for host code** — projection, serialization, snapshot and query
+  methods on ManifestMultiProjectorTypes and WasmProjectionActorHost return
+  values directly and throw on failures. Recompile callers and update error handling.
+- Keep the serialized client contract, Wasmtime 50.0.1, NetWasm.Sdk 0.17.0 and
+  the guest ABI. See [migration notes](docs/release/migration-notes.md#200).
+
 ## 1.0.0
 
 - Use the .NET 11 SDK for the standalone build, HTTP host, Aspire AppHost,

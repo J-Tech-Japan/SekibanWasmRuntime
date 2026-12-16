@@ -32,4 +32,7 @@
     <ProjectReference Include="..\..\..\lib\Sekiban.Dcb.WasmRuntime.Wasmtime\Sekiban.Dcb.WasmRuntime.Wasmtime.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="../../../DcbHttp.cs" />
+  </ItemGroup>
 </Project>

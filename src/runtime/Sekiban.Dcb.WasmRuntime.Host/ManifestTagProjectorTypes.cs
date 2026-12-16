@@ -1,4 +1,3 @@
-using ResultBoxes;
 using Sekiban.Dcb.Domains;
 using Sekiban.Dcb.Events;
 using Sekiban.Dcb.Tags;
@@ -19,18 +18,17 @@ internal sealed class ManifestTagProjectorTypes : ITagProjectorTypes
                 StringComparer.Ordinal);
     }
 
-    public ResultBox<Func<ITagStatePayload, Event, ITagStatePayload>> GetProjectorFunction(string tagProjectorName) =>
-        ResultBox.Error<Func<ITagStatePayload, Event, ITagStatePayload>>(
-            new Exception($"Manifest-backed tag projector '{tagProjectorName}' does not expose a native projector function."));
+    public Func<ITagStatePayload, Event, ITagStatePayload> GetProjectorFunction(string tagProjectorName) =>
+        throw new Exception($"Manifest-backed tag projector '{tagProjectorName}' does not expose a native projector function.");
 
-    public ResultBox<string> GetProjectorVersion(string tagProjectorName)
+    public string GetProjectorVersion(string tagProjectorName)
     {
         if (_projectorVersions.TryGetValue(tagProjectorName, out var version))
         {
-            return ResultBox.FromValue(version);
+            return version;
         }
 
-        return ResultBox.Error<string>(new Exception($"Tag projector '{tagProjectorName}' not found"));
+        throw new Exception($"Tag projector '{tagProjectorName}' not found");
     }
 
     public IReadOnlyList<string> GetAllProjectorNames() => _projectorVersions.Keys.ToList();

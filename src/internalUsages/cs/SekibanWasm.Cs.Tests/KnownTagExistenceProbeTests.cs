@@ -1,4 +1,3 @@
-using ResultBoxes;
 using Sekiban.Dcb.Actors;
 using Sekiban.Dcb.WasmRuntime.Host;
 using Xunit;
@@ -57,7 +56,7 @@ public class KnownTagExistenceProbeTests
 
         public int ActorExistsCallCount { get; private set; }
 
-        public Task<ResultBox<T>> GetActorAsync<T>(string actorId) where T : class =>
+        public Task<T> GetActorAsync<T>(string actorId) where T : class =>
             throw new NotSupportedException();
 
         public Task<bool> ActorExistsAsync(string actorId)

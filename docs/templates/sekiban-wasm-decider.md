@@ -11,8 +11,8 @@ the **public Sekiban WASM runtime container**
 - Package source tree: `templates/Sekiban.Dcb.WasmRuntime.Templates/`
 
 In this repository's template source, the generated Domain pins
-`Sekiban.Dcb.WithoutResult` `10.24.2` (the published `1.0.0-preview.7` template
-predates it), while the generated AppHost pins `Sekiban.Dcb.WasmRuntime.Aspire` `1.0.0`.
+`Sekiban.Dcb.WithoutResult` `11.0.1` (the published `1.0.0-preview.7` template
+predates it), while the generated AppHost pins `Sekiban.Dcb.WasmRuntime.Aspire` `2.0.0`.
 These are package dependencies; the independently released runtime container
 default remains the registry-verified `1.0.0-preview.7` image.
 
@@ -20,7 +20,7 @@ default remains the registry-verified `1.0.0-preview.7` image.
 
 ```bash
 # From NuGet (after the templates package is published):
-dotnet new install Sekiban.Dcb.WasmRuntime.Templates@1.0.0
+dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.0.0
 
 # From a locally packed nupkg (pre-publish / development):
 dotnet pack templates/Sekiban.Dcb.WasmRuntime.Templates/Sekiban.Dcb.WasmRuntime.Templates.csproj \
@@ -76,7 +76,7 @@ Domain/AppHost/Tests projects (`dotnet build`, `dotnet test`) — only the wasm
 build (on macOS/Windows) and the live container run need Docker.
 
 The AppHost and tests use .NET 11. The shared domain also targets .NET 10
-for the NativeAOT WASI guest. The separately versioned preview.7 container uses .NET 10. The 1.0.0 standalone host uses .NET 11.
+for the NativeAOT WASI guest. The separately versioned preview.7 container uses .NET 10. The 2.0.0 standalone host uses .NET 11.
 
 Prerequisites: .NET 11 SDK, .NET 10 SDK for native WASI builds, Docker.
 

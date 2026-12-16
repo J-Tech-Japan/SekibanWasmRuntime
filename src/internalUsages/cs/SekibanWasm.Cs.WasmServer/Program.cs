@@ -145,7 +145,7 @@ app.MapPost("/api/sekiban/serialized/tag-state", async (HttpContext http, TagSta
         return Results.BadRequest(new { error = ex.Message });
     }
     var executor = http.RequestServices.GetRequiredService<ISerializedSekibanDcbExecutor>();
-    var result = await executor.GetSerializableTagStateAsync(tagStateId);
+    var result = await DcbHttp.CaptureAsync(() => executor.GetSerializableTagStateAsync(tagStateId));
     if (!result.IsSuccess)
     {
         return Results.BadRequest(new { error = result.GetException().Message });
@@ -158,13 +158,13 @@ app.MapPost("/api/sekiban/serialized/tag-latest-sortable", async (
     TagLatestSortableRequest request) =>
 {
     var actorAccessor = http.RequestServices.GetRequiredService<IActorObjectAccessor>();
-    var actorResult = await actorAccessor.GetActorAsync<ITagConsistentActorCommon>(request.Tag);
+    var actorResult = await DcbHttp.CaptureAsync(() => actorAccessor.GetActorAsync<ITagConsistentActorCommon>(request.Tag));
     if (!actorResult.IsSuccess)
     {
         return Results.Ok(new TagLatestSortableResponse(false, string.Empty));
     }
 
-    var latestSortableResult = await actorResult.GetValue().GetLatestSortableUniqueIdAsync();
+    var latestSortableResult = await DcbHttp.CaptureAsync(() => actorResult.GetValue().GetLatestSortableUniqueIdAsync());
     if (!latestSortableResult.IsSuccess)
     {
         return Results.BadRequest(new { error = latestSortableResult.GetException().Message });
@@ -188,7 +188,7 @@ app.MapPost("/api/sekiban/serialized/commit", async (HttpContext http, Cancellat
 
     SerializedCommitRequest request = bind.Request!;
     var executor = http.RequestServices.GetRequiredService<ISerializedSekibanDcbExecutor>();
-    var result = await executor.CommitSerializableEventsAsync(request, ct);
+    var result = await DcbHttp.CaptureAsync(() => executor.CommitSerializableEventsAsync(request, ct));
     if (!result.IsSuccess)
     {
         return Results.BadRequest(new { error = result.GetException().Message });

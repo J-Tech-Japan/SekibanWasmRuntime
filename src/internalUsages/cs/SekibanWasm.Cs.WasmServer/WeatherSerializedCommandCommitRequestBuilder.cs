@@ -127,13 +127,13 @@ public sealed class WeatherSerializedCommandCommitRequestBuilder : ISekibanComma
     {
         // Sekiban.Dcb 10.8.0 reserves existing tags by exact expected-version match.
         string tag = new WeatherForecastTag(forecastId).GetTag();
-        var actorResult = await _actorAccessor.GetActorAsync<ITagConsistentActorCommon>(tag);
+        var actorResult = await DcbHttp.CaptureAsync(() => _actorAccessor.GetActorAsync<ITagConsistentActorCommon>(tag));
         if (!actorResult.IsSuccess)
         {
             throw new InvalidOperationException($"Weather forecast {forecastId} does not exist");
         }
 
-        var latestSortableResult = await actorResult.GetValue().GetLatestSortableUniqueIdAsync();
+        var latestSortableResult = await DcbHttp.CaptureAsync(() => actorResult.GetValue().GetLatestSortableUniqueIdAsync());
         if (!latestSortableResult.IsSuccess)
         {
             throw latestSortableResult.GetException();

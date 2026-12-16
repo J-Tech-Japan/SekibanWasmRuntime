@@ -4,7 +4,6 @@ using System.Runtime;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
-using ResultBoxes;
 using Sekiban.Dcb.Actors;
 using Sekiban.Dcb.Common;
 using Sekiban.Dcb.Domains;
@@ -338,8 +337,8 @@ public sealed class WasmProjectionActorHost : IProjectionActorHost, IDisposable
         _lastEventId = serializedEvent.Id;
     }
 
-    public Task<ResultBox<ProjectionStateMetadata>> GetStateMetadataAsync(bool includeUnsafe = true) =>
-        Task.FromResult(ResultBox.FromValue(new ProjectionStateMetadata(
+    public Task<ProjectionStateMetadata> GetStateMetadataAsync(bool includeUnsafe = true) =>
+        Task.FromResult(new ProjectionStateMetadata(
             ProjectorName: _projectorName,
             ProjectorVersion: _projectorVersion,
             IsCatchedUp: _isCatchedUp,
@@ -347,7 +346,7 @@ public sealed class WasmProjectionActorHost : IProjectionActorHost, IDisposable
             UnsafeLastSortableUniqueId: _lastSortableUniqueId,
             UnsafeLastEventId: _lastEventId,
             SafeVersion: _version,
-            SafeLastSortableUniqueId: _lastSortableUniqueId)));
+            SafeLastSortableUniqueId: _lastSortableUniqueId));
 
     // The WASM host does not keep a separate safe/unsafe projection head or a pending-stream
     // counter, so Current and Consistent report the same position and catch-up is marked as
@@ -364,27 +363,22 @@ public sealed class WasmProjectionActorHost : IProjectionActorHost, IDisposable
                 TargetSortableUniqueId: null,
                 PendingStreamEventCount: 0)));
 
-    public Task<ResultBox<MultiProjectionState>> GetStateAsync(bool canGetUnsafeState = true)
+    public Task<MultiProjectionState> GetStateAsync(bool canGetUnsafeState = true)
     {
         byte[] stateJsonUtf8 = EnsureInstance().SerializeStateUtf8();
         var payload = DeserializeGuestStateToPayload(stateJsonUtf8);
-        if (!payload.IsSuccess)
-        {
-            return Task.FromResult(ResultBox.Error<MultiProjectionState>(payload.GetException()));
-        }
-
-        return Task.FromResult(ResultBox.FromValue(new MultiProjectionState(
-            Payload: payload.GetValue(),
+        return Task.FromResult(new MultiProjectionState(
+            Payload: payload,
             ProjectorName: _projectorName,
             ProjectorVersion: _projectorVersion,
             LastSortableUniqueId: _lastSortableUniqueId ?? string.Empty,
             LastEventId: _lastEventId ?? Guid.Empty,
             Version: _version,
             IsCatchedUp: _isCatchedUp,
-            IsSafeState: true)));
+            IsSafeState: true));
     }
 
-    public async Task<ResultBox<bool>> WriteSnapshotToStreamAsync(
+    public async Task<bool> WriteSnapshotToStreamAsync(
         Stream target,
         bool canGetUnsafeState,
         CancellationToken cancellationToken)
@@ -399,12 +393,12 @@ public sealed class WasmProjectionActorHost : IProjectionActorHost, IDisposable
                 compressedStateJson,
                 stateJsonUtf8.LongLength,
                 cancellationToken);
-            return ResultBox.FromValue(true);
+            return true;
         }
-        catch (Exception ex)
+        catch
         {
             ClearPendingCompactionState();
-            return ResultBox.Error<bool>(ex);
+            throw;
         }
     }
 
@@ -413,98 +407,77 @@ public sealed class WasmProjectionActorHost : IProjectionActorHost, IDisposable
     // compresses the projector state inline, so persistence and in-memory snapshots share the
     // same serialization path here. If WASM snapshots grow large enough to warrant blob offload,
     // revisit this in line with PostgresMultiProjectionStateStore's streaming writer.
-    public Task<ResultBox<bool>> WriteSnapshotForPersistenceToStreamAsync(
+    public Task<bool> WriteSnapshotForPersistenceToStreamAsync(
         Stream target,
         bool canGetUnsafeState,
         int offloadThresholdBytes,
         CancellationToken cancellationToken) =>
         WriteSnapshotToStreamAsync(target, canGetUnsafeState, cancellationToken);
 
-    public async Task<ResultBox<bool>> RestoreSnapshotFromStreamAsync(Stream source, CancellationToken cancellationToken)
+    public async Task<bool> RestoreSnapshotFromStreamAsync(Stream source, CancellationToken cancellationToken)
     {
-        try
-        {
-            var envelope = await DeserializeEnvelopeAsync(source, cancellationToken);
-            var inlineState = envelope?.InlineState
-                ?? throw new InvalidOperationException("Snapshot stream does not contain an inline state.");
-            byte[] payloadBytes = inlineState.GetPayloadBytes();
-            byte[] stateJsonUtf8 = await ReadStateJsonUtf8FromSnapshotPayloadAsync(
-                inlineState,
-                payloadBytes);
-            EnsureRestorableInstance().RestoreStateUtf8(stateJsonUtf8);
-            _version = inlineState.Version;
-            _lastSortableUniqueId = inlineState.LastSortableUniqueId;
-            _lastEventId = inlineState.LastEventId;
-            _isCatchedUp = inlineState.IsCatchedUp;
-            string stateJson = Encoding.UTF8.GetString(stateJsonUtf8);
-            SetSerializedStateCache(stateJson);
-            RefreshKanyushaListShadowState(stateJson);
+        var envelope = await DeserializeEnvelopeAsync(source, cancellationToken);
+        var inlineState = envelope?.InlineState
+            ?? throw new InvalidOperationException("Snapshot stream does not contain an inline state.");
+        byte[] payloadBytes = inlineState.GetPayloadBytes();
+        byte[] stateJsonUtf8 = await ReadStateJsonUtf8FromSnapshotPayloadAsync(
+            inlineState,
+            payloadBytes);
+        EnsureRestorableInstance().RestoreStateUtf8(stateJsonUtf8);
+        _version = inlineState.Version;
+        _lastSortableUniqueId = inlineState.LastSortableUniqueId;
+        _lastEventId = inlineState.LastEventId;
+        _isCatchedUp = inlineState.IsCatchedUp;
+        string stateJson = Encoding.UTF8.GetString(stateJsonUtf8);
+        SetSerializedStateCache(stateJson);
+        RefreshKanyushaListShadowState(stateJson);
 
-            return ResultBox.FromValue(true);
-        }
-        catch (Exception ex)
-        {
-            return ResultBox.Error<bool>(ex);
-        }
+        return true;
     }
 
-    public async Task<ResultBox<SerializableQueryResult>> ExecuteQueryAsync(
+    public async Task<SerializableQueryResult> ExecuteQueryAsync(
         SerializableQueryParameter query,
         int? safeVersion,
         string? safeThreshold,
         DateTime? safeThresholdTime,
         int? unsafeVersion)
     {
-        try
-        {
-            var queryJson = await DecompressToStringAsync(query.CompressedQueryJson);
-            var resultJson = EnsureInstance().ExecuteQuery(query.QueryTypeName, queryJson);
+        var queryJson = await DecompressToStringAsync(query.CompressedQueryJson);
+        var resultJson = EnsureInstance().ExecuteQuery(query.QueryTypeName, queryJson);
 
-            return ResultBox.FromValue(new SerializableQueryResult
-            {
-                ResultTypeName = string.Empty,
-                QueryTypeName = query.QueryTypeName,
-                CompressedResultJson = await CompressStringAsync(resultJson),
-                CompressedQueryJson = query.CompressedQueryJson,
-                ResultAssemblyVersion = string.Empty
-            });
-        }
-        catch (Exception ex)
+        return new SerializableQueryResult
         {
-            return ResultBox.Error<SerializableQueryResult>(ex);
-        }
+            ResultTypeName = string.Empty,
+            QueryTypeName = query.QueryTypeName,
+            CompressedResultJson = await CompressStringAsync(resultJson),
+            CompressedQueryJson = query.CompressedQueryJson,
+            ResultAssemblyVersion = string.Empty
+        };
     }
 
-    public async Task<ResultBox<SerializableListQueryResult>> ExecuteListQueryAsync(
+    public async Task<SerializableListQueryResult> ExecuteListQueryAsync(
         SerializableQueryParameter query,
         int? safeVersion,
         string? safeThreshold,
         DateTime? safeThresholdTime,
         int? unsafeVersion)
     {
-        try
-        {
-            var queryJson = await DecompressToStringAsync(query.CompressedQueryJson);
-            var resultJson = EnsureInstance().ExecuteListQuery(query.QueryTypeName, queryJson);
-            var parsed = ParseListQueryResult(resultJson);
+        var queryJson = await DecompressToStringAsync(query.CompressedQueryJson);
+        var resultJson = EnsureInstance().ExecuteListQuery(query.QueryTypeName, queryJson);
+        var parsed = ParseListQueryResult(resultJson);
 
-            return ResultBox.FromValue(new SerializableListQueryResult
-            {
-                TotalCount = parsed.TotalCount,
-                TotalPages = parsed.TotalPages,
-                CurrentPage = parsed.CurrentPage,
-                PageSize = parsed.PageSize,
-                RecordTypeName = string.Empty,
-                QueryTypeName = query.QueryTypeName,
-                CompressedItemsJson = await CompressStringAsync(parsed.ItemsJson),
-                CompressedQueryJson = query.CompressedQueryJson,
-                ItemsAssemblyVersion = string.Empty
-            });
-        }
-        catch (Exception ex)
+        return new SerializableListQueryResult
         {
-            return ResultBox.Error<SerializableListQueryResult>(ex);
-        }
+            TotalCount = parsed.TotalCount,
+            TotalPages = parsed.TotalPages,
+            CurrentPage = parsed.CurrentPage,
+            PageSize = parsed.PageSize,
+            RecordTypeName = string.Empty,
+            QueryTypeName = query.QueryTypeName,
+            CompressedItemsJson = await CompressStringAsync(parsed.ItemsJson),
+            CompressedQueryJson = query.CompressedQueryJson,
+            ItemsAssemblyVersion = string.Empty
+        };
     }
 
     public void ForcePromoteBufferedEvents()
@@ -623,69 +596,62 @@ public sealed class WasmProjectionActorHost : IProjectionActorHost, IDisposable
         }
     }
 
-    public async Task<ResultBox<bool>> RewriteSnapshotVersionAsync(
+    public async Task<bool> RewriteSnapshotVersionAsync(
         Stream source,
         Stream target,
         string newVersion,
         CancellationToken cancellationToken)
     {
-        try
+        var envelope = await DeserializeEnvelopeAsync(source, cancellationToken);
+        var inlineState = envelope?.InlineState
+            ?? throw new InvalidOperationException("Snapshot stream does not contain an inline state.");
+        var payloadBytes = inlineState.GetPayloadBytes();
+        SerializableMultiProjectionState rewrittenInlineState;
+        if (string.Equals(
+                inlineState.MultiProjectionPayloadType,
+                CompressedSnapshotPayloadType,
+                StringComparison.Ordinal))
         {
-            var envelope = await DeserializeEnvelopeAsync(source, cancellationToken);
-            var inlineState = envelope?.InlineState
-                ?? throw new InvalidOperationException("Snapshot stream does not contain an inline state.");
-            var payloadBytes = inlineState.GetPayloadBytes();
-            SerializableMultiProjectionState rewrittenInlineState;
-            if (string.Equals(
-                    inlineState.MultiProjectionPayloadType,
-                    CompressedSnapshotPayloadType,
-                    StringComparison.Ordinal))
-            {
-                rewrittenInlineState = SerializableMultiProjectionState.FromBytes(
-                    payload: payloadBytes,
-                    multiProjectionPayloadType: inlineState.MultiProjectionPayloadType,
-                    projectorName: inlineState.ProjectorName,
-                    projectorVersion: newVersion,
-                    lastSortableUniqueId: inlineState.LastSortableUniqueId,
-                    lastEventId: inlineState.LastEventId,
-                    version: inlineState.Version,
-                    isCatchedUp: inlineState.IsCatchedUp,
-                    isSafeState: inlineState.IsSafeState,
-                    originalSizeBytes: inlineState.OriginalSizeBytes,
-                    compressedSizeBytes: inlineState.CompressedSizeBytes);
-            }
-            else
-            {
-                var snapshot = WasmRuntimeJsonContext.DeserializeSnapshot(payloadBytes)
-                    ?? throw new InvalidOperationException("Snapshot stream did not contain a valid WASM state snapshot.");
-                var rewritten = snapshot with { ProjectorVersion = newVersion };
-                var rewrittenBytes = WasmRuntimeJsonContext.SerializeSnapshotToUtf8Bytes(rewritten);
-                rewrittenInlineState = SerializableMultiProjectionState.FromBytes(
-                    payload: rewrittenBytes,
-                    multiProjectionPayloadType: inlineState.MultiProjectionPayloadType,
-                    projectorName: inlineState.ProjectorName,
-                    projectorVersion: newVersion,
-                    lastSortableUniqueId: inlineState.LastSortableUniqueId,
-                    lastEventId: inlineState.LastEventId,
-                    version: inlineState.Version,
-                    isCatchedUp: inlineState.IsCatchedUp,
-                    isSafeState: inlineState.IsSafeState,
-                    originalSizeBytes: rewrittenBytes.LongLength,
-                    compressedSizeBytes: rewrittenBytes.LongLength);
-            }
-
-            await JsonSerializer.SerializeAsync(
-                target,
-                new SerializableMultiProjectionStateEnvelope(false, rewrittenInlineState, null),
-                _jsonOptions,
-                cancellationToken);
-
-            return ResultBox.FromValue(true);
+            rewrittenInlineState = SerializableMultiProjectionState.FromBytes(
+                payload: payloadBytes,
+                multiProjectionPayloadType: inlineState.MultiProjectionPayloadType,
+                projectorName: inlineState.ProjectorName,
+                projectorVersion: newVersion,
+                lastSortableUniqueId: inlineState.LastSortableUniqueId,
+                lastEventId: inlineState.LastEventId,
+                version: inlineState.Version,
+                isCatchedUp: inlineState.IsCatchedUp,
+                isSafeState: inlineState.IsSafeState,
+                originalSizeBytes: inlineState.OriginalSizeBytes,
+                compressedSizeBytes: inlineState.CompressedSizeBytes);
         }
-        catch (Exception ex)
+        else
         {
-            return ResultBox.Error<bool>(ex);
+            var snapshot = WasmRuntimeJsonContext.DeserializeSnapshot(payloadBytes)
+                ?? throw new InvalidOperationException("Snapshot stream did not contain a valid WASM state snapshot.");
+            var rewritten = snapshot with { ProjectorVersion = newVersion };
+            var rewrittenBytes = WasmRuntimeJsonContext.SerializeSnapshotToUtf8Bytes(rewritten);
+            rewrittenInlineState = SerializableMultiProjectionState.FromBytes(
+                payload: rewrittenBytes,
+                multiProjectionPayloadType: inlineState.MultiProjectionPayloadType,
+                projectorName: inlineState.ProjectorName,
+                projectorVersion: newVersion,
+                lastSortableUniqueId: inlineState.LastSortableUniqueId,
+                lastEventId: inlineState.LastEventId,
+                version: inlineState.Version,
+                isCatchedUp: inlineState.IsCatchedUp,
+                isSafeState: inlineState.IsSafeState,
+                originalSizeBytes: rewrittenBytes.LongLength,
+                compressedSizeBytes: rewrittenBytes.LongLength);
         }
+
+        await JsonSerializer.SerializeAsync(
+            target,
+            new SerializableMultiProjectionStateEnvelope(false, rewrittenInlineState, null),
+            _jsonOptions,
+            cancellationToken);
+
+        return true;
     }
 
     public WasmCheckpointState ExportCheckpointState() =>
@@ -952,23 +918,16 @@ public sealed class WasmProjectionActorHost : IProjectionActorHost, IDisposable
         throw new InvalidOperationException("WASM snapshot does not contain any serialized state payload.");
     }
 
-    private ResultBox<IMultiProjectionPayload> DeserializeGuestStateToPayload(byte[] stateJsonUtf8)
+    private IMultiProjectionPayload DeserializeGuestStateToPayload(byte[] stateJsonUtf8)
     {
-        try
-        {
-            string safeWindowThreshold = !string.IsNullOrWhiteSpace(_lastSortableUniqueId)
-                ? _lastSortableUniqueId
-                : SortableUniqueId.MinValue.Value;
-            return _domainTypes.MultiProjectorTypes.Deserialize(
-                _projectorName,
-                _domainTypes,
-                safeWindowThreshold,
-                stateJsonUtf8);
-        }
-        catch (Exception ex)
-        {
-            return ResultBox.Error<IMultiProjectionPayload>(ex);
-        }
+        string safeWindowThreshold = !string.IsNullOrWhiteSpace(_lastSortableUniqueId)
+            ? _lastSortableUniqueId
+            : SortableUniqueId.MinValue.Value;
+        return _domainTypes.MultiProjectorTypes.Deserialize(
+            _projectorName,
+            _domainTypes,
+            safeWindowThreshold,
+            stateJsonUtf8);
     }
 
     private async Task<byte[]> ReadStateJsonUtf8FromSnapshotPayloadAsync(
@@ -992,18 +951,13 @@ public sealed class WasmProjectionActorHost : IProjectionActorHost, IDisposable
         string safeWindowThreshold = !string.IsNullOrWhiteSpace(inlineState.LastSortableUniqueId)
             ? inlineState.LastSortableUniqueId
             : SortableUniqueId.MinValue.Value;
-        ResultBox<IMultiProjectionPayload> payloadResult =
+        IMultiProjectionPayload payload =
             _domainTypes.MultiProjectorTypes.Deserialize(
                 _projectorName,
                 _domainTypes,
                 safeWindowThreshold,
                 payloadBytes);
-        if (!payloadResult.IsSuccess)
-        {
-            throw payloadResult.GetException();
-        }
 
-        IMultiProjectionPayload payload = payloadResult.GetValue();
         if (payload is WasmProjectionPayload wasmPayload)
         {
             return Encoding.UTF8.GetBytes(wasmPayload.StateJson);

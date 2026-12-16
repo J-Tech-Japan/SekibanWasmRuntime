@@ -65,9 +65,9 @@ if [[ -n "${TEMPLATE_TEST_PACKAGE_VERSION:-}" ]]; then
 fi
 
 # Generated AppHosts pin Sekiban.Dcb.WasmRuntime.Aspire to the lane package version
-# (currently 1.0.0). Until that version is on NuGet, pack it locally at the
+# (currently 2.0.0). Until that version is on NuGet, pack it locally at the
 # same version the template expects so restore/build does not hit NU1102.
-ASPIRE_PACK_VERSION="${TEMPLATE_TEST_ASPIRE_PACKAGE_VERSION:-${RUNTIME_PACKAGE_VERSION:-1.0.0}}"
+ASPIRE_PACK_VERSION="${TEMPLATE_TEST_ASPIRE_PACKAGE_VERSION:-${RUNTIME_PACKAGE_VERSION:-2.0.0}}"
 
 log "packing $PACKAGE_ID and Sekiban.Dcb.WasmRuntime.Aspire@${ASPIRE_PACK_VERSION}"
 dotnet pack "$TEMPLATE_PROJ" -c Release -o "$PKG_DIR" --nologo "${TEMPLATE_PACK_ARGS[@]+"${TEMPLATE_PACK_ARGS[@]}"}" >/dev/null || fail "template pack failed"

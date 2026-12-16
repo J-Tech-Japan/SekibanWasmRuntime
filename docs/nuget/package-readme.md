@@ -5,8 +5,8 @@ logic through WebAssembly contracts.
 
 The standard host targets .NET 11. The NuGet packages include .NET 11 and .NET 10 assets.
 
-The target package line is `1.0.0`. <!-- release-lane: current-package-version -->
-The current Sekiban.Dcb baseline is `10.24.2`. <!-- release-lane: current-dcb-version -->
+The target package line is `2.0.0`. <!-- release-lane: current-package-version -->
+The current Sekiban.Dcb baseline is `11.0.1`. <!-- release-lane: current-dcb-version -->
 
 ## Package Selection
 
@@ -47,10 +47,10 @@ contains shared contracts. The compiler is a separate build dependency.
 Install the packages:
 
 ```bash
-dotnet add package Sekiban.Dcb.WasmRuntime --version 1.0.0
-dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 1.0.0
-dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 1.0.0
-dotnet add package Sekiban.Dcb.WasmRuntime.Aspire --version 1.0.0
+dotnet add package Sekiban.Dcb.WasmRuntime --version 2.0.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 2.0.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 2.0.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Aspire --version 2.0.0
 ```
 
 Most applications install only the package for their runtime boundary. Use the

@@ -4,11 +4,11 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 repo_root="$(pwd)"
-package_version="${PACKAGE_VERSION:-${1:-1.0.0}}"
+package_version="${PACKAGE_VERSION:-${1:-2.0.0}}"
 package_version="${package_version#v}"
 
-if [[ ! "$package_version" =~ ^1\.0\.0(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
-  printf 'Package version must be 1.0.0 or 1.0.0-preview.*; got %s\n' "$package_version" >&2
+if [[ ! "$package_version" =~ ^2\.0\.0(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
+  printf 'Package version must be 2.0.0 or 2.0.0-preview.*; got %s\n' "$package_version" >&2
   exit 1
 fi
 
@@ -182,6 +182,16 @@ if ! dotnet restore "$project_dir/SekibanWasmRuntime.ConsumerSmoke.csproj" \
   write_failure_report "dotnet restore"
   exit 1
 fi
+
+# Validate the restored dependency graph, including transitive DCB packages.
+python3 - "$project_dir/obj/project.assets.json" <<'PYTHON'
+import json, sys
+with open(sys.argv[1]) as assets:
+    libraries = json.load(assets)["libraries"]
+dcb = {key for key in libraries if key.startswith("Sekiban.Dcb.") and not key.startswith("Sekiban.Dcb.WasmRuntime")}
+if "Sekiban.Dcb.Core/11.0.1" not in dcb or any(not key.endswith("/11.0.1") for key in dcb):
+    raise SystemExit(f"Expected Sekiban.Dcb 11.0.1 throughout the dependency graph, found {sorted(dcb)}")
+PYTHON
 
 # A .NET 11 consumer must resolve the matching library for every public package.
 for id in "${expected_packages[@]}"; do

@@ -18,8 +18,7 @@ public class ManifestMultiProjectorTypesTests
             safeWindowThreshold: "20260316010101000000000000000000",
             data: """{"items":[],"totalCount":0}"""u8.ToArray());
 
-        Assert.True(result.IsSuccess);
-        var payload = Assert.IsType<WasmProjectionPayload>(result.GetValue());
+        var payload = Assert.IsType<WasmProjectionPayload>(result);
         Assert.Equal("WeatherForecastMultiProjection", payload.ProjectorName);
         Assert.Contains("totalCount", payload.StateJson);
     }
@@ -31,13 +30,11 @@ public class ManifestMultiProjectorTypesTests
             ("WeatherForecastMultiProjection", "1.0.0")
         ]);
 
-        var result = types.Deserialize(
+        var error = Assert.Throws<Exception>(() => types.Deserialize(
             "MissingProjection",
             domainTypes: null!,
             safeWindowThreshold: "20260316010101000000000000000000",
-            data: "{}"u8.ToArray());
-
-        Assert.False(result.IsSuccess);
-        Assert.Contains("Projector not found", result.GetException().Message);
+            data: "{}"u8.ToArray()));
+        Assert.Contains("Projector not found", error.Message);
     }
 }
