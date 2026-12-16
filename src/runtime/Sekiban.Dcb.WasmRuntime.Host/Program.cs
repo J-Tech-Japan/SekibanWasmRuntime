@@ -962,18 +962,12 @@ static async Task<IResult?> TryExecuteDirectSnapshotQueryAsync(
         return null;
     }
 
-    MultiProjectionStateRecord? record;
-    try
-    {
-        record = await store.GetLatestForVersionAsync(projectorName, projector.ProjectorVersion, ct);
-    }
-    catch (Exception error) when (error is not OperationCanceledException)
-    {
-        return Results.BadRequest(new { error = error.Message });
-    }
+    var (record, readError) = await RuntimeHostErrorResults.ReadSnapshotAsync(
+        () => store.GetLatestForVersionAsync(projectorName, projector.ProjectorVersion, ct));
     if (record is null)
     {
-        return null;
+        // A miss falls through to the grain. A failed read returns its HTTP error.
+        return readError;
     }
 
     var recordLastSortableUniqueId = record.LastSortableUniqueId ?? string.Empty;

@@ -10,6 +10,19 @@ internal static class RuntimeHostErrorResults
     internal const string UnknownOutcomeCode = "unknown_outcome";
     internal const string ProjectionUnavailableCode = "projection_unavailable";
 
+    internal static async Task<(T? Record, IResult? Error)> ReadSnapshotAsync<T>(Func<Task<T?>> read)
+        where T : class
+    {
+        try
+        {
+            return (await read(), null);
+        }
+        catch (Exception error) when (error is not OperationCanceledException and not TimeoutException)
+        {
+            return (null, Results.BadRequest(new { error = error.Message }));
+        }
+    }
+
     internal static IResult ReadTimeout(string message) =>
         Results.Json(
             new { error = message, code = TimeoutCode },
