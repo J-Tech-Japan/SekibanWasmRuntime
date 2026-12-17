@@ -3,6 +3,7 @@
 ## Runtime 2.1.0 and Templates 2.2.0
 
 - Target Sekiban.Dcb 11.1.0 across the runtime, sample and generated Decider.
+- Forward read-only PostgreSQL executor capabilities when serializing concurrent materialized-view initialization.
 - Keep .NET 11, NetWasm.Sdk 0.17.0 GC, Wasmtime 50.0.1 and the existing serialized ABI.
 - Existing projects should [update their package references](docs/release/migration-notes.md).
 
