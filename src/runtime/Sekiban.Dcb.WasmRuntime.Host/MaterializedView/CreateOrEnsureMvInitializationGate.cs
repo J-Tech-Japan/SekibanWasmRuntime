@@ -83,6 +83,13 @@ public static class CreateOrEnsureMvInitializationGate
         {
             foreach (var property in interfaceType.GetProperties(BindingFlags.Public | BindingFlags.Instance))
             {
+                // DCB 11.1 exposes retirement capabilities through read-only getters.
+                // GetMethods below validates and forwards the accessors via their declaring interface.
+                if (property.GetMethod is { IsPublic: true } && !property.CanWrite && property.GetIndexParameters().Length == 0)
+                {
+                    continue;
+                }
+
                 throw new InvalidOperationException(
                     $"Cannot wrap IMvExecutor: interface '{interfaceType.FullName}' exposes property '{property.Name}'.");
             }

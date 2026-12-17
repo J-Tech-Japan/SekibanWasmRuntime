@@ -1,5 +1,18 @@
 # Migration Notes
 
+## 2.1.0
+
+Update all four runtime package references you use to 2.1.0 and align direct
+Sekiban.Dcb references with 11.1.0. For existing generated solutions, update
+the Domain, Runner or AppHost references as applicable and rebuild the Wasm
+and manifest. Installing Templates 2.2.0 only affects new projects.
+
+No event rewrite is required. For Orleans, see the upstream
+[11.1.0 rolling upgrade notes](https://github.com/J-Tech-Japan/Sekiban/releases/tag/dcb-v11.1.0)
+on checkpoint revisions during mixed-version writes. This update adds no
+external-value provider bridge to the Wasm ABI. The independently published
+preview.7 container is unchanged.
+
 ## 2.0.0
 
 Upgrade all Sekiban.Dcb.WasmRuntime packages to 2.0.0 together. Pin the

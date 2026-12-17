@@ -1,12 +1,12 @@
 <Project>
   <!-- DCB 11 resolves different Microsoft dependencies for each target framework. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
-    <PackageVersion Update="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
-    <PackageVersion Update="Microsoft.Data.Sqlite" Version="11.0.0" />
-    <PackageVersion Update="Microsoft.EntityFrameworkCore.Relational" Version="11.0.0" />
-    <PackageVersion Update="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
-    <PackageVersion Update="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
-    <PackageVersion Update="Microsoft.Extensions.Options" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+    <PackageVersion Update="Microsoft.Data.Sqlite" Version="11.0.1" />
+    <PackageVersion Update="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
+    <PackageVersion Update="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
+    <PackageVersion Update="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
+    <PackageVersion Update="Microsoft.Extensions.Options" Version="11.0.1" />
   </ItemGroup>
   <!--
     Directory.Build.props can be overridden by project files.

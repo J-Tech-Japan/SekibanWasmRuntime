@@ -63,18 +63,18 @@ refresh registry evidence before the next release-lane check.
 
 ### .NET — NuGet release target
 
-The following references apply to NuGet 2.0.0.
+The following references apply to NuGet 2.1.0.
 The runtime image is versioned independently.
 
 ```xml
-<PackageReference Include="Sekiban.Dcb.WasmRuntime" Version="2.0.0" />
-<PackageReference Include="Sekiban.Dcb.WasmRuntime.Wasmtime" Version="2.0.0" />
-<PackageReference Include="Sekiban.Dcb.WasmRuntime.Remote" Version="2.0.0" />
-<PackageReference Include="Sekiban.Dcb.WasmRuntime.Aspire" Version="2.0.0" />
+<PackageReference Include="Sekiban.Dcb.WasmRuntime" Version="2.1.0" />
+<PackageReference Include="Sekiban.Dcb.WasmRuntime.Wasmtime" Version="2.1.0" />
+<PackageReference Include="Sekiban.Dcb.WasmRuntime.Remote" Version="2.1.0" />
+<PackageReference Include="Sekiban.Dcb.WasmRuntime.Aspire" Version="2.1.0" />
 ```
 
-The target NuGet package line is `2.0.0`. <!-- release-lane: current-package-version -->
-The current Sekiban.Dcb baseline is `11.0.1`. <!-- release-lane: current-dcb-version -->
+The target NuGet package line is `2.1.0`. <!-- release-lane: current-package-version -->
+The current Sekiban.Dcb baseline is `11.1.0`. <!-- release-lane: current-dcb-version -->
 
 | Package | What it is |
 | --- | --- |
@@ -83,7 +83,7 @@ The current Sekiban.Dcb baseline is `11.0.1`. <!-- release-lane: current-dcb-ver
 | `Sekiban.Dcb.WasmRuntime.Aspire` | `AddSekibanWasmRuntime(name, opts)` for a C# Aspire AppHost |
 | `Sekiban.Dcb.WasmRuntime.Wasmtime` | In-process host with Wasmtime 50.0.1 |
 
-The repository source of all four sits on Sekiban.Dcb `11.0.1`; the published
+The repository source of all four sits on Sekiban.Dcb `11.1.0`; the published
 `1.0.0-preview.7` packages predate that baseline (see
 `docs/release/sdk-runtime-compatibility.md`). `Sekiban.Cloud.Client 1.0.0-preview.1`
 is also on NuGet and predates it too.

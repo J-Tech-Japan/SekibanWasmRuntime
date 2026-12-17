@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <PackageType>Template</PackageType>
-    <VersionPrefix>2.1.0</VersionPrefix>
-    <PackageReleaseNotes>Both templates use .NET 11 and NetWasm.Sdk 0.17.0 GC. The Decider uses Sekiban.Dcb.WithoutResult 11.0.1.</PackageReleaseNotes>
+    <VersionPrefix>2.2.0</VersionPrefix>
+    <PackageReleaseNotes>Both templates use .NET 11 and NetWasm.Sdk 0.17.0 GC. The Decider uses Sekiban.Dcb.WithoutResult 11.1.0.</PackageReleaseNotes>
     <PackageId>Sekiban.Dcb.WasmRuntime.Templates</PackageId>
     <Title>Sekiban WASM Runtime Templates</Title>
     <Description>dotnet new templates for the Sekiban WASM Runtime: sekiban-wasm runs a .NET 11 NetWasm projection locally. sekiban-wasm-decider generates an Aspire solution hosting the public runtime container (ghcr.io/j-tech-japan/sekiban-wasm-runtime-host) with a Postgres event store, a .NET 11 WithoutResult domain compiled with NetWasm GC, sample commands/queries, and a smoke script</Description>

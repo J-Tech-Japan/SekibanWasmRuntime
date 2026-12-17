@@ -47,6 +47,20 @@ public sealed class CreateOrEnsureMvInitializationGateTests
         Assert.Equal(expected, actual);
     }
 
+    [Theory]
+    [InlineData("Provider")]
+    [InlineData("SupportsRetirement")]
+    public void Wrap_ForwardsRetirementCapabilities(string propertyName)
+    {
+        var inner = CreateUnusedPostgresExecutor();
+        var gated = CreateOrEnsureMvInitializationGate.Wrap(inner);
+
+        // The upstream interface is internal and its implementation is explicit.
+        var retirement = typeof(PostgresMvExecutor).GetInterface("Sekiban.Dcb.MaterializedView.IMvRetirementExecutor")!;
+        var property = retirement.GetProperty(propertyName)!;
+        Assert.Equal(property.GetValue(inner), property.GetValue(gated));
+    }
+
     private static PostgresMvExecutor CreateUnusedPostgresExecutor()
     {
         return new PostgresMvExecutor(

@@ -17,18 +17,18 @@
     <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="13.2.2" />
 
     <!-- Microsoft ASP.NET / EF Core -->
-    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
 
     <!-- MessagePack -->
     <PackageVersion Include="MessagePack" Version="2.5.307" />
 
     <!-- Microsoft Extensions -->
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.4.0" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="10.4.0" />
 
     <!-- Microsoft Orleans -->
@@ -47,22 +47,22 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.15.0" />
 
     <!-- Sekiban DCB -->
-    <PackageVersion Include="Sekiban.Dcb.Core" Version="11.0.1" />
-    <PackageVersion Include="Sekiban.Dcb.Core.Model" Version="11.0.1" />
-    <PackageVersion Include="Sekiban.Dcb.Orleans.Core" Version="11.0.1" />
-    <PackageVersion Include="Sekiban.Dcb.Orleans.WithoutResult" Version="11.0.1" />
-    <PackageVersion Include="Sekiban.Dcb.CosmosDb" Version="11.0.1" />
-    <PackageVersion Include="Sekiban.Dcb.ColdStorage" Version="11.0.1" />
-    <PackageVersion Include="Sekiban.Dcb.Postgres" Version="11.0.1" />
-    <PackageVersion Include="Sekiban.Dcb.Sqlite" Version="11.0.1" />
-    <PackageVersion Include="Sekiban.Dcb.WithoutResult" Version="11.0.1" />
-    <PackageVersion Include="Sekiban.Dcb.WithoutResult.Model" Version="11.0.1" />
-    <PackageVersion Include="Sekiban.Dcb.MaterializedView" Version="11.0.1" />
-    <PackageVersion Include="Sekiban.Dcb.MaterializedView.Postgres" Version="11.0.1" />
-    <PackageVersion Include="Sekiban.Dcb.MaterializedView.Orleans" Version="11.0.1" />
+    <PackageVersion Include="Sekiban.Dcb.Core" Version="11.1.0" />
+    <PackageVersion Include="Sekiban.Dcb.Core.Model" Version="11.1.0" />
+    <PackageVersion Include="Sekiban.Dcb.Orleans.Core" Version="11.1.0" />
+    <PackageVersion Include="Sekiban.Dcb.Orleans.WithoutResult" Version="11.1.0" />
+    <PackageVersion Include="Sekiban.Dcb.CosmosDb" Version="11.1.0" />
+    <PackageVersion Include="Sekiban.Dcb.ColdStorage" Version="11.1.0" />
+    <PackageVersion Include="Sekiban.Dcb.Postgres" Version="11.1.0" />
+    <PackageVersion Include="Sekiban.Dcb.Sqlite" Version="11.1.0" />
+    <PackageVersion Include="Sekiban.Dcb.WithoutResult" Version="11.1.0" />
+    <PackageVersion Include="Sekiban.Dcb.WithoutResult.Model" Version="11.1.0" />
+    <PackageVersion Include="Sekiban.Dcb.MaterializedView" Version="11.1.0" />
+    <PackageVersion Include="Sekiban.Dcb.MaterializedView.Postgres" Version="11.1.0" />
+    <PackageVersion Include="Sekiban.Dcb.MaterializedView.Orleans" Version="11.1.0" />
 
     <!-- Dapper (used by MaterializedView read path) -->
-    <PackageVersion Include="Dapper" Version="2.1.66" />
+    <PackageVersion Include="Dapper" Version="2.1.100" />
 
     <!-- Testing -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
