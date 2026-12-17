@@ -14,8 +14,8 @@
 # environment approval and NuGet.org Trusted Publishing — unchanged by this kit.
 #
 # Usage:
-#   PACKAGE_VERSION=2.0.0 scripts/release/prepare-nuget-preview-release.sh
-#   scripts/release/prepare-nuget-preview-release.sh 2.0.0
+#   PACKAGE_VERSION=2.1.0 scripts/release/prepare-nuget-preview-release.sh
+#   scripts/release/prepare-nuget-preview-release.sh 2.1.0
 #
 # Optional:
 #   PREPARE_RUN_DRY_RUN=1   Also run scripts/release/dry-run-preview-readiness.sh
@@ -29,16 +29,16 @@ cd "$(git rev-parse --show-toplevel)" || {
 }
 
 REPO_ROOT="$(pwd)"
-package_version="${PACKAGE_VERSION:-${1:-2.0.0}}"
+package_version="${PACKAGE_VERSION:-${1:-2.1.0}}"
 package_version="${package_version#v}"
 
-# Fail closed: only the 2.0.0 or 2.0.0-preview.* line is supported (matches the dry-run gate).
-if [[ ! "$package_version" =~ ^2\.0\.0(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
-  printf '[prepare] ERROR: PACKAGE_VERSION must be 2.0.0 or 2.0.0-preview.*; got %s\n' "$package_version" >&2
+# Fail closed: only the 2.1.0 or 2.1.0-preview.* line is supported (matches the dry-run gate).
+if [[ ! "$package_version" =~ ^2\.1\.0(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
+  printf '[prepare] ERROR: PACKAGE_VERSION must be 2.1.0 or 2.1.0-preview.*; got %s\n' "$package_version" >&2
   exit 1
 fi
 
-baseline_version="2.0.0"
+baseline_version="2.1.0"
 template_body=".github/release-notes/nuget-preview.md"
 readiness_report="${RELEASE_DRY_RUN_REPORT:-reports/public-release/preview-release-dry-run.md}"
 out_dir="artifacts/release/nuget-preview/${package_version}"

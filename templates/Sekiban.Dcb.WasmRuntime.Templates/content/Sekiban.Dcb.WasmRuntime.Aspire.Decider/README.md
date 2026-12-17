@@ -59,7 +59,7 @@ preview.7 image still hosts .NET 10.
 adapts the scalar WIT exports to the Sekiban ABI, strips debug sections and
 hashes the resulting module for the manifest. Run it after changing the domain.
 
-Both the domain and guest use Sekiban.Dcb.WithoutResult 11.0.1. The guest
+Both the domain and guest use Sekiban.Dcb.WithoutResult 11.1.0. The guest
 deserializes registered event payloads and calls the same Apply methods as
 the domain projectors. Register new events in WeatherDomainTypes and
 DomainJsonContext and update the manifest in scripts/build-wasm.sh.

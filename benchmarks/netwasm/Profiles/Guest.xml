@@ -14,7 +14,7 @@
   <ItemGroup>
     <NetWasmWit Include="wit/replay.wit" World="$(NetWasmWorld)" Namespace="Probe" />
     <PackageReference Include="Sekiban.Dcb.WithoutResult">
-      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">11.0.1</Version>
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">11.1.0</Version>
     </PackageReference>
   </ItemGroup>
 </Project>

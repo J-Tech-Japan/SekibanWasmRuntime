@@ -6,11 +6,11 @@
 ## Install
 
 ```bash
-dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.1.0
+dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.2.0
 ```
 
-The generated app uses the target runtime package line `2.0.0`. <!-- release-lane: current-package-version -->
-The template source in this repository pins the current Sekiban.Dcb baseline `11.0.1`; the published `1.0.0-preview.7` template predates it (see `docs/release/sdk-runtime-compatibility.md`). <!-- release-lane: current-dcb-version -->
+The generated app uses the target runtime package line `2.1.0`. <!-- release-lane: current-package-version -->
+The template source in this repository pins the current Sekiban.Dcb baseline `11.1.0`; the published `1.0.0-preview.7` template predates it (see `docs/release/sdk-runtime-compatibility.md`). <!-- release-lane: current-dcb-version -->
 
 ## sekiban-wasm
 

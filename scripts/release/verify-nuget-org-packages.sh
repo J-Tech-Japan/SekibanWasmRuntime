@@ -3,11 +3,11 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
-package_version="${PACKAGE_VERSION:-${1:-2.0.0}}"
+package_version="${PACKAGE_VERSION:-${1:-2.1.0}}"
 package_version="${package_version#v}"
 
-if [[ ! "$package_version" =~ ^2\.0\.0(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
-  printf 'Package version must be 2.0.0 or 2.0.0-preview.*; got %s\n' "$package_version" >&2
+if [[ ! "$package_version" =~ ^2\.1\.0(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
+  printf 'Package version must be 2.1.0 or 2.1.0-preview.*; got %s\n' "$package_version" >&2
   exit 1
 fi
 
