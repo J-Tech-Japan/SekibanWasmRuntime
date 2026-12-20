@@ -183,8 +183,8 @@ jobs:
 
       - name: Consumer version accuracy (runtime-host release lane)
         env:
-          RUNTIME_PACKAGE_VERSION: '2.1.0'
-          SEKIBAN_DCB_VERSION: '11.1.0'
+          RUNTIME_PACKAGE_VERSION: '2.1.1'
+          SEKIBAN_DCB_VERSION: '11.1.1'
           RUNTIME_IMAGE_VERSION: ${{ steps.tags.outputs.version }}
         run: |
           set -euo pipefail

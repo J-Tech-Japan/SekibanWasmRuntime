@@ -12,7 +12,7 @@ public-container samples assemble by hand.
 Install into your Aspire AppHost project:
 
 ```bash
-dotnet add package Sekiban.Dcb.WasmRuntime.Aspire --version 2.1.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Aspire --version 2.1.1
 ```
 
 The package targets Aspire AppHost projects only (it depends on
@@ -20,8 +20,8 @@ The package targets Aspire AppHost projects only (it depends on
 instead — `Sekiban.Dcb.WasmRuntime`, `.Remote`, or `.Wasmtime` (see
 [Related packages](#related-packages)).
 
-The target package line is `2.1.0`. <!-- release-lane: current-package-version -->
-The current Sekiban.Dcb baseline is `11.1.0`. <!-- release-lane: current-dcb-version -->
+The target package line is `2.1.1`. <!-- release-lane: current-package-version -->
+The current Sekiban.Dcb baseline is `11.1.1`. <!-- release-lane: current-dcb-version -->
 
 ## Usage
 

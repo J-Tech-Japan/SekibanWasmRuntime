@@ -1,5 +1,18 @@
 # Migration Notes
 
+## 2.1.1
+
+Update direct runtime references to 2.1.1 and DCB references to 11.1.1.
+Templates 2.2.1 affect new projects. Rebuild existing guests and their manifests.
+The separately published preview.7 container is unchanged.
+
+[DCB 11.1.1](https://github.com/J-Tech-Japan/Sekiban/releases/tag/dcb-v11.1.1)
+does not require an event migration or a full Orleans restart from 11.1.0.
+On stores with checkpoint CAS, a failed slot read or mismatched payload can
+trigger full replay. Follow the upstream consistency guidance for shared stores.
+The faster first-query path applies to Orleans multi-projections with a positive
+`FirstQueryCatchUpMaxWaitMs`. This update does not change that setting.
+
 ## 2.1.0
 
 Update all four runtime package references you use to 2.1.0 and align direct
