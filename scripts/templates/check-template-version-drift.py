@@ -16,8 +16,8 @@ import sys
 from pathlib import Path
 
 
-EXPECTED_DCB_VERSION = "11.1.0"
-EXPECTED_RUNTIME_PACKAGE_VERSION = "2.1.0"
+EXPECTED_DCB_VERSION = "11.1.1"
+EXPECTED_RUNTIME_PACKAGE_VERSION = "2.1.1"
 
 DOMAIN_PROJECT = Path(
     "templates/Sekiban.Dcb.WasmRuntime.Templates/content/"

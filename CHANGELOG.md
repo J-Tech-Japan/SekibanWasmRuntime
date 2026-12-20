@@ -1,5 +1,10 @@
 # Changelog
 
+## Runtime 2.1.1 and Templates 2.2.1
+
+- Adopt Sekiban.Dcb 11.1.1 across the runtime, samples and generated projects.
+- See the [upgrade notes](docs/release/migration-notes.md) for checkpoint and cold-start behavior.
+
 ## Runtime 2.1.0 and Templates 2.2.0
 
 - Target Sekiban.Dcb 11.1.0 across the runtime, sample and generated Decider.
