@@ -36,7 +36,7 @@ dotnet run --project SekibanDcbDecider.AppHost
 bash scripts/smoke.sh
 ```
 
-The runtime image tag defaults to `1.0.0-preview.7`; override with
+The runtime image tag defaults to `2.2.0`; override with
 `SAMPLE_RUNTIME_IMAGE_TAG`.
 
 The smoke script exercises health/readiness, commit, tag-latest-sortable,
@@ -52,8 +52,8 @@ dotnet test SekibanDcbDecider.Domain.Tests   # when generated with IncludeTests=
 
 The guest, domain, AppHost and tests use .NET 11. Use the .NET 11 SDK,
 Bash, Python 3 and wasm-tools 1.244.0 on macOS or Linux. Docker runs the
-public runtime container and PostgreSQL. The independently versioned
-preview.7 image still hosts .NET 10.
+public runtime container and PostgreSQL. The Runtime Host 2.2.0
+image runs on .NET 11.
 
 `scripts/build-wasm.sh` publishes the guest with NetWasm.Sdk 0.17.0 (GC, O3),
 adapts the scalar WIT exports to the Sekiban ABI, strips debug sections and

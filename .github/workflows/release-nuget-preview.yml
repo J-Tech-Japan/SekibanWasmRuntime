@@ -70,9 +70,9 @@ jobs:
         id: runtime-image
         run: |
           set -euo pipefail
-          echo "RUNTIME_IMAGE_VERSION=1.0.0-preview.7" >> "$GITHUB_ENV"
-          echo "version=1.0.0-preview.7" >> "$GITHUB_OUTPUT"
-          echo "Consumer docs target runtime image 1.0.0-preview.7"
+          echo "RUNTIME_IMAGE_VERSION=2.2.0" >> "$GITHUB_ENV"
+          echo "version=2.2.0" >> "$GITHUB_OUTPUT"
+          echo "Consumer docs target runtime image 2.2.0"
 
       - name: Restore
         run: dotnet restore src/SekibanWasmRuntime.ci.slnx

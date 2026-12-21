@@ -192,14 +192,14 @@ cd docker/sekiban-wasm-runtime
 docker compose up --build
 ```
 
-A preview image is also published to GitHub Container Registry, so you can run
+A stable image is also published to GitHub Container Registry, so you can run
 the runtime without building from source:
 
 ```bash
-docker pull ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:1.0.0-preview.7
+docker pull ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:2.2.0
 ```
 
-The registry-verified current runtime-host tag is `1.0.0-preview.7`. <!-- release-lane: current-runtime-image-version -->
+The registry-verified current runtime-host tag is `2.2.0`. <!-- release-lane: current-runtime-image-version -->
 
 The image is published by the
 [`release-ghcr-image-preview`](.github/workflows/release-ghcr-image-preview.yml)

@@ -2,6 +2,12 @@
 
 ## Runtime 2.2.0 and Templates 2.3.0
 
+The `sekiban-wasm-decider` template pins the .NET 11 Runtime Host image
+`ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:2.2.0` for linux/amd64 and linux/arm64.
+Existing projects can set `SAMPLE_RUNTIME_IMAGE_TAG=2.2.0` or explicitly
+set `SekibanWasmRuntimeOptions.Tag` in the AppHost. Updating the template
+does not rewrite generated projects. The in-process stock template runs without Docker.
+
 For embedded PostgreSQL views, install `Sekiban.Dcb.WasmRuntime.MaterializedView` 2.2.0.
 Wasmtime now supports caller-owned linkers and in-memory modules. Guest environment
 inheritance defaults to off. Pass only required values via `GuestEnvironmentVariables`.

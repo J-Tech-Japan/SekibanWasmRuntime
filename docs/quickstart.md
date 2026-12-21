@@ -226,18 +226,9 @@ platforms with
 `docker buildx imagetools inspect ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:<tag>`.
 Preview 2 (`1.0.0-preview.2`) is multi-arch but **shim-less** (it predates the
 WASI preview2 shim fix), so `list-query` / materialized-view paths fail against
-it. **Use `1.0.0-preview.7` — the verified, recommended public runtime tag.** <!-- release-lane: current-runtime-image-version --> It
-is a published `linux/amd64` + `linux/arm64` manifest list
-(digest `sha256:8bdebccd…`) whose images both carry `/app/libwasmtime.so` **and**
-`/app/libwasmtime_preview2_shim.so`, the moving `preview` tag points at the same
-digest, and the public-container sample smoke passes end-to-end against it
-(`/health`, schema-aware `/ready`, command commit, tag-state read, `list-query`,
-and Materialized View catch-up). See the verification evidence in
-[`docs/release/runtime-host-preview-3-release-verification.md`](release/runtime-host-preview-3-release-verification.md).
-
-The GHCR runtime-host **container** tag and the **NuGet** package versions are
-independent release lanes. NuGet 2.2.0 does not update the preview.7 image.
-Use the source build above for the .NET 11 HTTP service.
+it. **Use `2.2.0` — the verified, recommended public runtime tag.** <!-- release-lane: current-runtime-image-version -->
+The .NET 11 image supports linux/amd64 and linux/arm64 with the WASI preview2
+shim. Runtime container and NuGet publishing are independent.
 
 Rust support now has two lanes. Existing repo-development samples continue to
 use local path dependencies under `src/wasm-projectors/rust`, while the
@@ -283,7 +274,7 @@ env -u SAMPLE_RUNTIME_IMAGE_TAG \
 
 It validates command execution, tag-state readback, in-memory projection
 queries, and materialized-view catch-up using only crates.io `=0.1.0` Sekiban
-dependencies and the public runtime image (default `1.0.0-preview.7`, override
+dependencies and the public runtime image (default `2.2.0`, override
 with `SAMPLE_RUNTIME_IMAGE_TAG`). This is the published-package counterpart to
 the local path-based `PublicContainer.RsDecider` sample below: same public
 runtime container, but consuming the published crates instead of repository-local

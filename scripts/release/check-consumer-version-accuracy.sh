@@ -10,7 +10,7 @@ nuget_dir="${NUGET_OUTPUT_DIR:-artifacts/nuget}"
 
 if [[ -z "$runtime_image_version" ]]; then
   # NuGet and GHCR have independent release tags.
-  runtime_image_version="1.0.0-preview.7"
+  runtime_image_version="2.2.0"
 fi
 
 if [[ ! "$package_version" =~ ^2\.2\.0(-preview\.[0-9A-Za-z.-]+)?$ ]]; then

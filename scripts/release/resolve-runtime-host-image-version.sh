@@ -46,8 +46,8 @@ if not versions:
 if len(versions) != 1:
     raise SystemExit(f"registry image has inconsistent advertised versions: {sorted(versions)!r}")
 version = next(iter(versions))
-if not re.fullmatch(r"1\.0\.0-preview\.[0-9A-Za-z][0-9A-Za-z.-]*", version):
-    raise SystemExit(f"registry image advertised an invalid preview version: {version!r}")
+if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-preview\.[0-9A-Za-z][0-9A-Za-z.-]*)?", version):
+    raise SystemExit(f"registry image advertised an invalid runtime version: {version!r}")
 print(version)
 ')"
 

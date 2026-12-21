@@ -34,11 +34,11 @@ The current-state versus historical-evidence rule is defined in
 ### Runtime container — the thing everything else talks to
 
 ```
-ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:1.0.0-preview.7
+ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:2.2.0
 ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:preview
 ```
 
-The registry-verified current runtime-host tag is `1.0.0-preview.7`. <!-- release-lane: current-runtime-image-version -->
+The registry-verified current runtime-host tag is `2.2.0`. <!-- release-lane: current-runtime-image-version -->
 
 The serialized HTTP runtime that loads your WASM projector and serves
 `/api/sekiban/serialized/{tag-state,commit,query,list-query}`. Bring your own
@@ -46,24 +46,8 @@ Postgres; mount your manifest and `.wasm`. Start here — every SDK below is a
 client or a projector for this image. See
 [`release/ghcr-image-preview.md`](release/ghcr-image-preview.md).
 
-### Registry evidence for the runtime-host discrepancy
-
-The registry is the source of truth for a consumer image. On 2026-08-14,
-`docker buildx imagetools inspect` reported:
-
-- `:1.0.0-preview.3` — OCI index digest
-  `sha256:8bdebccdd81d02bc958bcf422eea5ffbafd3f2cc2eec5fe97c4b7129a16db79f`,
-  with `linux/amd64` and `linux/arm64` manifests.
-- `:preview` — the same digest and both platforms.
-- `:1.0.0-preview.5` — not found.
-
-The repository tag history currently exposes only
-`runtime-host-v1.0.0-preview.1`, whose registry digest is the older amd64-only
-`sha256:5b94ca79f10507aaee6ff3652e45451ea3b3ff47c55d05465a4424ec3be45e59`.
-That 2026-08-14 observation recorded the NuGet lane ahead of GHCR. Preview.7
-recreates the runtime-host image on the same `1.0.0-preview.7` line as the NuGet
-packages; post-merge operators publish `runtime-host-v1.0.0-preview.7` and
-refresh registry evidence before the next release-lane check.
+Pin the versioned image for deployments. The moving `preview` alias can change.
+Inspect both platforms with `docker buildx imagetools inspect ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:2.2.0`.
 
 ### .NET — NuGet release target
 
@@ -88,10 +72,8 @@ The current Sekiban.Dcb baseline is `11.1.1`. <!-- release-lane: current-dcb-ver
 | `Sekiban.Dcb.WasmRuntime.Aspire` | `AddSekibanWasmRuntime(name, opts)` for a C# Aspire AppHost |
 | `Sekiban.Dcb.WasmRuntime.Wasmtime` | In-process host with Wasmtime 50.0.1 |
 
-The repository source of all four sits on Sekiban.Dcb `11.1.1`; the published
-`1.0.0-preview.7` packages predate that baseline (see
-`docs/release/sdk-runtime-compatibility.md`). `Sekiban.Cloud.Client 1.0.0-preview.1`
-is also on NuGet and predates it too.
+All five runtime packages target Sekiban.Dcb `11.1.1`. See the
+[compatibility matrix](release/sdk-runtime-compatibility.md).
 
 ### Rust — crates.io
 

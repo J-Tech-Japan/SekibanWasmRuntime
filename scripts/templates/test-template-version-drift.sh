@@ -23,6 +23,10 @@ cp templates/Sekiban.Dcb.WasmRuntime.Templates/content/Sekiban.Dcb.WasmRuntime.A
   "$fixture_dir/templates/Sekiban.Dcb.WasmRuntime.Templates/content/Sekiban.Dcb.WasmRuntime.Aspire.Decider/SekibanDcbDecider.AppHost/"
 cp templates/Sekiban.Dcb.WasmRuntime.Templates/content/Sekiban.Dcb.WasmRuntime.Aspire.Decider/.template.config/template.json \
   "$fixture_dir/templates/Sekiban.Dcb.WasmRuntime.Templates/content/Sekiban.Dcb.WasmRuntime.Aspire.Decider/.template.config/"
+sample=templates/Sekiban.Dcb.WasmRuntime.Templates/content/Sekiban.Dcb.WasmRuntime.Aspire.Decider
+mkdir -p "$fixture_dir/$sample/scripts"
+cp "$sample/scripts/smoke.sh" "$fixture_dir/$sample/scripts/"
+sed 's/"2.2.0"/"1.0.0-preview.7"/g' "$sample/SekibanDcbDecider.AppHost/Program.cs" > "$fixture_dir/$sample/SekibanDcbDecider.AppHost/Program.cs"
 cp .github/workflows/release-templates-preview.yml "$fixture_dir/.github/workflows/"
 cp README.md docs/public-packages.md docs/quickstart.md \
   "$fixture_dir/"
@@ -46,4 +50,5 @@ if output=$(python3 "$checker" --root "$fixture_dir" 2>&1); then
   exit 1
 fi
 printf '%s\n' "$output" | grep -F "generated Domain Sekiban.Dcb.WithoutResult" >/dev/null
-echo "PASS: template version drift fixture rejected the wrong Domain pin."
+printf '%s\n' "$output" | grep -F "FAIL generated AppHost image:" >/dev/null
+echo "PASS: template version drift fixture rejected the wrong Domain and image pins."

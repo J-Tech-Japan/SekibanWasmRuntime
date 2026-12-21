@@ -18,6 +18,7 @@ from pathlib import Path
 
 EXPECTED_DCB_VERSION = "11.1.1"
 EXPECTED_RUNTIME_PACKAGE_VERSION = "2.2.0"
+EXPECTED_IMAGE_VERSION = "2.2.0"
 
 DOMAIN_PROJECT = Path(
     "templates/Sekiban.Dcb.WasmRuntime.Templates/content/"
@@ -148,6 +149,14 @@ def main() -> int:
     apphost = read(root, APPHOST_PROJECT)
     config = read(root, TEMPLATE_CONFIG)
     workflow = read(root, TEMPLATES_WORKFLOW)
+    program = read(root, APPHOST_PROJECT.with_name("Program.cs"))
+    image = re.search(r'var runtimeImageTag = [^;]+:\s*"([^"]+)";', program)
+    check_equal("generated AppHost image", image[1] if image else "", EXPECTED_IMAGE_VERSION, failures)
+    smoke = read(root, APPHOST_PROJECT.parent.parent / "scripts/smoke.sh")
+    defaults = re.findall(r'SAMPLE_RUNTIME_IMAGE_TAG:-([^}]+)', smoke)
+    check_equal("generated smoke image", ",".join(sorted(set(defaults))), EXPECTED_IMAGE_VERSION, failures)
+    pins = re.findall(r'echo "RUNTIME_IMAGE_VERSION=([^"]+)"', workflow)
+    check_equal("workflow image", ",".join(sorted(set(pins))), EXPECTED_IMAGE_VERSION, failures)
 
     check_equal(
         "generated Domain Sekiban.Dcb.WithoutResult",

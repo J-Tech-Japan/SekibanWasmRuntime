@@ -2,6 +2,12 @@
 
 ## Runtime 2.2.0 and Templates 2.3.0
 
+The `sekiban-wasm-decider` template pins the .NET 11 Runtime Host image
+`ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:2.2.0` for linux/amd64 and linux/arm64.
+Existing projects can set `SAMPLE_RUNTIME_IMAGE_TAG=2.2.0` or explicitly
+set `SekibanWasmRuntimeOptions.Tag` in the AppHost. Updating the template
+does not rewrite generated projects. The in-process stock template runs without Docker.
+
 See the [embedding guide](../embedding.md). To restore prefix forwarding, set
 `IncludeHostEnvironmentByPrefix = true`. Defaults cover `SEKIBAN_WASM_` and
 `WASM_RUNTIME_`. Add `KENBAI_WASM_` explicitly only if necessary.

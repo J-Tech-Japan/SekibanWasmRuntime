@@ -37,7 +37,7 @@ var materializedViewDb = postgres.AddDatabase("DcbMaterializedViewPostgres");
 
 builder.AddSekibanWasmRuntime("runtime", new SekibanWasmRuntimeOptions
 {
-    // Image defaults to ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:1.0.0-preview.7.
+    Tag = "2.2.0", // Explicitly select the stable .NET 11 image.
     ConfigDirectory = "/path/to/config",   // mounted read-only at /app/config
     ModulesDirectory = "/path/to/modules", // mounted read-only at /app/modules
     WasmModulePath = "/app/modules/my-projector.wasm",
@@ -48,7 +48,7 @@ builder.AddSekibanWasmRuntime("runtime", new SekibanWasmRuntimeOptions
 builder.Build().Run();
 ```
 
-The registry-verified default runtime-host tag is `1.0.0-preview.7`. <!-- release-lane: current-runtime-image-version -->
+The recommended runtime-host tag is `2.2.0`. <!-- release-lane: current-runtime-image-version -->
 
 ## Options
 

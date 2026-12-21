@@ -53,6 +53,7 @@ OTHER_LANE_TAGS = [
     "templates-v1.0.0-preview.1",
     "runtime-host-v1.0.0-preview.3",
     "runtime-host-v1.0.0-preview.7",
+    "runtime-host-v2.2.0",
     "swift-v0.1.0",
     "moonbit-v0.1.0",
     "src/lib/sekiban-go/v0.1.0",
