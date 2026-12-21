@@ -1,5 +1,15 @@
 # Migration Notes
 
+## Runtime 2.2.0 and Templates 2.3.0
+
+See the [embedding guide](../embedding.md). To restore prefix forwarding, set
+`IncludeHostEnvironmentByPrefix = true`. Defaults cover `SEKIBAN_WASM_` and
+`WASM_RUNTIME_`. Add `KENBAI_WASM_` explicitly only if necessary.
+
+For embedded PostgreSQL views, install `Sekiban.Dcb.WasmRuntime.MaterializedView` 2.2.0.
+Wasmtime now supports caller-owned linkers and in-memory modules. Guest environment
+inheritance defaults to off. Pass only required values via `GuestEnvironmentVariables`.
+
 ## 2.1.1
 
 Update direct runtime references to 2.1.1 and DCB references to 11.1.1.

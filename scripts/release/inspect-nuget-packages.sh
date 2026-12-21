@@ -3,11 +3,11 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
-package_version="${PACKAGE_VERSION:-${1:-2.1.1}}"
+package_version="${PACKAGE_VERSION:-${1:-2.2.0}}"
 package_version="${package_version#v}"
 
-if [[ ! "$package_version" =~ ^2\.1\.1(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
-  printf 'Package version must be 2.1.1 or 2.1.1-preview.*; got %s\n' "$package_version" >&2
+if [[ ! "$package_version" =~ ^2\.2\.0(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
+  printf 'Package version must be 2.2.0 or 2.2.0-preview.*; got %s\n' "$package_version" >&2
   exit 1
 fi
 
@@ -19,6 +19,7 @@ mkdir -p "$output_dir" "$report_dir"
 projects=(
   "src/lib/Sekiban.Dcb.WasmRuntime/Sekiban.Dcb.WasmRuntime.csproj"
   "src/lib/Sekiban.Dcb.WasmRuntime.Remote/Sekiban.Dcb.WasmRuntime.Remote.csproj"
+  "src/lib/Sekiban.Dcb.WasmRuntime.MaterializedView/Sekiban.Dcb.WasmRuntime.MaterializedView.csproj"
   "src/lib/Sekiban.Dcb.WasmRuntime.Wasmtime/Sekiban.Dcb.WasmRuntime.Wasmtime.csproj"
   "src/lib/Sekiban.Dcb.WasmRuntime.Aspire/Sekiban.Dcb.WasmRuntime.Aspire.csproj"
 )
@@ -43,6 +44,7 @@ expected_version = sys.argv[3]
 expected_ids = {
     "Sekiban.Dcb.WasmRuntime",
     "Sekiban.Dcb.WasmRuntime.Remote",
+    "Sekiban.Dcb.WasmRuntime.MaterializedView",
     "Sekiban.Dcb.WasmRuntime.Wasmtime",
     "Sekiban.Dcb.WasmRuntime.Aspire",
 }

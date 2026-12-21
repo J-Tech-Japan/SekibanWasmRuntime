@@ -37,6 +37,21 @@ public sealed class WasmtimePrimitiveProjectionHost :
         _options = options;
     }
 
+    private readonly IReadOnlyDictionary<string, Module> _compiled =
+        new Dictionary<string, Module>();
+
+    /// <summary>Precompiled modules take precedence over paths. They must belong to this
+    /// runtime's engine and remain alive for the lifetime of the host.</summary>
+    public WasmtimePrimitiveProjectionHost(
+        WasmtimeRuntime runtime,
+        WasmtimeModuleCache moduleCache,
+        WasmtimeHostOptions options,
+        IReadOnlyDictionary<string, Module> modules)
+        : this(runtime, moduleCache, options)
+    {
+        _compiled = new Dictionary<string, Module>(modules, StringComparer.Ordinal);
+    }
+
     // Per-projector semaphores for bounded async pooling.
     // Limits total WASM instances per projector to MaxPooledInstancesPerProjector.
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _instanceLimits = new();
@@ -122,7 +137,8 @@ public sealed class WasmtimePrimitiveProjectionHost :
     private WasmtimePrimitiveProjectionInstance CreateCoreInstance(string projectorName)
     {
         var modulePath = _options.ResolveModulePath(projectorName);
-        if (string.IsNullOrWhiteSpace(modulePath))
+        _compiled.TryGetValue(projectorName, out var compiled);
+        if (compiled is null && string.IsNullOrWhiteSpace(modulePath))
         {
             throw new InvalidOperationException(
                 $"No WASM module path configured for projector '{projectorName}'.");
@@ -130,7 +146,7 @@ public sealed class WasmtimePrimitiveProjectionHost :
 
         lock (_runtime.SyncRoot)
         {
-            var module = _moduleCache.GetOrLoad(modulePath);
+            var module = compiled ?? _moduleCache.GetOrLoad(modulePath!);
             Trace($"host:create_instance:module_loaded projector={projectorName} path={modulePath}");
             var store = new Store(_runtime.Engine);
             var wasiConfiguration = new WasiConfiguration()
@@ -164,6 +180,7 @@ public sealed class WasmtimePrimitiveProjectionHost :
 
     private bool IsComponentModule(string projectorName)
     {
+        if (_compiled.ContainsKey(projectorName)) return false;
         string? modulePath = _options.ResolveModulePath(projectorName);
         return !string.IsNullOrWhiteSpace(modulePath) &&
             WasmBinaryFormatDetector.IsSekibanProjectionComponentFile(modulePath);

@@ -1,11 +1,15 @@
 # SekibanWasmRuntime Packages
 
+For embedded PostgreSQL views, install `Sekiban.Dcb.WasmRuntime.MaterializedView` 2.2.0.
+Wasmtime now supports caller-owned linkers and in-memory modules. Guest environment
+inheritance defaults to off. Pass only required values via `GuestEnvironmentVariables`.
+
 SekibanWasmRuntime provides packages for running Sekiban DCB projection
 logic through WebAssembly contracts.
 
 The standard host targets .NET 11. The NuGet packages include .NET 11 and .NET 10 assets.
 
-The target package line is `2.1.1`. <!-- release-lane: current-package-version -->
+The target package line is `2.2.0`. <!-- release-lane: current-package-version -->
 The current Sekiban.Dcb baseline is `11.1.1`. <!-- release-lane: current-dcb-version -->
 
 ## Package Selection
@@ -47,10 +51,10 @@ contains shared contracts. The compiler is a separate build dependency.
 Install the packages:
 
 ```bash
-dotnet add package Sekiban.Dcb.WasmRuntime --version 2.1.1
-dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 2.1.1
-dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 2.1.1
-dotnet add package Sekiban.Dcb.WasmRuntime.Aspire --version 2.1.1
+dotnet add package Sekiban.Dcb.WasmRuntime --version 2.2.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 2.2.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 2.2.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Aspire --version 2.2.0
 ```
 
 Most applications install only the package for their runtime boundary. Use the

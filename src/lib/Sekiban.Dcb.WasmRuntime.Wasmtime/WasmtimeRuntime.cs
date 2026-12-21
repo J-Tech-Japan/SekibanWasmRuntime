@@ -26,9 +26,17 @@ public sealed class WasmtimeRuntime : IDisposable
     public Linker CreateLinker()
     {
         var linker = new Linker(Engine);
+        DefineSekibanImports(linker);
+        return linker;
+    }
+
+    /// <summary>Define WASI and the runtime adapters on a caller-owned linker.
+    /// Configure the engine, store limits and epoch deadlines before instantiation.</summary>
+    public static void DefineSekibanImports(Linker linker)
+    {
+        ArgumentNullException.ThrowIfNull(linker);
         linker.DefineWasi();
         new Preview2Imports(linker).DefineWasiPreview2Stubs();
-        return linker;
     }
 
     public void Dispose()

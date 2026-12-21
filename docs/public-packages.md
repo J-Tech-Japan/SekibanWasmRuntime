@@ -1,5 +1,9 @@
 # Public Packages
 
+For embedded PostgreSQL views, install `Sekiban.Dcb.WasmRuntime.MaterializedView` 2.2.0.
+Wasmtime now supports caller-owned linkers and in-memory modules. Guest environment
+inheritance defaults to off. Pass only required values via `GuestEnvironmentVariables`.
+
 Everything SekibanWasmRuntime publishes, in one place: what is consumable
 today, how to depend on it, and what is still waiting.
 
@@ -63,23 +67,24 @@ refresh registry evidence before the next release-lane check.
 
 ### .NET — NuGet release target
 
-The following references apply to NuGet 2.1.1.
+The following references apply to NuGet 2.2.0.
 The runtime image is versioned independently.
 
 ```xml
-<PackageReference Include="Sekiban.Dcb.WasmRuntime" Version="2.1.1" />
-<PackageReference Include="Sekiban.Dcb.WasmRuntime.Wasmtime" Version="2.1.1" />
-<PackageReference Include="Sekiban.Dcb.WasmRuntime.Remote" Version="2.1.1" />
-<PackageReference Include="Sekiban.Dcb.WasmRuntime.Aspire" Version="2.1.1" />
+<PackageReference Include="Sekiban.Dcb.WasmRuntime" Version="2.2.0" />
+<PackageReference Include="Sekiban.Dcb.WasmRuntime.Wasmtime" Version="2.2.0" />
+<PackageReference Include="Sekiban.Dcb.WasmRuntime.Remote" Version="2.2.0" />
+<PackageReference Include="Sekiban.Dcb.WasmRuntime.Aspire" Version="2.2.0" />
 ```
 
-The target NuGet package line is `2.1.1`. <!-- release-lane: current-package-version -->
+The target NuGet package line is `2.2.0`. <!-- release-lane: current-package-version -->
 The current Sekiban.Dcb baseline is `11.1.1`. <!-- release-lane: current-dcb-version -->
 
 | Package | What it is |
 | --- | --- |
 | `Sekiban.Dcb.WasmRuntime` | Core runtime abstractions |
 | `Sekiban.Dcb.WasmRuntime.Remote` | `RemoteSekibanExecutor` — typed client over the serialized HTTP contract |
+| `Sekiban.Dcb.WasmRuntime.MaterializedView` | [Embedded views](embedding.md) with service-scoped PostgreSQL |
 | `Sekiban.Dcb.WasmRuntime.Aspire` | `AddSekibanWasmRuntime(name, opts)` for a C# Aspire AppHost |
 | `Sekiban.Dcb.WasmRuntime.Wasmtime` | In-process host with Wasmtime 50.0.1 |
 

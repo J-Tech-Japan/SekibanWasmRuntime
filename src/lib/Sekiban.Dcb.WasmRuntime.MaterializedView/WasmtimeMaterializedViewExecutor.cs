@@ -34,11 +34,14 @@ public sealed class WasmtimeMaterializedViewExecutor : IWasmMaterializedViewExec
     // Capture the Sekiban `IMvApplyQueryPort` for the ongoing mv_apply_event call so the host
     // import can route `mv_host_query_rows` callbacks back through it. AsyncLocal works because
     // Wasmtime host callbacks run synchronously on the same thread that invokes the WASM export.
-    private static readonly AsyncLocal<IMvApplyQueryPort?> CurrentQueryPort = new();
+    private readonly AsyncLocal<IMvApplyQueryPort?> CurrentQueryPort = new();
 
     private readonly WasmMaterializedViewRuntimeOptions _options;
     private readonly ILogger<WasmtimeMaterializedViewExecutor> _logger;
-    private readonly WasmtimeRuntime _runtime;
+    private readonly Engine _engine;
+    private readonly Action<Store>? _beforeCall;
+    private readonly bool _borrowedStore;
+    private bool _failedInitialization;
     private readonly SemaphoreSlim _instanceGate = new(1, 1);
 
     private Module? _module;
@@ -59,9 +62,41 @@ public sealed class WasmtimeMaterializedViewExecutor : IWasmMaterializedViewExec
         ILogger<WasmtimeMaterializedViewExecutor> logger)
     {
         _options = options;
-        _runtime = runtime;
+        _engine = runtime.Engine;
         _logger = logger;
     }
+
+    /// <summary>The host retains ownership of both engine and store. Supply a fresh,
+    /// service-exclusive store. The callback arms one budget covering all guest work
+    /// for each operation, including first instantiation, allocation and cleanup.</summary>
+    public WasmtimeMaterializedViewExecutor(
+        WasmMaterializedViewValidationResult validatedModule,
+        Engine engine, Store store, Action<Store> beforeCall,
+        ILogger<WasmtimeMaterializedViewExecutor> logger)
+    {
+        ArgumentNullException.ThrowIfNull(validatedModule);
+        if (!validatedModule.InstantiatedModuleSha256.Equals(validatedModule.ModuleSha256, StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("Module bytes differ from the declared digest.", nameof(validatedModule));
+        _options = new() { ModulePath = validatedModule.ModulePath, ValidatedModule = validatedModule };
+        _engine = engine ?? throw new ArgumentNullException(nameof(engine));
+        _store = store ?? throw new ArgumentNullException(nameof(store));
+        _beforeCall = beforeCall ?? throw new ArgumentNullException(nameof(beforeCall));
+        _borrowedStore = true;
+        _logger = logger;
+    }
+
+    private int _bound;
+    internal WasmMvApplyHostRegistration[] BindService()
+    {
+        if (Interlocked.Exchange(ref _bound, 1) != 0)
+            throw new InvalidOperationException("Each service requires its own MV executor.");
+        return Registrations();
+    }
+
+    internal WasmMvApplyHostRegistration[] Registrations() =>
+        (_options.ValidatedModule ?? throw new InvalidOperationException("Missing validation result."))
+        .Metadata.Select(m => new WasmMvApplyHostRegistration(
+            m.ViewName, m.ViewVersion, m.LogicalTables.ToArray(), m)).ToArray();
 
     public async Task<IReadOnlyList<WasmMvMetadataDto>> GetMetadataAsync(CancellationToken cancellationToken = default)
     {
@@ -160,7 +195,11 @@ public sealed class WasmtimeMaterializedViewExecutor : IWasmMaterializedViewExec
 
     private void EnsureInstance()
     {
+        if (_failedInitialization)
+            throw new InvalidOperationException("Recreate the MV executor and store after failed initialization.");
+        _beforeCall?.Invoke(_store!);
         if (_instance is not null) return;
+        _failedInitialization = true;
 
         var validatedModule = _options.ValidatedModule
             ?? throw new InvalidOperationException(
@@ -177,13 +216,14 @@ public sealed class WasmtimeMaterializedViewExecutor : IWasmMaterializedViewExec
         // hashed these exact bytes; instantiation must consume the same immutable snapshot so a
         // path swap/TOCTOU cannot validate module A and execute module B.
         _module = Module.FromBytes(
-            _runtime.Engine,
+            _engine,
             Path.GetFileNameWithoutExtension(validatedModule.ModulePath),
             validatedModule.ModuleBytes);
-        _store = new Store(_runtime.Engine);
+        _store ??= new Store(_engine);
         _store.SetWasiConfiguration(new WasiConfiguration());
 
-        var linker = _runtime.CreateLinker();
+        using var linker = new Linker(_engine);
+        WasmtimeRuntime.DefineSekibanImports(linker);
 
         // Host import: mv_host_query_rows(sqlPtr, sqlLen, paramsPtr, paramsLen, rowLimit) -> long
         // WASM receives a packed (ptr, len) long pointing at a JSON-serialized
@@ -218,6 +258,7 @@ public sealed class WasmtimeMaterializedViewExecutor : IWasmMaterializedViewExec
         _mvApplyEvent = _instance.GetFunction<int, int, int, int, int, int, int, long>("mv_apply_event")
             ?? throw new InvalidOperationException("WASM MV module does not export 'mv_apply_event'.");
 
+        _failedInitialization = false;
         _logger.LogInformation(
             "Materialized view Wasmtime instance initialized from validated module {ModulePath} ({ModuleSha256}).",
             validatedModule.ModulePath,
@@ -434,13 +475,11 @@ public sealed class WasmtimeMaterializedViewExecutor : IWasmMaterializedViewExec
     public void Dispose()
     {
         _instanceGate.Dispose();
-        _store?.Dispose();
+        if (!_borrowedStore) _store?.Dispose();
         _module?.Dispose();
-        // Engine and module come from the shared WasmtimeRuntime/WasmtimeModuleCache singletons
-        // so disposing them here would break other consumers.
     }
 
-    internal static IMvApplyQueryPort? CurrentQueryPortForTesting => CurrentQueryPort.Value;
+    internal IMvApplyQueryPort? CurrentQueryPortForTesting => CurrentQueryPort.Value;
 }
 
 public sealed class WasmMaterializedViewRuntimeOptions

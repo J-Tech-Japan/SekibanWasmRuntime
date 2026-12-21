@@ -15,8 +15,35 @@ public sealed class WasmtimeModuleCache
     {
         _runtime = runtime;
         _cacheDir = Path.Combine(Path.GetTempPath(), "wasm-core-cache");
-        Directory.CreateDirectory(_cacheDir);
+
     }
+
+    private readonly ConcurrentDictionary<string, (string Digest, Lazy<Module> Module)> _byIdentity =
+        new(StringComparer.Ordinal);
+
+    /// <summary>Compile an immutable snapshot. Reusing an identity for different bytes is an error.</summary>
+    public Module GetOrLoad(string identity, ReadOnlyMemory<byte> bytes)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(identity);
+        var snapshot = bytes.ToArray();
+        var digest = Convert.ToHexString(SHA256.HashData(snapshot));
+        var entry = _byIdentity.GetOrAdd(identity, key => (digest, new Lazy<Module>(() =>
+            Module.FromBytes(_runtime.Engine, key, WasmModuleBytes.EffectiveCore(snapshot)))));
+        if (entry.Digest != digest)
+            throw new InvalidOperationException("A module identity cannot be rebound to different bytes.");
+        try
+        {
+            return entry.Module.Value;
+        }
+        catch
+        {
+            _byIdentity.TryRemove(new(identity, entry));
+            throw;
+        }
+    }
+
+    public static string ComputeEffectiveModuleSha256(ReadOnlyMemory<byte> bytes) =>
+        Convert.ToHexStringLower(SHA256.HashData(WasmModuleBytes.EffectiveCore(bytes.Span)));
 
     public Module GetOrLoad(string modulePath)
     {
@@ -48,6 +75,7 @@ public sealed class WasmtimeModuleCache
             return sourceBytes.ToArray();
         }
 
+        Directory.CreateDirectory(_cacheDir);
         WasmtimePreview2ShimResolver.EnsureAvailable();
         var token = Guid.NewGuid().ToString("N");
         var sourcePath = Path.Combine(_cacheDir, $"component-source-{token}.wasm");
@@ -79,6 +107,7 @@ public sealed class WasmtimeModuleCache
             return componentPath;
         }
 
+        Directory.CreateDirectory(_cacheDir);
         WasmtimePreview2ShimResolver.EnsureAvailable();
 
         return _extractedCorePaths.GetOrAdd(componentPath, path =>

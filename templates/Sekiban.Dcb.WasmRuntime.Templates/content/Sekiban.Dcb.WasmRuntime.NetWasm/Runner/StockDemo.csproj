@@ -6,6 +6,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Sekiban.Dcb.WasmRuntime.Wasmtime" Version="2.1.1" />
+    <PackageReference Include="Sekiban.Dcb.WasmRuntime.Wasmtime" Version="2.2.0" />
   </ItemGroup>
 </Project>
