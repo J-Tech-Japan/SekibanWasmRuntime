@@ -10,7 +10,7 @@ using Sekiban.Dcb.Tags;
 
 namespace SekibanDcbDecider.Wasm;
 
-// WASM reactor module: implements the runtime-host ABI (1.0.0-preview.7) for a
+// WASM reactor module: implements the runtime-host ABI (2.2.0) for a
 // minimal Weather Decider domain. The runtime container calls these exports to
 // project committed events and answer queries; this guest never talks to the DB.
 public static class WasmExports

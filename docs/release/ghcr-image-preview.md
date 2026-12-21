@@ -1,7 +1,10 @@
-# GHCR Preview Image — Runtime Host
+# GHCR Image — Runtime Host
 
 The Sekiban WASM Runtime Host container is published to GitHub Container
-Registry (GHCR) as a **preview** image:
+Registry (GHCR) with versioned stable and preview tags. Publish the .NET 11
+image using `runtime-host-v2.2.0` before publishing `templates-v2.3.0`.
+The existing tag workflow also advances the moving `preview` alias.
+Pin the immutable version in AppHosts.
 
 ```text
 ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:<tag>
@@ -65,7 +68,7 @@ and the `publish` job always builds + verifies both platforms.
   derived from the tag (`runtime-host-v1.0.0-preview.2` → `1.0.0-preview.2`) and
   the moving `preview` tag is updated.
 - **`workflow_dispatch`**: manual run with inputs:
-  - `image_tag` (required, default `1.0.0-preview.1`) — the explicit preview
+  - `image_tag` (required) — the explicit runtime
     tag to build and, when pushing, publish.
   - `push` (boolean, default `false`) — when `true`, the validation job is
     skipped and the publish job builds + pushes to GHCR. When `false`, the run is
@@ -95,8 +98,7 @@ Image tags are independent of the NuGet package version and follow these rules:
   reference for a given build. On the tag lane it is derived from the
   `runtime-host-v*` git tag; on dispatch it is the `image_tag` input. Never
   re-point an already-published immutable tag.
-- **Moving `preview` tag**: tracks the latest preview build for users who want
-  "the current preview" without pinning a version. Updated automatically on the
+- **Moving `preview` tag**: tracks the latest tag build, including stable releases. Updated automatically on the
   tag lane, and opt-in via `update_moving_tag` on dispatch. Pin the immutable tag
   for reproducible runs.
 - **No `latest` tag** is published for preview images (a moving `latest` would

@@ -1,7 +1,7 @@
 name: release-ghcr-image-preview
 
 # Build (and, on its own release lane, publish) the Sekiban WASM Runtime Host
-# container image to GitHub Container Registry as a preview image.
+# container image to GitHub Container Registry as a versioned image.
 #
 # Image: ghcr.io/j-tech-japan/sekiban-wasm-runtime-host
 #
@@ -31,9 +31,8 @@ on:
   workflow_dispatch:
     inputs:
       image_tag:
-        description: 'Explicit preview image tag to publish (e.g. 1.0.0-preview.1)'
+        description: 'Explicit runtime image tag to publish (e.g. 2.2.0)'
         required: true
-        default: '1.0.0-preview.1'
       push:
         description: 'Push the image to GHCR (false = build-only validation)'
         type: boolean
@@ -108,7 +107,7 @@ jobs:
           # (same cache scope) are much faster than a cold build.
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          tags: ${{ env.IMAGE_NAME }}:${{ inputs.image_tag || '1.0.0-preview.1' }}
+          tags: ${{ env.IMAGE_NAME }}:${{ inputs.image_tag || '2.2.0' }}
           labels: |
             org.opencontainers.image.revision=${{ github.sha }}
 

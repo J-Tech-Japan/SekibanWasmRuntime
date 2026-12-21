@@ -89,9 +89,9 @@ jobs:
         id: runtime-image
         run: |
           set -euo pipefail
-          echo "RUNTIME_IMAGE_VERSION=1.0.0-preview.7" >> "$GITHUB_ENV"
-          echo "version=1.0.0-preview.7" >> "$GITHUB_OUTPUT"
-          echo "Consumer docs target runtime image 1.0.0-preview.7"
+          echo "RUNTIME_IMAGE_VERSION=2.2.0" >> "$GITHUB_ENV"
+          echo "version=2.2.0" >> "$GITHUB_OUTPUT"
+          echo "Consumer docs target runtime image 2.2.0"
 
       - name: Consumer README accuracy (produced Templates nupkg)
         env:
@@ -109,9 +109,19 @@ jobs:
           TEMPLATE_TEST_ASPIRE_PACKAGE_VERSION: ${{ env.RUNTIME_PACKAGE_VERSION }}
         run: bash scripts/templates/test-sekiban-wasm-decider.sh
 
+      - name: Pull published Runtime Host for release smoke
+        id: pull-runtime
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish == true)
+        run: |
+          ref="ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:${RUNTIME_IMAGE_VERSION}"
+          docker pull "$ref"
+          test "$(docker image inspect "$ref" --format '{{ index .Config.Labels "org.opencontainers.image.version" }}')" = "$RUNTIME_IMAGE_VERSION"
+
       - name: Prepare validation runtime image for generated smokes
+        id: build-runtime
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.publish == false)
         env:
-          RUNTIME_IMAGE_TAG: '1.0.0-preview.7'
+          RUNTIME_IMAGE_TAG: '2.2.0'
         run: bash scripts/release/prepare-validation-runtime-image.sh
 
       - name: Generated weather runtime smoke
@@ -237,9 +247,9 @@ jobs:
         id: runtime-image
         run: |
           set -euo pipefail
-          echo "RUNTIME_IMAGE_VERSION=1.0.0-preview.7" >> "$GITHUB_ENV"
-          echo "version=1.0.0-preview.7" >> "$GITHUB_OUTPUT"
-          echo "Consumer docs target runtime image 1.0.0-preview.7"
+          echo "RUNTIME_IMAGE_VERSION=2.2.0" >> "$GITHUB_ENV"
+          echo "version=2.2.0" >> "$GITHUB_OUTPUT"
+          echo "Consumer docs target runtime image 2.2.0"
 
       - name: Consumer README accuracy (produced Templates nupkg)
         env:
