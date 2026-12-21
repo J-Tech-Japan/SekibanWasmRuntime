@@ -3,7 +3,7 @@
 Decisions stay in the caller. Use the published `@sekiban/dcb-domain` and
 executor facade for schema validation, declared reads, conflict retry and
 coherent decisions. [#296](https://github.com/J-Tech-Japan/SekibanWasmRuntime/pull/296)
-retired the separate `@sekiban/ts` client and its finalizeCommand implementation.
+retired the legacy TypeScript client and its finalizeCommand implementation.
 
 Runtime Host supplies the HTTP transport for serialized DCB V1.
 The [portable suite and golden weather profile](../conformance/serialized-dcb-v1/)

@@ -69,8 +69,11 @@ public class EmbeddingTests
         try
         {
             File.WriteAllBytes(path, core);
-            Assert.Equal(WasmtimeModuleCache.ComputeEffectiveModuleSha256(component),
-                WasmtimeModuleCache.ComputeEffectiveModuleSha256(cache.ReadEffectiveModuleBytes(path, File.ReadAllBytes(path))));
+            var fromDisk = cache.ReadEffectiveModuleBytes(path, File.ReadAllBytes(path));
+            Assert.Equal(core, fromDisk);
+            Assert.Equal(Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(fromDisk)),
+                WasmtimeModuleCache.ComputeEffectiveModuleSha256(core));
+            Assert.Equal(cache.GetOrLoad(path).Exports.Count, cache.GetOrLoad("core", core).Exports.Count);
         }
         finally { File.Delete(path); }
         var compiled = cache.GetOrLoad("projection", Module.ConvertText("""
