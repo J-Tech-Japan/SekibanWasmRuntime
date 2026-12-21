@@ -27,6 +27,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\lib\Sekiban.Dcb.WasmRuntime\Sekiban.Dcb.WasmRuntime.csproj" />
     <ProjectReference Include="..\..\lib\Sekiban.Dcb.WasmRuntime.Wasmtime\Sekiban.Dcb.WasmRuntime.Wasmtime.csproj" />
+    <ProjectReference Include="..\..\lib\Sekiban.Dcb.WasmRuntime.MaterializedView\Sekiban.Dcb.WasmRuntime.MaterializedView.csproj" />
   </ItemGroup>
 
   <ItemGroup>

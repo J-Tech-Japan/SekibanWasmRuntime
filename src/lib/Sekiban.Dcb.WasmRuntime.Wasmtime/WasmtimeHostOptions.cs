@@ -6,7 +6,6 @@ public class WasmtimeHostOptions
 {
     private static readonly string[] DefaultGuestEnvironmentPrefixes =
     [
-        "KENBAI_WASM_",
         "SEKIBAN_WASM_",
         "WASM_RUNTIME_"
     ];
@@ -18,7 +17,7 @@ public class WasmtimeHostOptions
     public Dictionary<string, string> GuestEnvironmentVariables { get; set; } =
         new(StringComparer.Ordinal);
 
-    public bool IncludeHostEnvironmentByPrefix { get; set; } = true;
+    public bool IncludeHostEnvironmentByPrefix { get; set; }
 
     public IReadOnlyList<string> HostEnvironmentPrefixes { get; set; } = DefaultGuestEnvironmentPrefixes;
 

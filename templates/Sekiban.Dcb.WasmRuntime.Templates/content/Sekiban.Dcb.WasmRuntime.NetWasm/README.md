@@ -26,10 +26,10 @@ run these commands from this
 directory with a new output path. The host binds to loopback by default.
 
 ```sh
-git clone --depth 1 --branch v2.1.1 https://github.com/J-Tech-Japan/SekibanWasmRuntime.git runtime
+git clone --depth 1 --branch v2.2.0 https://github.com/J-Tech-Japan/SekibanWasmRuntime.git runtime
 bash runtime/scripts/build-wasm.sh "$PWD/Domain/domain.json" "$PWD/standalone"
 bash standalone/run.sh
 ```
 
-See the [HTTP quickstart](https://github.com/J-Tech-Japan/SekibanWasmRuntime/blob/v2.1.1/docs/quickstart.md#standalone-c-with-netwasm)
+See the [HTTP quickstart](https://github.com/J-Tech-Japan/SekibanWasmRuntime/blob/v2.2.0/docs/quickstart.md#standalone-c-with-netwasm)
 for the instance API and persistence boundaries.

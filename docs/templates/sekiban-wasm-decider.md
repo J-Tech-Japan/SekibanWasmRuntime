@@ -12,7 +12,7 @@ the **public Sekiban WASM runtime container**
 
 In this repository's template source, the generated Domain pins
 `Sekiban.Dcb.WithoutResult` `11.1.1` (the published `1.0.0-preview.7` template
-predates it), while the generated AppHost pins `Sekiban.Dcb.WasmRuntime.Aspire` `2.1.1`.
+predates it), while the generated AppHost pins `Sekiban.Dcb.WasmRuntime.Aspire` `2.2.0`.
 These are package dependencies; the independently released runtime container
 default remains the registry-verified `1.0.0-preview.7` image.
 
@@ -20,7 +20,7 @@ default remains the registry-verified `1.0.0-preview.7` image.
 
 ```bash
 # From NuGet (after the templates package is published):
-dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.2.1
+dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.3.0
 
 # From a locally packed nupkg (pre-publish / development):
 dotnet pack templates/Sekiban.Dcb.WasmRuntime.Templates/Sekiban.Dcb.WasmRuntime.Templates.csproj \
@@ -82,7 +82,7 @@ The runtime image tag defaults to `1.0.0-preview.7`; override with
 Generate a clean project alongside your existing code and port the domain
 changes. Keep the WIT bindings, adapter and build script together. Remove
 the old SDK 10 override under the guest and the LLVM feed configuration.
-Keep the runtime packages at 2.1.1. The domain and guest reference the
+Keep the runtime packages at 2.2.0. The domain and guest reference the
 WithoutResult line through the domain project.
 
 ## Validation and release lane

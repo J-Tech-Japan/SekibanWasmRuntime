@@ -1,5 +1,11 @@
 # Changelog
 
+## Runtime 2.2.0 and Templates 2.3.0
+
+For embedded PostgreSQL views, install `Sekiban.Dcb.WasmRuntime.MaterializedView` 2.2.0.
+Wasmtime now supports caller-owned linkers and in-memory modules. Guest environment
+inheritance defaults to off. Pass only required values via `GuestEnvironmentVariables`.
+
 ## Runtime 2.1.1 and Templates 2.2.1
 
 - Adopt Sekiban.Dcb 11.1.1 across the runtime, samples and generated projects.

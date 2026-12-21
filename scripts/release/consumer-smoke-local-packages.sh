@@ -4,11 +4,11 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 repo_root="$(pwd)"
-package_version="${PACKAGE_VERSION:-${1:-2.1.1}}"
+package_version="${PACKAGE_VERSION:-${1:-2.2.0}}"
 package_version="${package_version#v}"
 
-if [[ ! "$package_version" =~ ^2\.1\.1(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
-  printf 'Package version must be 2.1.1 or 2.1.1-preview.*; got %s\n' "$package_version" >&2
+if [[ ! "$package_version" =~ ^2\.2\.0(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
+  printf 'Package version must be 2.2.0 or 2.2.0-preview.*; got %s\n' "$package_version" >&2
   exit 1
 fi
 
@@ -21,6 +21,7 @@ project_dir="$smoke_root/SekibanWasmRuntime.ConsumerSmoke"
 expected_packages=(
   "Sekiban.Dcb.WasmRuntime"
   "Sekiban.Dcb.WasmRuntime.Remote"
+  "Sekiban.Dcb.WasmRuntime.MaterializedView"
   "Sekiban.Dcb.WasmRuntime.Wasmtime"
   "Sekiban.Dcb.WasmRuntime.Aspire"
 )
@@ -74,6 +75,7 @@ cat > "$project_dir/SekibanWasmRuntime.ConsumerSmoke.csproj" <<EOF
   <ItemGroup>
     <PackageReference Include="Sekiban.Dcb.WasmRuntime" Version="$package_version" />
     <PackageReference Include="Sekiban.Dcb.WasmRuntime.Remote" Version="$package_version" />
+    <PackageReference Include="Sekiban.Dcb.WasmRuntime.MaterializedView" Version="$package_version" />
     <PackageReference Include="Sekiban.Dcb.WasmRuntime.Wasmtime" Version="$package_version" />
     <PackageReference Include="Sekiban.Dcb.WasmRuntime.Aspire" Version="$package_version" />
   </ItemGroup>
@@ -96,6 +98,7 @@ var module = new WasmModuleRef(
     ProjectorVersion: "1.0.0-preview");
 var remoteOptions = new SerializedDcbClientOptions { BaseUrl = "https://localhost:5001" };
 var runnerOptions = new RemoteRunnerOptions { Endpoint = "/api/sekiban/serialized/command" };
+_ = typeof(Sekiban.Dcb.WasmRuntime.Host.MaterializedView.EmbeddedMaterializedViews);
 var wasmtimeOptions = new WasmtimeHostOptions
 {
     DefaultModulePath = module.ModulePath,
@@ -127,6 +130,7 @@ Type[] publicSurface =
     typeof(HttpSerializedQueryClient),
     typeof(SerializedDcbClientOptions),
     typeof(WasmtimeHostOptions),
+    typeof(Sekiban.Dcb.WasmRuntime.Host.MaterializedView.EmbeddedMaterializedViews),
     typeof(WasmtimeRuntime),
     typeof(SekibanWasmRuntimeOptions),
     typeof(SekibanWasmRuntimeBuilderExtensions)

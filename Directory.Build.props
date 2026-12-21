@@ -3,6 +3,7 @@
     <IsSekibanWasmRuntimePublicPackage Condition="'$(MSBuildProjectName)' == 'Sekiban.Dcb.WasmRuntime'">true</IsSekibanWasmRuntimePublicPackage>
     <IsSekibanWasmRuntimePublicPackage Condition="'$(MSBuildProjectName)' == 'Sekiban.Dcb.WasmRuntime.Remote'">true</IsSekibanWasmRuntimePublicPackage>
     <IsSekibanWasmRuntimePublicPackage Condition="'$(MSBuildProjectName)' == 'Sekiban.Dcb.WasmRuntime.Wasmtime'">true</IsSekibanWasmRuntimePublicPackage>
+    <IsSekibanWasmRuntimePublicPackage Condition="'$(MSBuildProjectName)' == 'Sekiban.Dcb.WasmRuntime.MaterializedView'">true</IsSekibanWasmRuntimePublicPackage>
     <IsSekibanWasmRuntimePublicPackage Condition="'$(MSBuildProjectName)' == 'Sekiban.Dcb.WasmRuntime.Aspire'">true</IsSekibanWasmRuntimePublicPackage>
     <IsSekibanWasmRuntimePublicPackage Condition="'$(MSBuildProjectName)' == 'Sekiban.Dcb.WasmRuntime.Templates'">true</IsSekibanWasmRuntimePublicPackage>
     <!-- The Aspire hosting and Templates packages ship their own READMEs; the other packages share the runtime README. -->
@@ -22,7 +23,7 @@
     <PackageTags>sekiban;dcb;wasm;wasi;event-sourcing</PackageTags>
     <RepositoryType>git</RepositoryType>
     <RepositoryUrl>https://github.com/J-Tech-Japan/SekibanWasmRuntime</RepositoryUrl>
-    <VersionPrefix>2.1.1</VersionPrefix>
+    <VersionPrefix>2.2.0</VersionPrefix>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(IsSekibanWasmRuntimePublicPackage)' == 'true'">

@@ -1,5 +1,9 @@
 # SekibanWasmRuntime
 
+For embedded PostgreSQL views, install `Sekiban.Dcb.WasmRuntime.MaterializedView` 2.2.0.
+Wasmtime now supports caller-owned linkers and in-memory modules. Guest environment
+inheritance defaults to off. Pass only required values via `GuestEnvironmentVariables`.
+
 Runtime for WASM on Sekiban. Enables language-agnostic event projections by running projector logic inside a Wasmtime sandbox, supporting both C# and Rust WASM modules.
 
 ## License
@@ -70,7 +74,7 @@ See [src/internalUsages/README.md](src/internalUsages/README.md) for detailed ar
 
 The default SDK and HTTP host target .NET 11. NuGet includes net11.0 and net10.0 assets.
 
-The target NuGet package line is `2.1.1`. <!-- release-lane: current-package-version -->
+The target NuGet package line is `2.2.0`. <!-- release-lane: current-package-version -->
 The current Sekiban.Dcb baseline is `11.1.1`. <!-- release-lane: current-dcb-version -->
 
 | Package | Install when | Support tier |
@@ -114,9 +118,9 @@ Start from the package that matches your runtime boundary:
   service that loads WASM projection modules.
 
 ```bash
-dotnet add package Sekiban.Dcb.WasmRuntime --version 2.1.1
-dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 2.1.1
-dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 2.1.1
+dotnet add package Sekiban.Dcb.WasmRuntime --version 2.2.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 2.2.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 2.2.0
 ```
 
 Most applications install only the package for the boundary they own. SaaS

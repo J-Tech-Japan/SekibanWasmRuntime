@@ -45,6 +45,28 @@ public static class WasmMaterializedViewContractValidator
         });
         var effectiveModuleBytes = new WasmtimeModuleCache(runtime)
             .ReadEffectiveModuleBytes(modulePath, moduleBytes);
+        using var store = new Store(runtime.Engine);
+        return ValidateCore(modulePath, expected, effectiveModuleBytes, runtime.Engine, store);
+    }
+
+    /// <summary>Validate an in-memory core module in a dedicated caller-owned validation
+    /// store. Apply limits and set an epoch deadline before calling this method.</summary>
+    public static WasmMaterializedViewValidationResult ValidateBytes(
+        string identity, ReadOnlyMemory<byte> bytes,
+        IReadOnlyList<SekibanRuntimeMaterializedView> declarations, Engine engine, Store validationStore)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(identity);
+        ArgumentNullException.ThrowIfNull(declarations);
+        if (declarations.Count == 0 || !WasmBinaryFormatDetector.IsCoreModule(bytes.Span))
+            throw new WasmMaterializedViewContractException("Expected a core module with declared views.");
+        return ValidateCore(identity, ValidateDeclarations(identity, declarations),
+            bytes.ToArray(), engine, validationStore);
+    }
+
+    private static WasmMaterializedViewValidationResult ValidateCore(
+        string modulePath, List<SekibanRuntimeMaterializedView> expected, byte[] effectiveModuleBytes,
+        Engine engine, Store store)
+    {
         var actualDigest = Convert.ToHexString(SHA256.HashData(effectiveModuleBytes)).ToLowerInvariant();
         if (!expected.All(declaration =>
                 string.Equals(declaration.ModuleSha256, actualDigest, StringComparison.OrdinalIgnoreCase)))
@@ -54,11 +76,11 @@ public static class WasmMaterializedViewContractValidator
         }
 
         List<WasmMvMetadataDto> metadata;
-        using (var module = Module.FromBytes(runtime.Engine, Path.GetFileNameWithoutExtension(modulePath), effectiveModuleBytes))
-        using (var store = new Store(runtime.Engine))
+        using (var module = Module.FromBytes(engine, modulePath, effectiveModuleBytes))
         {
             store.SetWasiConfiguration(new WasiConfiguration());
-            var linker = runtime.CreateLinker();
+            using var linker = new Linker(engine);
+            WasmtimeRuntime.DefineSekibanImports(linker);
             linker.Define(
                 "env",
                 "mv_host_query_rows",
@@ -364,16 +386,19 @@ public sealed class WasmMaterializedViewValidationResult
     {
         ModulePath = modulePath;
         ModuleSha256 = moduleSha256;
-        ModuleBytes = moduleBytes.ToArray();
-        Metadata = metadata.ToList();
+        _moduleBytes = moduleBytes.ToArray();
+        _metadata = JsonSerializer.SerializeToUtf8Bytes(metadata);
     }
 
     public string ModulePath { get; }
     public string ModuleSha256 { get; }
-    public byte[] ModuleBytes { get; }
-    public IReadOnlyList<WasmMvMetadataDto> Metadata { get; }
+    private readonly byte[] _moduleBytes;
+    public byte[] ModuleBytes => _moduleBytes.ToArray();
+    private readonly byte[] _metadata;
+    public IReadOnlyList<WasmMvMetadataDto> Metadata =>
+        JsonSerializer.Deserialize<List<WasmMvMetadataDto>>(_metadata)!;
     public string InstantiatedModuleSha256 =>
-        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(ModuleBytes)).ToLowerInvariant();
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(_moduleBytes)).ToLowerInvariant();
 
     public static WasmMaterializedViewValidationResult ForTesting(string modulePath) =>
         new(modulePath, new string('0', 64), [], []);

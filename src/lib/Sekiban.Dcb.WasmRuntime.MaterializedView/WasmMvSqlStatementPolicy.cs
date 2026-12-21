@@ -126,7 +126,7 @@ public sealed class WasmMvSqlStatementPolicy : IMvSqlStatementPolicy
         }
 
         var limitIndex = IndexOfTopLevelKeyword(tokens, "LIMIT");
-        if (limitIndex + 1 >= tokens.Count || !int.TryParse(tokens[limitIndex + 1], out var declaredLimit) ||
+        if (limitIndex + 2 != tokens.Count || !int.TryParse(tokens[limitIndex + 1], out var declaredLimit) ||
             declaredLimit <= 0 || declaredLimit > rowLimit || declaredLimit > MaxQueryRows)
         {
             throw new WasmMvQueryPolicyException(
@@ -148,7 +148,7 @@ public sealed class WasmMvSqlStatementPolicy : IMvSqlStatementPolicy
         var limitIndex = IndexOfTopLevelKeyword(tokens, "LIMIT");
         if (limitIndex >= 0)
         {
-            if (limitIndex + 1 >= tokens.Count || !int.TryParse(tokens[limitIndex + 1], out var declaredLimit) ||
+            if (limitIndex + 2 != tokens.Count || !int.TryParse(tokens[limitIndex + 1], out var declaredLimit) ||
                 declaredLimit <= 0 || declaredLimit > rowLimit || declaredLimit > MaxQueryRows)
             {
                 throw new WasmMvQueryPolicyException(
@@ -213,7 +213,7 @@ public sealed class WasmMvSqlStatementPolicy : IMvSqlStatementPolicy
         if (context.Origin == MvSqlStatementOrigin.ProjectorQuery && HasTopLevelKeyword(tokens, "LIMIT"))
         {
             var limitIndex = IndexOfTopLevelKeyword(tokens, "LIMIT");
-            if (limitIndex + 1 >= tokens.Count || !int.TryParse(tokens[limitIndex + 1], out var limit) ||
+            if (limitIndex + 2 != tokens.Count || !int.TryParse(tokens[limitIndex + 1], out var limit) ||
                 limit <= 0 || limit > MaxQueryRows)
             {
                 throw new WasmMvQueryPolicyException(
@@ -415,6 +415,15 @@ public sealed class WasmMvSqlStatementPolicy : IMvSqlStatementPolicy
                         }
                     }
                     tokens.Add(builder.ToString());
+                    continue;
+                }
+
+                // LIMIT must consume one complete unsigned decimal literal.
+                if (char.IsAsciiDigit(character))
+                {
+                    var start = index++;
+                    while (index < sql.Length && char.IsAsciiDigit(sql[index])) index++;
+                    tokens.Add(sql[start..index]);
                     continue;
                 }
 
