@@ -105,6 +105,23 @@ public class EmbeddingTests
             Assert.False(await Allowed(sql));
     }
 
+    [Fact]
+    public void CallbackChecksTheWholeLimitAgainstTheRequestedRowCount()
+    {
+        const string sql = "SELECT id FROM sekiban_mv_alpha_v1_records LIMIT ";
+        var context = new WasmMvQueryCallbackContext("a", "alpha", 1,
+            [new MvTable("records", "sekiban_mv_alpha_v1_records", "alpha", 1)]);
+        foreach (var limit in new[] { "20", "2 + 1", "2147483648", "0" })
+        {
+            Assert.Throws<WasmMvQueryPolicyException>(() =>
+                WasmMvSqlStatementPolicy.ValidateQuery(context, sql + limit, [], 2));
+            Assert.Throws<WasmMvQueryPolicyException>(() =>
+                WasmMvSqlStatementPolicy.EnsureBoundedQuery(sql + limit, 2));
+        }
+        WasmMvSqlStatementPolicy.ValidateQuery(context, sql + "20;", [], 20);
+        Assert.Equal(sql + "20;", WasmMvSqlStatementPolicy.EnsureBoundedQuery(sql + "20;", 20));
+    }
+
     private static string Physical(string view) => MvPhysicalName.Resolve(new MvOptions(), view, 1, "records");
 
     private static WasmMaterializedViewValidationResult Guest(Engine engine, string view)

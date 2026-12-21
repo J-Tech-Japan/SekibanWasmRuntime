@@ -88,5 +88,6 @@ Install `Sekiban.Dcb.WasmRuntime.MaterializedView` and use the existing
 Embedding enforces `ServiceBoundSqlPolicy`. Initialization accepts CREATE TABLE
 IF NOT EXISTS on bound names. Apply accepts parameterized INSERT with optional
 ON CONFLICT, filtered UPDATE and DELETE. Queries require a bounded SELECT on
-a bound table. Unsupported syntax fails closed. This subset complements role
+a bound table. An explicit LIMIT must end the query with one positive decimal
+literal (an optional final semicolon is accepted). Unsupported syntax fails closed. This subset complements role
 isolation. Existing standalone HTTP registrations retain their own policy.
