@@ -110,14 +110,16 @@ jobs:
         run: bash scripts/templates/test-sekiban-wasm-decider.sh
 
       - name: Pull published Runtime Host for release smoke
-        if: github.event_name == 'release'
+        id: pull-runtime
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish == true)
         run: |
           ref="ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:${RUNTIME_IMAGE_VERSION}"
           docker pull "$ref"
           test "$(docker image inspect "$ref" --format '{{ index .Config.Labels "org.opencontainers.image.version" }}')" = "$RUNTIME_IMAGE_VERSION"
 
       - name: Prepare validation runtime image for generated smokes
-        if: github.event_name != 'release'
+        id: build-runtime
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.publish == false)
         env:
           RUNTIME_IMAGE_TAG: '2.2.0'
         run: bash scripts/release/prepare-validation-runtime-image.sh

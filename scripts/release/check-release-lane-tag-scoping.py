@@ -203,6 +203,14 @@ def main() -> int:
     expect("nuget readiness on pull_request", job_runs(NUGET_LANE, "readiness", pull_request), True)
     expect("nuget publish on pull_request", job_runs(NUGET_LANE, "publish", pull_request), False)
 
+    print("\nTemplate smoke uses the registry for every publication")
+    steps = yaml.safe_load((REPO_ROOT / TEMPLATES_LANE).read_text())["jobs"]["validate"]["steps"]
+    guards = {step.get("id"): step.get("if") for step in steps}
+    for context in [release("templates-v2.3.0"), dispatch_publish, dispatch_check, pull_request]:
+        publish = job_runs(TEMPLATES_LANE, "publish", context)
+        expect(f"pull registry image for {context}", evaluate(guards["pull-runtime"], context), publish)
+        expect(f"build local image for {context}", evaluate(guards["build-runtime"], context), not publish)
+
     print("\nCrate version resolves from the prefixed tag")
     expect("resolve rust-v0.1.1", resolve_crate_version("rust-v0.1.1"), "0.1.1")
     expect("resolve rust-v1.0.0-preview.2", resolve_crate_version("rust-v1.0.0-preview.2"), "1.0.0-preview.2")
