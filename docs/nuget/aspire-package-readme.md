@@ -12,7 +12,7 @@ public-container samples assemble by hand.
 Install into your Aspire AppHost project:
 
 ```bash
-dotnet add package Sekiban.Dcb.WasmRuntime.Aspire --version 2.2.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Aspire --version 2.3.0
 ```
 
 The package targets Aspire AppHost projects only (it depends on
@@ -20,8 +20,8 @@ The package targets Aspire AppHost projects only (it depends on
 instead — `Sekiban.Dcb.WasmRuntime`, `.Remote`, or `.Wasmtime` (see
 [Related packages](#related-packages)).
 
-The target package line is `2.2.0`. <!-- release-lane: current-package-version -->
-The current Sekiban.Dcb baseline is `11.1.1`. <!-- release-lane: current-dcb-version -->
+The target package line is `2.3.0`. <!-- release-lane: current-package-version -->
+The current Sekiban.Dcb baseline is `11.2.0`. <!-- release-lane: current-dcb-version -->
 
 ## Usage
 
@@ -37,7 +37,7 @@ var materializedViewDb = postgres.AddDatabase("DcbMaterializedViewPostgres");
 
 builder.AddSekibanWasmRuntime("runtime", new SekibanWasmRuntimeOptions
 {
-    Tag = "2.2.0", // Explicitly select the stable .NET 11 image.
+    Tag = "2.3.0", // Explicitly select the stable .NET 11 image.
     ConfigDirectory = "/path/to/config",   // mounted read-only at /app/config
     ModulesDirectory = "/path/to/modules", // mounted read-only at /app/modules
     WasmModulePath = "/app/modules/my-projector.wasm",
@@ -48,7 +48,7 @@ builder.AddSekibanWasmRuntime("runtime", new SekibanWasmRuntimeOptions
 builder.Build().Run();
 ```
 
-The recommended runtime-host tag is `2.2.0`. <!-- release-lane: current-runtime-image-version -->
+The recommended runtime-host tag is `2.3.0`. <!-- release-lane: current-runtime-image-version -->
 
 ## Options
 
@@ -57,7 +57,7 @@ contract:
 
 | Option | Default | Maps to |
 | --- | --- | --- |
-| `Image` / `Tag` | public GHCR image, `1.0.0-preview.7` | container image |
+| `Image` / `Tag` | public GHCR image, `2.3.0` | container image |
 | `ConfigDirectory` | – | read-only bind mount at `/app/config` |
 | `ModulesDirectory` | – | read-only bind mount at `/app/modules` |
 | `ManifestPath` | `/app/config/sekiban-manifest.json` | `SEKIBAN_MANIFEST_PATH` |

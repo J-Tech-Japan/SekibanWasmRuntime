@@ -63,9 +63,9 @@ if [[ -n "${TEMPLATE_TEST_PACKAGE_VERSION:-}" ]]; then
 fi
 
 # Generated AppHosts pin Sekiban.Dcb.WasmRuntime.Aspire to the lane package version
-# (currently 2.2.0). Until that version is on NuGet, pack it locally at the
+# (currently 2.3.0). Until that version is on NuGet, pack it locally at the
 # same version the template expects so restore/build does not hit NU1102.
-ASPIRE_PACK_VERSION="${TEMPLATE_TEST_ASPIRE_PACKAGE_VERSION:-${RUNTIME_PACKAGE_VERSION:-2.2.0}}"
+ASPIRE_PACK_VERSION="${TEMPLATE_TEST_ASPIRE_PACKAGE_VERSION:-${RUNTIME_PACKAGE_VERSION:-2.3.0}}"
 
 log "packing $PACKAGE_ID and Sekiban.Dcb.WasmRuntime.Aspire@${ASPIRE_PACK_VERSION}"
 dotnet pack "$TEMPLATE_PROJ" -c Release -o "$PKG_DIR" --nologo "${TEMPLATE_PACK_ARGS[@]+"${TEMPLATE_PACK_ARGS[@]}"}" >/dev/null || fail "template pack failed"
@@ -192,13 +192,13 @@ for path in (file for root in sys.argv[1:] for file in pathlib.Path(root).rglob(
         deps = json.loads(path.read_text())["libraries"]
         stale = [dep for dep, meta in deps.items()
                  if meta["type"] == "package" and dep.startswith("Sekiban.Dcb.")
-                 and not dep.startswith("Sekiban.Dcb.WasmRuntime") and not dep.endswith("/11.1.1")]
+                 and not dep.startswith("Sekiban.Dcb.WasmRuntime") and not dep.endswith("/11.2.0")]
         if stale:
-            raise SystemExit(f"Expected DCB 11.1.1 in {path}, found {stale}")
+            raise SystemExit(f"Expected DCB 11.2.0 in {path}, found {stale}")
         if any("withresult" in dep.lower() for dep in deps):
             raise SystemExit(f"Unexpected WithResult dependency in {path}")
         if ".Wasm/obj/" in path.as_posix() or ".Domain/obj/" in path.as_posix():
-            if "Sekiban.Dcb.WithoutResult/11.1.1" not in deps or any(dep.startswith("ResultBoxes/") for dep in deps):
+            if "Sekiban.Dcb.WithoutResult/11.2.0" not in deps or any(dep.startswith("ResultBoxes/") for dep in deps):
                 raise SystemExit(f"Expected pure WithoutResult dependencies in {path}")
     elif path.suffix in {".cs", ".csproj", ".xml"} and not {"bin", "obj"}.intersection(path.parts):
         if re.search(r"\bWithResult\b|\bResultBox(?:es)?\b", path.read_text(), re.IGNORECASE):

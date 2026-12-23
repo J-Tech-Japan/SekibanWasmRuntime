@@ -4,11 +4,11 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 repo_root="$(pwd)"
-package_version="${PACKAGE_VERSION:-${1:-2.2.0}}"
+package_version="${PACKAGE_VERSION:-${1:-2.3.0}}"
 package_version="${package_version#v}"
 
-if [[ ! "$package_version" =~ ^2\.2\.0(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
-  printf 'Package version must be 2.2.0 or 2.2.0-preview.*; got %s\n' "$package_version" >&2
+if [[ ! "$package_version" =~ ^2\.3\.0(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
+  printf 'Package version must be 2.3.0 or 2.3.0-preview.*; got %s\n' "$package_version" >&2
   exit 1
 fi
 
@@ -110,6 +110,9 @@ var aspireOptions = new SekibanWasmRuntimeOptions
     HostPort = 58080,
 };
 
+if (aspireOptions.Tag != "2.3.0")
+    throw new InvalidOperationException("Aspire must default to Runtime Host 2.3.0");
+
 // Exercise the transitive native library, not just managed type resolution.
 using var runtime = new WasmtimeRuntime();
 using var smokeModule = Wasmtime.Module.FromText(runtime.Engine, "smoke",
@@ -193,8 +196,8 @@ import json, sys
 with open(sys.argv[1]) as assets:
     libraries = json.load(assets)["libraries"]
 dcb = {key for key in libraries if key.startswith("Sekiban.Dcb.") and not key.startswith("Sekiban.Dcb.WasmRuntime")}
-if "Sekiban.Dcb.Core/11.1.1" not in dcb or any(not key.endswith("/11.1.1") for key in dcb):
-    raise SystemExit(f"Expected Sekiban.Dcb 11.1.1 throughout the dependency graph, found {sorted(dcb)}")
+if "Sekiban.Dcb.Core/11.2.0" not in dcb or any(not key.endswith("/11.2.0") for key in dcb):
+    raise SystemExit(f"Expected Sekiban.Dcb 11.2.0 throughout the dependency graph, found {sorted(dcb)}")
 PYTHON
 
 # A .NET 11 consumer must resolve the matching library for every public package.
