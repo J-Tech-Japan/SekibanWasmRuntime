@@ -1,5 +1,42 @@
 # Migration Notes
 
+## Runtime and image 2.3.0, Templates 2.4.0
+
+Align all DCB references with [11.2.0](https://github.com/J-Tech-Japan/Sekiban/releases/tag/dcb-v11.2.0).
+Existing events need no migration. Rebuild generated guests and their manifests.
+The new Aspire package defaults to Runtime Host 2.3.0 instead of preview.7.
+Publish the matching GHCR image before rolling out that package or the templates.
+Explicit Tag values and the generated SAMPLE_RUNTIME_IMAGE_TAG override still win.
+
+### Orleans delivery checks
+
+Set `Sekiban:MultiProjection:FallbackCheckIntervalSeconds` (environment form
+`Sekiban__MultiProjection__FallbackCheckIntervalSeconds`) or the alias
+`SEKIBAN_WASM_MULTIPROJECTION_FALLBACK_CHECK_INTERVAL_SECONDS`. The hierarchical
+key takes precedence. Zero disables checks. Missing, malformed or negative
+values use DCB's 60-second default. DCB randomizes the first tick and limits
+very large intervals. An eligible check now reads the event store head even
+while stream events arrive. Shorter intervals can increase read costs.
+
+DCB's default safe window is 20 seconds. In addition, WasmProjectionActorHost
+reports the same current and consistent positions. A later event can move
+both positions past a missing event, so reducing the interval cannot guarantee
+gap repair. Track FallbackChecks, FallbackRefreshes, FallbackAppliedEvents,
+LastFallbackCheckTime and EventsSkippedBeforeSafeHead via Orleans grain status.
+These counters and timestamps reset on activation.
+
+### Repair and storage
+
+Use one Orleans cluster per serviceId. Upgrade every silo before invoking
+`IMultiProjectionGrain.RebuildFromEventsAsync()` for a confirmed gap.
+Clear any projection fault first. The call starts a full replay after checkpoint
+invalidation. Monitor IsCatchUpActive and CatchUpBatchesProcessed until it ends.
+The HTTP host adds no remote rebuild endpoint. Custom grains can reject rebuilds.
+
+A successful PersistStateAsync result alone does not prove external snapshot
+durability. Custom IMultiProjectionStateStore.DeleteAsync implementations must
+throw on failure and return false only when no record exists.
+
 ## Runtime 2.2.0 and Templates 2.3.0
 
 The `sekiban-wasm-decider` template pins the .NET 11 Runtime Host image

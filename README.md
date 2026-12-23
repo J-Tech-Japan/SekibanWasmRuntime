@@ -1,6 +1,6 @@
 # SekibanWasmRuntime
 
-For embedded PostgreSQL views, install `Sekiban.Dcb.WasmRuntime.MaterializedView` 2.2.0.
+For embedded PostgreSQL views, install `Sekiban.Dcb.WasmRuntime.MaterializedView` 2.3.0.
 Wasmtime now supports caller-owned linkers and in-memory modules. Guest environment
 inheritance defaults to off. Pass only required values via `GuestEnvironmentVariables`.
 
@@ -74,8 +74,8 @@ See [src/internalUsages/README.md](src/internalUsages/README.md) for detailed ar
 
 The default SDK and HTTP host target .NET 11. NuGet includes net11.0 and net10.0 assets.
 
-The target NuGet package line is `2.2.0`. <!-- release-lane: current-package-version -->
-The current Sekiban.Dcb baseline is `11.1.1`. <!-- release-lane: current-dcb-version -->
+The target NuGet package line is `2.3.0`. <!-- release-lane: current-package-version -->
+The current Sekiban.Dcb baseline is `11.2.0`. <!-- release-lane: current-dcb-version -->
 
 | Package | Install when | Support tier |
 | --- | --- | --- |
@@ -118,9 +118,9 @@ Start from the package that matches your runtime boundary:
   service that loads WASM projection modules.
 
 ```bash
-dotnet add package Sekiban.Dcb.WasmRuntime --version 2.2.0
-dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 2.2.0
-dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 2.2.0
+dotnet add package Sekiban.Dcb.WasmRuntime --version 2.3.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 2.3.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 2.3.0
 ```
 
 Most applications install only the package for the boundary they own. SaaS
@@ -196,10 +196,10 @@ A stable image is also published to GitHub Container Registry, so you can run
 the runtime without building from source:
 
 ```bash
-docker pull ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:2.2.0
+docker pull ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:2.3.0
 ```
 
-The registry-verified current runtime-host tag is `2.2.0`. <!-- release-lane: current-runtime-image-version -->
+The target runtime-host tag is `2.3.0`. <!-- release-lane: current-runtime-image-version -->
 
 The image is published by the
 [`release-ghcr-image-preview`](.github/workflows/release-ghcr-image-preview.yml)

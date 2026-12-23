@@ -1,5 +1,12 @@
 # Changelog
 
+## Runtime and image 2.3.0, Templates 2.4.0
+
+- Adopt Sekiban.Dcb 11.2.0 for the .NET host, libraries, samples and generated guests.
+- Configure the Orleans store check interval, including zero to disable checks.
+- Default Aspire and generated AppHosts to image 2.3.0. Review the
+  [upgrade notes](docs/release/migration-notes.md) before rolling out.
+
 ## Runtime 2.2.0 and Templates 2.3.0
 
 The `sekiban-wasm-decider` template pins the .NET 11 Runtime Host image

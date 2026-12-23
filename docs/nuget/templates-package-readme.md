@@ -6,11 +6,11 @@
 ## Install
 
 ```bash
-dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.3.0
+dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.4.0
 ```
 
-The generated app uses the target runtime package line `2.2.0`. <!-- release-lane: current-package-version -->
-The template source in this repository pins the current Sekiban.Dcb baseline `11.1.1`. <!-- release-lane: current-dcb-version -->
+The generated app uses the target runtime package line `2.3.0`. <!-- release-lane: current-package-version -->
+The template source in this repository pins the current Sekiban.Dcb baseline `11.2.0`. <!-- release-lane: current-dcb-version -->
 
 ## sekiban-wasm
 
@@ -30,10 +30,10 @@ The generated README also covers optional SQLite hosting on .NET 11.
 ## sekiban-wasm-decider
 
 Generates an Aspire solution that hosts the **public runtime container**
-(`ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:2.2.0`) with a
+(`ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:2.3.0`) with a
 Postgres event store:
 
-The registry-verified runtime-host tag is `2.2.0`. <!-- release-lane: current-runtime-image-version -->
+The target runtime-host tag is `2.3.0`. <!-- release-lane: current-runtime-image-version -->
 
 - a Decider-pattern weather domain on the public `Sekiban.Dcb.WithoutResult`
   package (events, commands, tag projector, multi-projection, queries);
@@ -62,7 +62,7 @@ Options:
 
 The guest, domain, AppHost and tests use .NET 11. Use the .NET 11 SDK,
 Bash, Python 3 and wasm-tools 1.244.0 on macOS or Linux. Docker runs the
-public runtime container and PostgreSQL. The Runtime Host 2.2.0
+public runtime container and PostgreSQL. The Runtime Host 2.3.0
 image runs on .NET 11.
 
 `scripts/build-wasm.sh` publishes the guest with NetWasm.Sdk 0.17.0 (GC, O3),

@@ -2,7 +2,7 @@
 
 The Sekiban WASM Runtime Host container is published to GitHub Container
 Registry (GHCR) with versioned stable and preview tags. Publish the .NET 11
-image using `runtime-host-v2.2.0` before publishing `templates-v2.3.0`.
+image using `runtime-host-v2.3.0` before publishing `templates-v2.4.0`.
 The existing tag workflow also advances the moving `preview` alias.
 Pin the immutable version in AppHosts.
 

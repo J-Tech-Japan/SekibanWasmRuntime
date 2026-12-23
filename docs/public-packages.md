@@ -1,6 +1,6 @@
 # Public Packages
 
-For embedded PostgreSQL views, install `Sekiban.Dcb.WasmRuntime.MaterializedView` 2.2.0.
+For embedded PostgreSQL views, install `Sekiban.Dcb.WasmRuntime.MaterializedView` 2.3.0.
 Wasmtime now supports caller-owned linkers and in-memory modules. Guest environment
 inheritance defaults to off. Pass only required values via `GuestEnvironmentVariables`.
 
@@ -34,11 +34,11 @@ The current-state versus historical-evidence rule is defined in
 ### Runtime container — the thing everything else talks to
 
 ```
-ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:2.2.0
+ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:2.3.0
 ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:preview
 ```
 
-The registry-verified current runtime-host tag is `2.2.0`. <!-- release-lane: current-runtime-image-version -->
+The target runtime-host tag is `2.3.0`. <!-- release-lane: current-runtime-image-version -->
 
 The serialized HTTP runtime that loads your WASM projector and serves
 `/api/sekiban/serialized/{tag-state,commit,query,list-query}`. Bring your own
@@ -47,22 +47,22 @@ client or a projector for this image. See
 [`release/ghcr-image-preview.md`](release/ghcr-image-preview.md).
 
 Pin the versioned image for deployments. The moving `preview` alias can change.
-Inspect both platforms with `docker buildx imagetools inspect ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:2.2.0`.
+Inspect both platforms with `docker buildx imagetools inspect ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:2.3.0`.
 
 ### .NET — NuGet release target
 
-The following references apply to NuGet 2.2.0.
+The following references apply to NuGet 2.3.0.
 The runtime image is versioned independently.
 
 ```xml
-<PackageReference Include="Sekiban.Dcb.WasmRuntime" Version="2.2.0" />
-<PackageReference Include="Sekiban.Dcb.WasmRuntime.Wasmtime" Version="2.2.0" />
-<PackageReference Include="Sekiban.Dcb.WasmRuntime.Remote" Version="2.2.0" />
-<PackageReference Include="Sekiban.Dcb.WasmRuntime.Aspire" Version="2.2.0" />
+<PackageReference Include="Sekiban.Dcb.WasmRuntime" Version="2.3.0" />
+<PackageReference Include="Sekiban.Dcb.WasmRuntime.Wasmtime" Version="2.3.0" />
+<PackageReference Include="Sekiban.Dcb.WasmRuntime.Remote" Version="2.3.0" />
+<PackageReference Include="Sekiban.Dcb.WasmRuntime.Aspire" Version="2.3.0" />
 ```
 
-The target NuGet package line is `2.2.0`. <!-- release-lane: current-package-version -->
-The current Sekiban.Dcb baseline is `11.1.1`. <!-- release-lane: current-dcb-version -->
+The target NuGet package line is `2.3.0`. <!-- release-lane: current-package-version -->
+The current Sekiban.Dcb baseline is `11.2.0`. <!-- release-lane: current-dcb-version -->
 
 | Package | What it is |
 | --- | --- |
@@ -72,7 +72,7 @@ The current Sekiban.Dcb baseline is `11.1.1`. <!-- release-lane: current-dcb-ver
 | `Sekiban.Dcb.WasmRuntime.Aspire` | `AddSekibanWasmRuntime(name, opts)` for a C# Aspire AppHost |
 | `Sekiban.Dcb.WasmRuntime.Wasmtime` | In-process host with Wasmtime 50.0.1 |
 
-All five runtime packages target Sekiban.Dcb `11.1.1`. See the
+All five runtime packages target Sekiban.Dcb `11.2.0`. See the
 [compatibility matrix](release/sdk-runtime-compatibility.md).
 
 ### Rust — crates.io

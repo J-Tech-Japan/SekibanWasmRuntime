@@ -71,22 +71,22 @@ and retain their own build scripts.
 The default HTTP host and NetWasm generator target .NET 11. The NuGet runtime
 libraries include .NET 11 and .NET 10 assets.
 
-The target package line is `2.2.0`. <!-- release-lane: current-package-version -->
-The current Sekiban.Dcb baseline is `11.1.1`. <!-- release-lane: current-dcb-version -->
+The target package line is `2.3.0`. <!-- release-lane: current-package-version -->
+The current Sekiban.Dcb baseline is `11.2.0`. <!-- release-lane: current-dcb-version -->
 
 Install:
 
 ```bash
-dotnet add package Sekiban.Dcb.WasmRuntime --version 2.2.0
-dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 2.2.0
-dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 2.2.0
+dotnet add package Sekiban.Dcb.WasmRuntime --version 2.3.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 2.3.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 2.3.0
 ```
 
 Most applications install only the package for their runtime boundary. SaaS
 credential helpers are intentionally outside this runtime package split.
 
 Release readiness also runs a local-package consumer smoke that restores and
-builds a generated project against exact `2.2.0` package versions from
+builds a generated project against exact `2.3.0` package versions from
 the repository's locally packed `.nupkg` files. See
 [`docs/release/nuget-preview-release.md`](release/nuget-preview-release.md) for
 the release gate and generated evidence path.
@@ -226,7 +226,7 @@ platforms with
 `docker buildx imagetools inspect ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:<tag>`.
 Preview 2 (`1.0.0-preview.2`) is multi-arch but **shim-less** (it predates the
 WASI preview2 shim fix), so `list-query` / materialized-view paths fail against
-it. **Use `2.2.0` — the verified, recommended public runtime tag.** <!-- release-lane: current-runtime-image-version -->
+it. **Use `2.3.0` — the target public runtime tag.** <!-- release-lane: current-runtime-image-version -->
 The .NET 11 image supports linux/amd64 and linux/arm64 with the WASI preview2
 shim. Runtime container and NuGet publishing are independent.
 
@@ -274,7 +274,7 @@ env -u SAMPLE_RUNTIME_IMAGE_TAG \
 
 It validates command execution, tag-state readback, in-memory projection
 queries, and materialized-view catch-up using only crates.io `=0.1.0` Sekiban
-dependencies and the public runtime image (default `2.2.0`, override
+dependencies and the public runtime image (default `2.3.0`, override
 with `SAMPLE_RUNTIME_IMAGE_TAG`). This is the published-package counterpart to
 the local path-based `PublicContainer.RsDecider` sample below: same public
 runtime container, but consuming the published crates instead of repository-local

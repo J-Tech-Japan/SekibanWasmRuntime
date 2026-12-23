@@ -11,7 +11,7 @@ cd "$(git rev-parse --show-toplevel)"
 ROOT="$(pwd)"
 
 IMAGE_NAME="${IMAGE_NAME:-ghcr.io/j-tech-japan/sekiban-wasm-runtime-host}"
-IMAGE_TAG="${RUNTIME_IMAGE_TAG:-${RUNTIME_PACKAGE_VERSION:-${PACKAGE_VERSION:-2.2.0}}}"
+IMAGE_TAG="${RUNTIME_IMAGE_TAG:-${RUNTIME_PACKAGE_VERSION:-${PACKAGE_VERSION:-2.3.0}}}"
 IMAGE_TAG="${IMAGE_TAG#v}"
 IMAGE_REF="${IMAGE_NAME}:${IMAGE_TAG}"
 

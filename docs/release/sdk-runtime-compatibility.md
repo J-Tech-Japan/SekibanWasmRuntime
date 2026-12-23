@@ -9,7 +9,7 @@ with different SDKs interoperate on the same runtime image.
 
 Runtime image: `ghcr.io/j-tech-japan/sekiban-wasm-runtime-host`.
 
-The registry-verified current runtime-host tag is `2.2.0`. <!-- release-lane: current-runtime-image-version -->
+The target runtime-host tag is `2.3.0`. <!-- release-lane: current-runtime-image-version -->
 
 | SDK | Version | Distribution | Runtime image | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
@@ -22,11 +22,11 @@ The registry-verified current runtime-host tag is `2.2.0`. <!-- release-lane: cu
 | Go `github.com/J-Tech-Japan/SekibanWasmRuntime/src/lib/sekiban-go` | 0.1.0 | Go subdirectory module (tag `src/lib/sekiban-go/v0.1.0` pending) | `1.0.0-preview.7` | Lane ready | Release-gate workflow (build/vet/test) + in-repo `go-wasm`/`go-clientapi` samples (SWR-G060), `go-sdk-release-lane.md`; public-container consumer proof follows in SWR-G061 |
 | Swift `sekiban-swift` (products `SekibanWasm`, `SekibanMv`) | 0.1.0 (published, superseded) and 0.1.1 (published, clean) | Mirror repo `github.com/J-Tech-Japan/sekiban-swift`; both tags are immutable and consumers should select `v0.1.1` | `1.0.0-preview.7` | Published | SWR-G076 redirects SwiftPM scratch output outside the staged tree and asserts the exact published contents; the `v0.1.1` mirror tree contains exactly `LICENSE`, `Package.swift`, `README.md`, `Sources`, and `Tests`, while `v0.1.0` remains documented so publication history is not erased |
 | MoonBit `sekiban/sekiban-wasm-runtime` + `sekiban/sekiban-client` | 0.1.0 | mooncakes.io (account/`sekiban` scope + tag `moonbit-v0.1.0` pending, human-gated) | `1.0.0-preview.7` | Lane prepared | Metadata gate + moon check/test + `moon package` dry-run producing the publish zips (SWR-G064), `moonbit-package-release-lane.md`; in-repo MoonBit sample pairs both packages; public-container consumer proof follows in SWR-G065 |
-| C# templates (`sekiban-wasm` and `sekiban-wasm-decider`) | 2.3.0 | NuGet | Built-in Wasmtime or `2.2.0` container | Release target | .NET 11 stock replay, Aspire AppHost and tests. Both guests use .NET 11 NetWasm GC and WithoutResult. |
+| C# templates (`sekiban-wasm` and `sekiban-wasm-decider`) | 2.4.0 | NuGet | Built-in Wasmtime or `2.3.0` container | Release target | .NET 11 stock replay, Aspire AppHost and tests. Both guests use .NET 11 NetWasm GC and WithoutResult. |
 
-Runtime Host 2.2.0 and the NuGet runtime packages use .NET 11, Wasmtime
-50.0.1 and Sekiban.Dcb `11.1.1`. Templates 2.3.0 pin the image explicitly.
-Existing AppHosts using the Aspire package default must set Tag to opt in.
+Runtime Host 2.3.0 and the NuGet runtime packages use .NET 11, Wasmtime
+50.0.1 and Sekiban.Dcb `11.2.0`. Templates 2.4.0 pin the image explicitly.
+The Aspire 2.3.0 package defaults to the matching host. Older AppHosts can set Tag explicitly.
 Other SDK rows retain their previously tested image versions. All
 rows speak the V1
 serialized commit envelope. The package-ground-truth finding and mixed-version

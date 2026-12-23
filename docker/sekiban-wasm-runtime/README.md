@@ -254,8 +254,8 @@ docker buildx imagetools inspect ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:
 
 Preview 2 (`1.0.0-preview.2`) is multi-arch but **shim-less** (it predates the
 WASI preview2 shim fix), so `list-query` / materialized-view paths fail against
-it. Use `2.2.0` for linux/amd64 and linux/arm64. Verify both native libraries
-with `scripts/release/verify-runtime-host-multiarch.sh 2.2.0`.
+it. Use `2.3.0` for linux/amd64 and linux/arm64. Verify both native libraries
+with `scripts/release/verify-runtime-host-multiarch.sh 2.3.0`.
 
 Older tags published before multi-arch support (e.g. `1.0.0-preview.1`) are
 **amd64 only**; on arm64 they fail with `no matching manifest for linux/arm64/v8`.

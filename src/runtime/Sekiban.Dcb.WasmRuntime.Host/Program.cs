@@ -1336,6 +1336,7 @@ static TimeSpan ResolveQueryResponseTimeout(IConfiguration configuration)
 static GeneralMultiProjectionActorOptions ResolveGeneralMultiProjectionActorOptions(IConfiguration configuration) =>
     new()
     {
+        FallbackCheckIntervalSeconds = RuntimeHostFallbackInterval.Resolve(configuration),
         CatchUpBatchSize = ResolvePositiveInt(
             configuration,
             "Sekiban:MultiProjection:CatchUpBatchSize",

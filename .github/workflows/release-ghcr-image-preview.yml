@@ -31,7 +31,7 @@ on:
   workflow_dispatch:
     inputs:
       image_tag:
-        description: 'Explicit runtime image tag to publish (e.g. 2.2.0)'
+        description: 'Explicit runtime image tag to publish (e.g. 2.3.0)'
         required: true
       push:
         description: 'Push the image to GHCR (false = build-only validation)'
@@ -107,7 +107,7 @@ jobs:
           # (same cache scope) are much faster than a cold build.
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          tags: ${{ env.IMAGE_NAME }}:${{ inputs.image_tag || '2.2.0' }}
+          tags: ${{ env.IMAGE_NAME }}:${{ inputs.image_tag || '2.3.0' }}
           labels: |
             org.opencontainers.image.revision=${{ github.sha }}
 
@@ -182,8 +182,8 @@ jobs:
 
       - name: Consumer version accuracy (runtime-host release lane)
         env:
-          RUNTIME_PACKAGE_VERSION: '2.2.0'
-          SEKIBAN_DCB_VERSION: '11.1.1'
+          RUNTIME_PACKAGE_VERSION: '2.3.0'
+          SEKIBAN_DCB_VERSION: '11.2.0'
           RUNTIME_IMAGE_VERSION: ${{ steps.tags.outputs.version }}
         run: |
           set -euo pipefail
