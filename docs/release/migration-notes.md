@@ -1,5 +1,26 @@
 # Migration Notes
 
+## Runtime and image 2.3.1, Templates 2.4.1
+
+Update direct DCB references to [11.2.1](https://github.com/J-Tech-Japan/Sekiban/releases/tag/dcb-v11.2.1)
+and Runtime references to 2.3.1. No event migration is needed. Plan a coordinated
+Orleans upgrade because mixed 11.2.0 and 11.2.1 silos have not been tested.
+Templates 2.4.1 apply to new projects. Rebuild existing guests and manifests
+after updating dependencies. Check explicit image overrides, including
+`SAMPLE_RUNTIME_IMAGE_TAG`, since they take precedence over the new default.
+
+Conditional appends now notify cached tag actors even on idempotent replay.
+Cancellation after a serialized write no longer skips notification and publication.
+Cancellation before the write still prevents it.
+
+Monitor individual materialized views. A faulted view may be retrying, but a
+view stopped by the hosted worker requires a host restart. Other views can
+continue, so worker liveness alone cannot detect a stopped view. For Orleans
+views keep `PollInterval` shorter than the grain collection age.
+
+If using S3-compatible cold storage, verify support for conditional PutObject
+with If-Match. Review UTC handling for SQLite and DynamoDB projection timestamps.
+
 ## Runtime and image 2.3.0, Templates 2.4.0
 
 Align all DCB references with [11.2.0](https://github.com/J-Tech-Japan/Sekiban/releases/tag/dcb-v11.2.0).

@@ -71,22 +71,22 @@ and retain their own build scripts.
 The default HTTP host and NetWasm generator target .NET 11. The NuGet runtime
 libraries include .NET 11 and .NET 10 assets.
 
-The target package line is `2.3.0`. <!-- release-lane: current-package-version -->
-The current Sekiban.Dcb baseline is `11.2.0`. <!-- release-lane: current-dcb-version -->
+The target package line is `2.3.1`. <!-- release-lane: current-package-version -->
+The current Sekiban.Dcb baseline is `11.2.1`. <!-- release-lane: current-dcb-version -->
 
 Install:
 
 ```bash
-dotnet add package Sekiban.Dcb.WasmRuntime --version 2.3.0
-dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 2.3.0
-dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 2.3.0
+dotnet add package Sekiban.Dcb.WasmRuntime --version 2.3.1
+dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 2.3.1
+dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 2.3.1
 ```
 
 Most applications install only the package for their runtime boundary. SaaS
 credential helpers are intentionally outside this runtime package split.
 
 Release readiness also runs a local-package consumer smoke that restores and
-builds a generated project against exact `2.3.0` package versions from
+builds a generated project against exact `2.3.1` package versions from
 the repository's locally packed `.nupkg` files. See
 [`docs/release/nuget-preview-release.md`](release/nuget-preview-release.md) for
 the release gate and generated evidence path.
@@ -226,14 +226,13 @@ platforms with
 `docker buildx imagetools inspect ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:<tag>`.
 Preview 2 (`1.0.0-preview.2`) is multi-arch but **shim-less** (it predates the
 WASI preview2 shim fix), so `list-query` / materialized-view paths fail against
-it. **Use `2.3.0` — the target public runtime tag.** <!-- release-lane: current-runtime-image-version -->
+it. **Use `2.3.1` — the target public runtime tag.** <!-- release-lane: current-runtime-image-version -->
 The .NET 11 image supports linux/amd64 and linux/arm64 with the WASI preview2
 shim. Runtime container and NuGet publishing are independent.
 
 Rust support now has two lanes. Existing repo-development samples continue to
 use local path dependencies under `src/wasm-projectors/rust`, while the
-crates.io consumer sample uses the published Rust crates at exact `=0.1.0`
-versions:
+crates.io consumer sample pins these exact versions:
 
 ```toml
 sekiban-core = "=0.1.0"
@@ -263,23 +262,27 @@ uses repository-local Sekiban crate paths or the unpublished
 [`docs/release/rust-crates-io-consumer-sample.md`](release/rust-crates-io-consumer-sample.md)
 for the release evidence and commands.
 
-That same sample now has a full end-to-end smoke that runs the published-crate
-client against the **public GHCR runtime container** through a sample-owned
-Aspire AppHost:
+The registry sample requires `sekiban-mv` 0.1.1. If crates.io only offers
+0.1.0, the build cannot resolve that dependency. A skipped smoke is not a pass.
+To exercise the target Runtime Host with repository-local Rust crates, run:
 
 ```bash
-env -u SAMPLE_RUNTIME_IMAGE_TAG \
+SAMPLE_RUNTIME_IMAGE_TAG=2.3.1 \
+  bash src/samples/Sekiban.Dcb.WasmRuntime.PublicContainer.RsDecider/scripts/smoke.sh
+```
+
+Once the pinned versions are available from crates.io, check the published
+dependencies separately:
+
+```bash
+SAMPLE_RUNTIME_IMAGE_TAG=2.3.1 \
   bash src/samples/Sekiban.Dcb.WasmRuntime.CratesIo.RsDecider/scripts/smoke.sh
 ```
 
-It validates command execution, tag-state readback, in-memory projection
-queries, and materialized-view catch-up using only crates.io `=0.1.0` Sekiban
-dependencies and the public runtime image (default `2.3.0`, override
-with `SAMPLE_RUNTIME_IMAGE_TAG`). This is the published-package counterpart to
-the local path-based `PublicContainer.RsDecider` sample below: same public
-runtime container, but consuming the published crates instead of repository-local
-Rust paths. The smoke skips gracefully when Docker, the .NET SDK, cargo, or the
-`wasm32-wasip1` target are unavailable.
+Both commands select the target image explicitly. Without the override these
+Rust samples default to `1.0.0-preview.7`. They exercise command execution,
+tag-state readback, in-memory queries and materialized-view catch-up through
+Aspire. Install Docker, the .NET SDK, Cargo and the `wasm32-wasip1` target.
 
 The Go equivalent is
 [`src/samples/Sekiban.Dcb.WasmRuntime.GoModule.GoDecider`](../src/samples/Sekiban.Dcb.WasmRuntime.GoModule.GoDecider):
