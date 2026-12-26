@@ -1,5 +1,13 @@
 # Changelog
 
+## Runtime and image 2.3.1, Templates 2.4.1
+
+- Update the host, libraries, samples and both templates to Sekiban.Dcb 11.2.1.
+- Pick up tag cache notifications after conditional appends, serialized commit
+  cancellation handling and per-view failure isolation in the hosted worker.
+- Pin the Aspire default and generated AppHost to Runtime Host 2.3.1.
+  See the [migration notes](docs/release/migration-notes.md).
+
 ## Runtime and image 2.3.0, Templates 2.4.0
 
 - Adopt Sekiban.Dcb 11.2.0 for the .NET host, libraries, samples and generated guests.

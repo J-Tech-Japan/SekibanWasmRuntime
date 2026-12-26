@@ -1,21 +1,22 @@
-# SekibanWasmRuntime 2.3.0
+# SekibanWasmRuntime 2.3.1
 
-The runtime targets .NET 11 and Sekiban.Dcb 11.2.0. Libraries include net10.0 and net11.0 assets.
+The runtime targets .NET 11 and Sekiban.Dcb 11.2.1. Libraries include net10.0 and net11.0 assets.
 The serialized API and WASM ABI are unchanged.
 
-- `Sekiban.Dcb.WasmRuntime` 2.3.0
-- `Sekiban.Dcb.WasmRuntime.Remote` 2.3.0
-- `Sekiban.Dcb.WasmRuntime.Wasmtime` 2.3.0
-- `Sekiban.Dcb.WasmRuntime.Aspire` 2.3.0
-- `Sekiban.Dcb.WasmRuntime.MaterializedView` 2.3.0
+- `Sekiban.Dcb.WasmRuntime` 2.3.1
+- `Sekiban.Dcb.WasmRuntime.Remote` 2.3.1
+- `Sekiban.Dcb.WasmRuntime.Wasmtime` 2.3.1
+- `Sekiban.Dcb.WasmRuntime.Aspire` 2.3.1
+- `Sekiban.Dcb.WasmRuntime.MaterializedView` 2.3.1
 
-Aspire now selects the matching stable Runtime Host image by default. Existing explicit tags are preserved.
-Orleans delivery checks can increase event store reads. Set
-`Sekiban:MultiProjection:FallbackCheckIntervalSeconds` to tune the interval.
-The default is 60 seconds and zero disables checks.
-No event migration is required. Upgrade all silos before using the new rebuild operation.
-See the [DCB changes](https://github.com/J-Tech-Japan/Sekiban/releases/tag/dcb-v11.2.0) and
-[migration notes](https://github.com/J-Tech-Japan/SekibanWasmRuntime/blob/v2.3.0/docs/release/migration-notes.md).
+This patch fixes stale cached tag state after conditional appends and keeps
+serialized commit notifications running after cancellation following a write.
+The hosted materialized view worker isolates failures by view. Monitor each
+view and restart the host to resume a stopped view. No event migration is needed.
+Upgrade Orleans silos together. Aspire uses the matching stable host image
+unless a tag is specified explicitly.
+See the [DCB changes](https://github.com/J-Tech-Japan/Sekiban/releases/tag/dcb-v11.2.1) and
+[migration notes](https://github.com/J-Tech-Japan/SekibanWasmRuntime/blob/v2.3.1/docs/release/migration-notes.md).
 
 Publishing uses the protected `nuget-preview` environment and NuGet.org Trusted Publishing.
 

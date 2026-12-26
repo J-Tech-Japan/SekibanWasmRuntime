@@ -15,7 +15,7 @@ public sealed class SekibanWasmRuntimeOptions
     public string Image { get; set; } = "ghcr.io/j-tech-japan/sekiban-wasm-runtime-host";
 
     /// <summary>Runtime image tag. Defaults to the matching Runtime Host release.</summary>
-    public string Tag { get; set; } = "2.3.0";
+    public string Tag { get; set; } = "2.3.1";
 
     /// <summary>
     /// Host directory bind-mounted read-only to <c>/app/config</c> (runtime manifest).
