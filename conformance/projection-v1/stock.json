@@ -1,0 +1,15 @@
+{
+  "profile": "projection-v1",
+  "events": [
+    { "position": "063902822400000000000000000001", "id": "10000000-0000-4000-8000-000000000001", "tag": "Stock:A", "type": "Adjusted", "payload": 5 },
+    { "position": "063902822400000000000000000002", "id": "10000000-0000-4000-8000-000000000002", "tag": "Stock:B", "type": "Adjusted", "payload": 3 },
+    { "position": "063902822400000000000000000003", "id": "10000000-0000-4000-8000-000000000003", "tag": "Stock:A", "type": "Adjusted", "payload": -2 }
+  ],
+  "checkpoint": { "count": 2, "total": 8 },
+  "tags": [
+    { "tag": "Stock:A", "before": 5, "after": 3, "version": 2, "lastEvent": 3 },
+    { "tag": "Stock:B", "before": 3, "after": 3, "version": 1, "lastEvent": 2 }
+  ],
+  "streamRedelivery": { "applied": 1, "rows": 4, "total": 4 },
+  "final": { "count": 3, "total": 6 }
+}
