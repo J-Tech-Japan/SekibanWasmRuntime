@@ -39,4 +39,7 @@
     <Compile Include="..\SekibanWasm.Cs.WasmServer\SerializedCommandEndpoints.cs" Link="SerializedCommandEndpoints.cs" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="../../../../conformance/projection-v1/stock.*" Link="projection-v1/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

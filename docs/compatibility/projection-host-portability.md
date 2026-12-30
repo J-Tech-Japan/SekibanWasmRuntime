@@ -2,6 +2,8 @@
 
 Design investigation for [#368](https://github.com/J-Tech-Japan/SekibanWasmRuntime/issues/368#issuecomment-8235783688). Observations cover Runtime 2.4.0 at `2f6aa5a` and Sekiban.Dcb 11.2.1. The proposals below have no compatibility or release status.
 
+See the [executable projection v1 reference profile](projection-v1.md) for the subset now checked on the current adapters.
+
 The question for a replacement host is whether **the same artifact for each role** produces the same visible results from the same history. A shared language, Wasm target, or HTTP API alone cannot answer it. Track three claims separately.
 
 | Claim | Evidence required |
