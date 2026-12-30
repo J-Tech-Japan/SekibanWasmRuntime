@@ -14,7 +14,7 @@ compilation parallelism use `RAYON_NUM_THREADS=2 bash run.sh`.
 
 - Edit the trusted C# projection in Domain and the example events in Runner.
   This profile uses event payloads only. It does not supply tags or metadata.
-- Generator uses SDK Roslyn during the build. NetWasm.Sdk 0.17.0 compiles the
+- Generator uses SDK Roslyn during the build. NetWasm.Sdk 0.18.1 compiles the
   guest with GC and O3. Only the Wasmtime runtime is needed by the runner.
 - To reuse the output, run
   `dotnet run -c Release --project Runner -- artifacts/projection.wasm`.
@@ -26,10 +26,10 @@ run these commands from this
 directory with a new output path. The host binds to loopback by default.
 
 ```sh
-git clone --depth 1 --branch v2.3.1 https://github.com/J-Tech-Japan/SekibanWasmRuntime.git runtime
+git clone --depth 1 --branch v2.4.0 https://github.com/J-Tech-Japan/SekibanWasmRuntime.git runtime
 bash runtime/scripts/build-wasm.sh "$PWD/Domain/domain.json" "$PWD/standalone"
 bash standalone/run.sh
 ```
 
-See the [HTTP quickstart](https://github.com/J-Tech-Japan/SekibanWasmRuntime/blob/v2.3.1/docs/quickstart.md#standalone-c-with-netwasm)
+See the [HTTP quickstart](https://github.com/J-Tech-Japan/SekibanWasmRuntime/blob/v2.4.0/docs/quickstart.md#standalone-c-with-netwasm)
 for the instance API and persistence boundaries.

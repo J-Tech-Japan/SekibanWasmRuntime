@@ -26,7 +26,7 @@ cp templates/Sekiban.Dcb.WasmRuntime.Templates/content/Sekiban.Dcb.WasmRuntime.A
 sample=templates/Sekiban.Dcb.WasmRuntime.Templates/content/Sekiban.Dcb.WasmRuntime.Aspire.Decider
 mkdir -p "$fixture_dir/$sample/scripts"
 cp "$sample/scripts/smoke.sh" "$fixture_dir/$sample/scripts/"
-sed 's/"2.3.1"/"1.0.0-preview.7"/g' "$sample/SekibanDcbDecider.AppHost/Program.cs" > "$fixture_dir/$sample/SekibanDcbDecider.AppHost/Program.cs"
+sed 's/"2.4.0"/"1.0.0-preview.7"/g' "$sample/SekibanDcbDecider.AppHost/Program.cs" > "$fixture_dir/$sample/SekibanDcbDecider.AppHost/Program.cs"
 cp .github/workflows/release-templates-preview.yml "$fixture_dir/.github/workflows/"
 cp README.md docs/public-packages.md docs/quickstart.md \
   "$fixture_dir/"

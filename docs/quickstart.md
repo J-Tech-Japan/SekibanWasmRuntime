@@ -7,9 +7,9 @@ can depend on only the pieces they use.
 ## Standalone C# with NetWasm
 
 From the repository root on Linux or macOS, install the .NET 11 SDK
-and wasm-tools 1.244.0 on PATH. The default build uses NetWasm.Sdk 0.17.0
+and wasm-tools 1.244.0 on PATH. The default build uses NetWasm.Sdk 0.18.1
 (GC, O3) for the guest and publishes the existing ASP.NET Core runtime host
-with Wasmtime 50.0.1. No external service, Docker, separate generator install
+with Wasmtime 51.0.2. No external service, Docker, separate generator install
 or private checkout is needed. Check the [compiler terms](https://github.com/zion-sati/NetWasm/blob/main/docs/licensing.md)
 before building and review redistribution terms before sharing your output.
 
@@ -71,22 +71,22 @@ and retain their own build scripts.
 The default HTTP host and NetWasm generator target .NET 11. The NuGet runtime
 libraries include .NET 11 and .NET 10 assets.
 
-The target package line is `2.3.1`. <!-- release-lane: current-package-version -->
+The target package line is `2.4.0`. <!-- release-lane: current-package-version -->
 The current Sekiban.Dcb baseline is `11.2.1`. <!-- release-lane: current-dcb-version -->
 
 Install:
 
 ```bash
-dotnet add package Sekiban.Dcb.WasmRuntime --version 2.3.1
-dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 2.3.1
-dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 2.3.1
+dotnet add package Sekiban.Dcb.WasmRuntime --version 2.4.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 2.4.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 2.4.0
 ```
 
 Most applications install only the package for their runtime boundary. SaaS
 credential helpers are intentionally outside this runtime package split.
 
 Release readiness also runs a local-package consumer smoke that restores and
-builds a generated project against exact `2.3.1` package versions from
+builds a generated project against exact `2.4.0` package versions from
 the repository's locally packed `.nupkg` files. See
 [`docs/release/nuget-preview-release.md`](release/nuget-preview-release.md) for
 the release gate and generated evidence path.
@@ -226,7 +226,7 @@ platforms with
 `docker buildx imagetools inspect ghcr.io/j-tech-japan/sekiban-wasm-runtime-host:<tag>`.
 Preview 2 (`1.0.0-preview.2`) is multi-arch but **shim-less** (it predates the
 WASI preview2 shim fix), so `list-query` / materialized-view paths fail against
-it. **Use `2.3.1` — the target public runtime tag.** <!-- release-lane: current-runtime-image-version -->
+it. **Use `2.4.0` — the target public runtime tag.** <!-- release-lane: current-runtime-image-version -->
 The .NET 11 image supports linux/amd64 and linux/arm64 with the WASI preview2
 shim. Runtime container and NuGet publishing are independent.
 
@@ -267,7 +267,7 @@ The registry sample requires `sekiban-mv` 0.1.1. If crates.io only offers
 To exercise the target Runtime Host with repository-local Rust crates, run:
 
 ```bash
-SAMPLE_RUNTIME_IMAGE_TAG=2.3.1 \
+SAMPLE_RUNTIME_IMAGE_TAG=2.4.0 \
   bash src/samples/Sekiban.Dcb.WasmRuntime.PublicContainer.RsDecider/scripts/smoke.sh
 ```
 
@@ -275,7 +275,7 @@ Once the pinned versions are available from crates.io, check the published
 dependencies separately:
 
 ```bash
-SAMPLE_RUNTIME_IMAGE_TAG=2.3.1 \
+SAMPLE_RUNTIME_IMAGE_TAG=2.4.0 \
   bash src/samples/Sekiban.Dcb.WasmRuntime.CratesIo.RsDecider/scripts/smoke.sh
 ```
 

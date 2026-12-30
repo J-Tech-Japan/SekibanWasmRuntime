@@ -11,7 +11,7 @@ per-process peak RSS in bytes and per-round timings, state hashes and linear mem
 Use Linux or macOS, Python 3.9+, .NET SDK 10.0.401, and
 [wasm-tools](https://github.com/bytecodealliance/wasm-tools) 1.244.0 on PATH.
 The experiment restores [NetWasm.Sdk](https://github.com/zion-sati/NetWasm)
-0.17.0 from NuGet. Check the compiler's [license](https://github.com/zion-sati/NetWasm/blob/main/docs/licensing.md)
+0.18.1 from NuGet. Check the compiler's [license](https://github.com/zion-sati/NetWasm/blob/main/docs/licensing.md)
 before use. This project is outside the normal solution and release builds.
 
 Initialize the pinned external/wasmtime-dotnet submodule. Build the baseline
@@ -272,7 +272,7 @@ Only the validated fallback can read the populated equipment snapshots.
 ### Distribution checks still required
 
 * Check the builder's entitlement under LICENSE.txt shipped with
-  [NetWasm.Sdk 0.17.0](https://www.nuget.org/packages/NetWasm.Sdk/0.17.0)
+  [NetWasm.Sdk 0.18.1](https://www.nuget.org/packages/NetWasm.Sdk/0.18.1)
   (sections 4–5, including contractor rules). The 30-day first-use evaluation
   excludes production and customer deliverables. Section 4.6 requires a
   non-government organization with fewer than 250 employees **and** annual
@@ -287,7 +287,7 @@ Only the validated fallback can read the populated equipment snapshots.
   separate rights. Inventory both final binaries, including linked .NET,
   WASI, injected runtime code and application dependencies. Preserve applicable
   license texts and third-party notices. SDK reference-pack notices under
-  NetWasm.App.Ref/0.17.0/licenses/Microsoft.NETCore.App.Ref and the SDK's
+  NetWasm.App.Ref/0.18.1/licenses/Microsoft.NETCore.App.Ref and the SDK's
   Mono.Cecil build-tool license alone cannot establish the linked inventory.
   No complete notice bundle or legal approval is asserted here.
 

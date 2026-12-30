@@ -25,11 +25,11 @@ on:
       package_version:
         description: 'Templates package version to validate (and publish when publish=true)'
         required: true
-        default: '2.4.1'
+        default: '2.5.0'
       runtime_package_version:
         description: 'Runtime package version asserted by the Templates README'
         required: true
-        default: '2.3.1'
+        default: '2.4.0'
       dcb_version:
         description: 'Sekiban.Dcb baseline asserted by the Templates README'
         required: true
@@ -47,8 +47,8 @@ permissions:
 
 env:
   # templates-v* release tag wins; workflow_dispatch input is the fallback.
-  RAW_PACKAGE_VERSION: ${{ github.event.release.tag_name || inputs.package_version || '2.4.1' }}
-  RUNTIME_PACKAGE_VERSION: ${{ inputs.runtime_package_version || '2.3.1' }}
+  RAW_PACKAGE_VERSION: ${{ github.event.release.tag_name || inputs.package_version || '2.5.0' }}
+  RUNTIME_PACKAGE_VERSION: ${{ inputs.runtime_package_version || '2.4.0' }}
   SEKIBAN_DCB_VERSION: ${{ inputs.dcb_version || '11.2.1' }}
 
 jobs:
@@ -89,9 +89,9 @@ jobs:
         id: runtime-image
         run: |
           set -euo pipefail
-          echo "RUNTIME_IMAGE_VERSION=2.3.1" >> "$GITHUB_ENV"
-          echo "version=2.3.1" >> "$GITHUB_OUTPUT"
-          echo "Consumer docs target runtime image 2.3.1"
+          echo "RUNTIME_IMAGE_VERSION=2.4.0" >> "$GITHUB_ENV"
+          echo "version=2.4.0" >> "$GITHUB_OUTPUT"
+          echo "Consumer docs target runtime image 2.4.0"
 
       - name: Consumer README accuracy (produced Templates nupkg)
         env:
@@ -121,7 +121,7 @@ jobs:
         id: build-runtime
         if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.publish == false)
         env:
-          RUNTIME_IMAGE_TAG: '2.3.1'
+          RUNTIME_IMAGE_TAG: '2.4.0'
         run: bash scripts/release/prepare-validation-runtime-image.sh
 
       - name: Generated weather runtime smoke
@@ -247,9 +247,9 @@ jobs:
         id: runtime-image
         run: |
           set -euo pipefail
-          echo "RUNTIME_IMAGE_VERSION=2.3.1" >> "$GITHUB_ENV"
-          echo "version=2.3.1" >> "$GITHUB_OUTPUT"
-          echo "Consumer docs target runtime image 2.3.1"
+          echo "RUNTIME_IMAGE_VERSION=2.4.0" >> "$GITHUB_ENV"
+          echo "version=2.4.0" >> "$GITHUB_OUTPUT"
+          echo "Consumer docs target runtime image 2.4.0"
 
       - name: Consumer README accuracy (produced Templates nupkg)
         env:

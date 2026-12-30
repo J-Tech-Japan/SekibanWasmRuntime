@@ -11,15 +11,15 @@ the **public Sekiban WASM runtime container**
 - Package source tree: `templates/Sekiban.Dcb.WasmRuntime.Templates/`
 
 In this repository's template source, the generated Domain pins
-`Sekiban.Dcb.WithoutResult` `11.2.1`, while the generated AppHost pins `Sekiban.Dcb.WasmRuntime.Aspire` `2.3.1`.
+`Sekiban.Dcb.WithoutResult` `11.2.1`, while the generated AppHost pins `Sekiban.Dcb.WasmRuntime.Aspire` `2.4.0`.
 These are package dependencies; the independently released runtime container
-default is the `2.3.1` image.
+default is the `2.4.0` image.
 
 ## Install
 
 ```bash
 # From NuGet (after the templates package is published):
-dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.4.1
+dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.5.0
 
 # From a locally packed nupkg (pre-publish / development):
 dotnet pack templates/Sekiban.Dcb.WasmRuntime.Templates/Sekiban.Dcb.WasmRuntime.Templates.csproj \
@@ -56,10 +56,10 @@ MyWeather/
 
 The guest, domain, AppHost and tests use .NET 11. Use the .NET 11 SDK,
 Bash, Python 3 and wasm-tools 1.244.0 on macOS or Linux. Docker runs the
-public runtime container and PostgreSQL. The Runtime Host 2.3.1
+public runtime container and PostgreSQL. The Runtime Host 2.4.0
 image runs on .NET 11.
 
-`scripts/build-wasm.sh` publishes the guest with NetWasm.Sdk 0.17.0 (GC, O3),
+`scripts/build-wasm.sh` publishes the guest with NetWasm.Sdk 0.18.1 (GC, O3),
 adapts the scalar WIT exports to the Sekiban ABI, strips debug sections and
 hashes the resulting module for the manifest. Run it after changing the domain.
 
@@ -73,7 +73,7 @@ dotnet run --project MyWeather.AppHost    # Postgres + public runtime container
 bash scripts/smoke.sh
 ```
 
-The runtime image tag defaults to `2.3.1`; override with
+The runtime image tag defaults to `2.4.0`; override with
 `SAMPLE_RUNTIME_IMAGE_TAG`.
 
 ## Upgrading an existing project
@@ -81,7 +81,7 @@ The runtime image tag defaults to `2.3.1`; override with
 Generate a clean project alongside your existing code and port the domain
 changes. Keep the WIT bindings, adapter and build script together. Remove
 the old SDK 10 override under the guest and the LLVM feed configuration.
-Keep the runtime packages at 2.3.1. The domain and guest reference the
+Keep the runtime packages at 2.4.0. The domain and guest reference the
 WithoutResult line through the domain project.
 
 ## Validation and release lane

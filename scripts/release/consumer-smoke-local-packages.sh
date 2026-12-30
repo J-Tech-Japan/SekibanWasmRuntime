@@ -4,11 +4,11 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 repo_root="$(pwd)"
-package_version="${PACKAGE_VERSION:-${1:-2.3.1}}"
+package_version="${PACKAGE_VERSION:-${1:-2.4.0}}"
 package_version="${package_version#v}"
 
-if [[ ! "$package_version" =~ ^2\.3\.1(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
-  printf 'Package version must be 2.3.1 or 2.3.1-preview.*; got %s\n' "$package_version" >&2
+if [[ ! "$package_version" =~ ^2\.4\.0(-preview\.[0-9A-Za-z.-]+)?$ ]]; then
+  printf 'Package version must be 2.4.0 or 2.4.0-preview.*; got %s\n' "$package_version" >&2
   exit 1
 fi
 
@@ -110,8 +110,8 @@ var aspireOptions = new SekibanWasmRuntimeOptions
     HostPort = 58080,
 };
 
-if (aspireOptions.Tag != "2.3.1")
-    throw new InvalidOperationException("Aspire must default to Runtime Host 2.3.1");
+if (aspireOptions.Tag != "2.4.0")
+    throw new InvalidOperationException("Aspire must default to Runtime Host 2.4.0");
 
 // Exercise the transitive native library, not just managed type resolution.
 using var runtime = new WasmtimeRuntime();
