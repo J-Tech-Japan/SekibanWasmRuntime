@@ -116,10 +116,11 @@ public sealed class ProjectionConformanceTests
         Assert.Equal(0, replacement.Version);
         Assert.Null(replacement.LastSortedUniqueId);
         // The caller must supply the full history. Reset alone does not read the store.
-        Assert.True(replacement.ApplyEvents(history, null));
+        Assert.True(replacement.ApplyEvents(history.Reverse().ToArray(), null));
         var replay = replacement.GetSerializedState();
         Assert.Equal("2", replay.ProjectorVersion);
         Assert.Equal(expected.Version, replay.Version);
+        Assert.Equal(Data.Events[expected.LastEvent - 1].Position, replay.LastSortedUniqueId);
         Assert.Equal(expected.After, JsonSerializer.Deserialize<int>(replay.Payload));
     }
 

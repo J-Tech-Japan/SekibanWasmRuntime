@@ -16,7 +16,7 @@ Use the identical guest artifact for a binary comparison. Compile the supplied W
 
 The caller scopes history to one tag and projector. The serializable accumulator orders that input and admits events after the restored cursor through the inclusive upper bound. Compare payload, tag group and content, event count (state version), last position and projector identity. The projector version is independent of the event count. A compatible restart with overlapping history must preserve state and apply only the tail.
 
-For a changed projector version, use a **fresh** accumulator, check its initial progress and replay from origin. The caller supplies the history. The [grain filters cached versions](projection-host-portability.md#single-tag) before replay. Direct reset can retain a cached envelope. The test checks state after full replay and does not rely on reading an invalidated envelope. Tag selection and conditional append remain caller responsibilities outside the tested accumulator.
+For a changed projector version, use a **fresh** accumulator, check its initial progress and replay from origin with both matching events supplied in reverse order. Verify the cursor ends at the greater position. The caller supplies the history. The [grain filters cached versions](projection-host-portability.md#single-tag) before replay. Direct reset can retain a cached envelope. The test checks state after full replay and does not rely on reading an invalidated envelope. Tag selection and conditional append remain caller responsibilities outside the tested accumulator.
 
 ### In-memory MultiProjection
 
