@@ -24,6 +24,13 @@ service, SaaS, or similar offering that gives users access to a substantial set
 of its features, unless a separate commercial license has been agreed with
 J-Tech Japan.
 
+## Replay inventory events in four languages
+
+Try the [stock benchmark](benchmarks/stock/README.md) in Blood, Rust, C# or
+Go. The same .NET host verifies snapshot recovery and every state transition.
+Build just the languages you use. The [Blood template](docs/nuget/templates-package-readme.md#sekiban-wasm-blood)
+in Templates 2.6.0 shares the benchmark guest and uses the C# stock runner.
+
 ## Run a standalone C# projection
 
 With .NET SDKs 10 and 11 and wasm-tools 1.244.0 installed, run

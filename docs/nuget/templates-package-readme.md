@@ -6,11 +6,27 @@
 ## Install
 
 ```bash
-dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.5.0
+dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.6.0
 ```
 
 The generated app uses the target runtime package line `2.4.0`. <!-- release-lane: current-package-version -->
 The template source in this repository pins the current Sekiban.Dcb baseline `11.2.1`. <!-- release-lane: current-dcb-version -->
+
+## sekiban-wasm-blood
+
+Run the inventory projection locally with a Blood guest and .NET 11 runner.
+On macOS or Linux install [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26)
+with its standard library, wasm-ld, wasm-tools 1.244.0, Python 3.9+, Bash and
+the .NET 11 SDK. Only this template needs Blood.
+
+```bash
+dotnet new sekiban-wasm-blood -n MyStock
+cd MyStock
+bash run.sh
+```
+
+Edit `blood/lib.blood` to change how the projection handles events.
+The sample restores a snapshot in a fresh instance and checks for six items.
 
 ## sekiban-wasm
 

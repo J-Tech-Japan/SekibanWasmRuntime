@@ -1,0 +1,4 @@
+out/
+host/bin/
+host/obj/
+rust/target/

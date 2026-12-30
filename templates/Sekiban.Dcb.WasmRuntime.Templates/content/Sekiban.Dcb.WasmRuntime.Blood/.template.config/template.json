@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "J-Tech Japan, Inc.",
+  "classifications": ["Sekiban", "Event Sourcing", "WASM", "Blood"],
+  "identity": "Sekiban.Dcb.WasmRuntime.Blood",
+  "name": "Sekiban local Blood stock projection (.NET 11 host)",
+  "shortName": "sekiban-wasm-blood",
+  "sourceName": "StockDemo",
+  "preferNameDirectory": true,
+  "tags": { "language": "Blood", "type": "solution" },
+  "sources": [{ "copyOnly": ["blood/**"] }]
+}

@@ -15,6 +15,7 @@ on:
       - '.github/workflows/release-templates-preview.yml'
       - 'templates/**'
       - 'benchmarks/netwasm/**'
+      - 'benchmarks/stock/**'
       - 'scripts/templates/**'
       - 'scripts/release/**'
       - 'docs/nuget/templates-package-readme.md'
@@ -25,7 +26,7 @@ on:
       package_version:
         description: 'Templates package version to validate (and publish when publish=true)'
         required: true
-        default: '2.5.0'
+        default: '2.6.0'
       runtime_package_version:
         description: 'Runtime package version asserted by the Templates README'
         required: true
@@ -47,7 +48,7 @@ permissions:
 
 env:
   # templates-v* release tag wins; workflow_dispatch input is the fallback.
-  RAW_PACKAGE_VERSION: ${{ github.event.release.tag_name || inputs.package_version || '2.5.0' }}
+  RAW_PACKAGE_VERSION: ${{ github.event.release.tag_name || inputs.package_version || '2.6.0' }}
   RUNTIME_PACKAGE_VERSION: ${{ inputs.runtime_package_version || '2.4.0' }}
   SEKIBAN_DCB_VERSION: ${{ inputs.dcb_version || '11.2.1' }}
 
@@ -103,8 +104,24 @@ jobs:
       - name: Install wasm-tools (NetWasm adaptation and validation)
         run: cargo install wasm-tools --version 1.244.0 --locked
 
+      - name: Install Blood 0.0.26 for the generated stock replay
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          archive=blood-0.0.26-linux-x86_64.tar.gz
+          curl --fail --location --retry 3 -o "$archive" "https://github.com/anomalyco/blood/releases/download/v0.0.26/$archive"
+          echo "48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6  $archive" | sha256sum -c -
+          mkdir blood-sdk
+          tar -xzf "$archive" -C blood-sdk
+          echo "$RUNNER_TEMP/blood-sdk" >> "$GITHUB_PATH"
+          if ! command -v wasm-ld; then
+            sudo apt-get update
+            sudo apt-get install -y lld
+          fi
+
       - name: Generation test (pack, install, generate, build, residue check)
         env:
+          TEST_BLOOD_REPLAY: "1"
           TEMPLATE_TEST_PACKAGE_VERSION: ${{ env.TEMPLATE_PACKAGE_VERSION }}
           TEMPLATE_TEST_ASPIRE_PACKAGE_VERSION: ${{ env.RUNTIME_PACKAGE_VERSION }}
         run: bash scripts/templates/test-sekiban-wasm-decider.sh

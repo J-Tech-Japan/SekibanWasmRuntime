@@ -1,0 +1,5 @@
+Package {
+    name: "stock"
+    version: "0.1.0"
+    ffi: Ffi { symbols: ["apply_event", "restore_state", "write_snapshot"] }
+}

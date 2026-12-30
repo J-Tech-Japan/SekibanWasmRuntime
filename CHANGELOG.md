@@ -1,5 +1,10 @@
 # Changelog
 
+## Templates 2.6.0
+
+- Add `sekiban-wasm-blood` with local snapshot replay on Runtime 2.4.0. The two C# templates remain available without Blood.
+- Publish a [four-language stock benchmark](benchmarks/stock/README.md) with per-event verification and raw measurements.
+
 ## Runtime and image 2.4.0, Templates 2.5.0
 
 - Use Wasmtime 51.0.2 from NuGet and build C# guests with NetWasm.Sdk 0.18.1.
