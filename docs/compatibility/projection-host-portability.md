@@ -20,7 +20,7 @@ The question for a replacement host is whether **the same artifact for each role
 
 ### Single tag
 
-The upstream [TagStateGrain][tag] reads by tag. The [accumulator][acc] takes a `SerializableTagState` via `ApplyState`. A different projector name or version resets the accumulator. Its serializable event path sorts by ordinal sortable ID and excludes IDs at or below the cursor or above the optional upper bound. `GetSerializedState` returns a host envelope with tag, progress and projector information. The state version and the registered projector version have different jobs.
+The upstream [TagStateGrain][tag] reads by tag. The [accumulator][acc] takes a `SerializableTagState` via `ApplyState`. On a projector name or version mismatch, `ResetToInitial` resets progress and tag metadata. It leaves the guest instance and `_cachedState` intact. An immediate `GetSerializedState` can therefore return the rejected envelope when called directly. The grain filters out a mismatched version before resolving the read position and creates a fresh accumulator for replay. The accumulator’s serializable event path sorts by ordinal sortable ID and excludes IDs at or below the cursor or above the optional upper bound. `GetSerializedState` returns a host envelope with tag, progress and projector information. The state version and the registered projector version have different jobs.
 
 A reset alone does not fetch older events. A replacement must restart the read at the appropriate origin after invalidation. Test two tags on one event and concurrent commands against the same tag. Reproducing the projected JSON alone says nothing about conditional append correctness.
 
