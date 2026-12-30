@@ -1,0 +1,36 @@
+namespace stock
+
+@repr(C)
+@derive(std.Json)
+pub struct Stock { quantity: i32 }
+
+fn read(data: [u8]) -> Stock {
+    std.json.decode_bytes<Stock>(data) catch { _ => { assert false; Stock { quantity: 0 } } }
+}
+
+@export("apply_event")
+pub fn apply_event(mut state: Stock, kind: [u8], data: [u8]) {
+    let qty = read(data).quantity
+    let event = std.text.from_utf8_slice(kind) catch { _ => { assert false; "" } }
+    if event == "Received" {
+        state.quantity += qty
+    } else if event == "Dispatched" {
+        state.quantity -= qty
+    } else {
+        assert false
+    }
+}
+
+@export("restore_state")
+pub fn restore_state(mut state: Stock, data: [u8]) {
+    state.quantity = read(data).quantity
+}
+
+@export("write_snapshot")
+pub fn write_snapshot(state: Stock, mut out: [u8]) -> u32 {
+    let bytes = std.bytes.of_str(std.json.encode(state))
+    for i in 0..bytes.len() {
+        out[i] = bytes[i]
+    }
+    bytes.len().to_u32()
+}

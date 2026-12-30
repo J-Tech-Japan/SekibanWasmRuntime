@@ -16,7 +16,7 @@
 #   6. Verify sourceName substitution left no SekibanDcbDecider residue.
 #   7. Uninstall the template package.
 #
-# Both guests build here with .NET 11 and NetWasm. The live smoke also needs Docker.
+# Both C# guests use .NET 11 and NetWasm. CI also runs the Blood guest. The live smoke also needs Docker.
 set -uo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
@@ -169,6 +169,18 @@ generate_and_build() {
     || fail "expected .NET 11 application and domain"
   log "$name (IncludeTests=$include_tests) OK"
 }
+
+log "checking the independent Blood stock template"
+blood_stock="$WORK_DIR/AcmeBlood"
+dotnet new sekiban-wasm-blood -n AcmeBlood -o "$blood_stock" || fail "Blood generation failed"
+for file in blood/{lib.blood,package.blood,adapter.py,build.sh} Runner/{Program.cs,AcmeBlood.csproj} run.sh README.md; do
+  [[ -s "$blood_stock/$file" ]] || fail "missing Blood template file $file"
+done
+cmp benchmarks/stock/blood/lib.blood "$blood_stock/blood/lib.blood" || fail "Blood sample drift"
+dotnet build "$blood_stock/Runner" -c Release || fail "Blood runner build failed"
+if [[ "${TEST_BLOOD_REPLAY:-0}" == 1 ]]; then
+  bash "$blood_stock/run.sh" || fail "Blood build or snapshot replay failed"
+fi
 
 log "generating and executing the .NET 11 NetWasm projection"
 stock="$WORK_DIR/AcmeStock"
