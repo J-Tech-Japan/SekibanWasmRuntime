@@ -107,3 +107,7 @@ SekibanWasmRuntime does not implement:
 
 Those concerns belong in the downstream service repository. This repository only
 documents the generic runtime contract those integrations can depend on.
+
+## Projection hosts
+
+See [projection contracts and Orleans portability](projection-host-portability.md) for current guest and host responsibilities and proposed conformance tests.
