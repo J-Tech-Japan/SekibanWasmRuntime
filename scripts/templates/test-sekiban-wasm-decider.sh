@@ -63,9 +63,9 @@ if [[ -n "${TEMPLATE_TEST_PACKAGE_VERSION:-}" ]]; then
 fi
 
 # Generated AppHosts pin Sekiban.Dcb.WasmRuntime.Aspire to the lane package version
-# (currently 2.3.1). Until that version is on NuGet, pack it locally at the
+# (currently 2.4.0). Until that version is on NuGet, pack it locally at the
 # same version the template expects so restore/build does not hit NU1102.
-ASPIRE_PACK_VERSION="${TEMPLATE_TEST_ASPIRE_PACKAGE_VERSION:-${RUNTIME_PACKAGE_VERSION:-2.3.1}}"
+ASPIRE_PACK_VERSION="${TEMPLATE_TEST_ASPIRE_PACKAGE_VERSION:-${RUNTIME_PACKAGE_VERSION:-2.4.0}}"
 
 log "packing $PACKAGE_ID and Sekiban.Dcb.WasmRuntime.Aspire@${ASPIRE_PACK_VERSION}"
 dotnet pack "$TEMPLATE_PROJ" -c Release -o "$PKG_DIR" --nologo "${TEMPLATE_PACK_ARGS[@]+"${TEMPLATE_PACK_ARGS[@]}"}" >/dev/null || fail "template pack failed"
@@ -104,7 +104,7 @@ generate_and_build() {
     || fail "generation failed ($name, IncludeTests=$include_tests)"
   local sol="$out_dir/$name"
   local guest="$sol/$name.Wasm/$name.Wasm.csproj"
-  grep -Fq 'NetWasm.Sdk/0.17.0' "$guest" || fail "expected NetWasm guest"
+  grep -Fq 'NetWasm.Sdk/0.18.1' "$guest" || fail "expected NetWasm guest"
   grep -Fq '<TargetFramework>net11.0-netwasm</TargetFramework>' "$guest" || fail "expected .NET 11 guest"
   grep -Fq '<NetWasmGarbageCollector>NetWasm</NetWasmGarbageCollector>' "$guest" || fail "expected NetWasm GC"
   [[ ! -e "$sol/$name.Wasm/global.json" && ! -e "$sol/NuGet.wasm.config" ]] || fail "unexpected SDK or WASI override"
@@ -174,7 +174,7 @@ log "generating and executing the .NET 11 NetWasm projection"
 stock="$WORK_DIR/AcmeStock"
 (cd "$WORK_DIR" && dotnet new sekiban-wasm -n AcmeStock) || fail "stock generation failed"
 [[ -f "$stock/Runner/AcmeStock.csproj" ]] || fail "stock project was not renamed"
-grep -q 'NetWasm.Sdk/0.17.0"' "$stock/Generator/Templates/Guest.xml" || fail "expected NetWasm.Sdk 0.17.0"
+grep -q 'NetWasm.Sdk/0.18.1"' "$stock/Generator/Templates/Guest.xml" || fail "expected NetWasm.Sdk 0.18.1"
 (cd "$stock" && bash run.sh) || fail "stock build or replay failed"
 [[ -s "$stock/artifacts/sekiban-manifest.json" ]] || fail "stock manifest missing"
 (cd "$stock" && RAYON_NUM_THREADS=2 dotnet run --no-build -c Release --project Runner -- artifacts/projection.wasm) \

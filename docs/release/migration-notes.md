@@ -1,5 +1,20 @@
 # Migration Notes
 
+## Runtime and image 2.4.0, Templates 2.5.0
+
+Upgrade hosts before deploying rebuilt guests. Update Runtime references and
+explicit Runtime Host image tags to 2.4.0. Remove stale native Wasmtime binaries
+and deploy the matching managed and native files from Wasmtime NuGet 51.0.2.
+Custom embedders using WasmtimeRuntime.DefineSekibanImports should remove any
+duplicate definition of `cm32p2|netwasm:runtime/random@1::get-random-u64`.
+This wasm32 import supplies a fresh 64-bit seed for randomized hashing.
+Runtime 2.3.1 cannot instantiate a guest that requires this import by default.
+
+Templates 2.5.0 use NetWasm.Sdk 0.18.1 with NetWasm GC. Existing projects
+must update the guest SDK or generator template, rebuild and redeploy their
+Wasm and manifest to pick up the [0.18 compiler fixes](https://github.com/zion-sati/NetWasm/releases/tag/v0.18.0).
+The projection ABI and DCB 11.2.1 event format are unchanged.
+
 ## Runtime and image 2.3.1, Templates 2.4.1
 
 Update direct DCB references to [11.2.1](https://github.com/J-Tech-Japan/Sekiban/releases/tag/dcb-v11.2.1)

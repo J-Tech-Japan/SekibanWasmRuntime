@@ -18,6 +18,24 @@ namespace SekibanWasm.Cs.Tests;
 
 public class EmbeddingTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NetWasmSeedImportSupportsBothLinkerPaths(bool callerOwned)
+    {
+        using var runtime = new WasmtimeRuntime();
+        using var linker = callerOwned ? new Linker(runtime.Engine) : runtime.CreateLinker();
+        if (callerOwned) WasmtimeRuntime.DefineSekibanImports(linker);
+        using var module = Module.FromText(runtime.Engine, "netwasm-seed", """
+            (module
+              (import "cm32p2|netwasm:runtime/random@1" "get-random-u64" (func $random (result i64)))
+              (func (export "seed") (result i64) call $random))
+            """);
+        using var store = new Store(runtime.Engine);
+        var seed = linker.Instantiate(store, module).GetFunction<long>("seed")!;
+        Assert.True(Enumerable.Range(0, 4).Select(_ => seed()).Distinct().Count() > 1);
+    }
+
     [Fact]
     public void CallerOwnsDeadlineMemoryAndGuestEnvironment()
     {

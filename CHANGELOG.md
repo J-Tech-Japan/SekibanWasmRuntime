@@ -1,5 +1,11 @@
 # Changelog
 
+## Runtime and image 2.4.0, Templates 2.5.0
+
+- Use Wasmtime 51.0.2 from NuGet and build C# guests with NetWasm.Sdk 0.18.1.
+- Provide the NetWasm wasm32 random seed import for standard and caller-owned
+  linkers. See [migration notes](docs/release/migration-notes.md) for rollout order.
+
 ## Runtime and image 2.3.1, Templates 2.4.1
 
 - Update the host, libraries, samples and both templates to Sekiban.Dcb 11.2.1.

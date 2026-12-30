@@ -1,6 +1,6 @@
 # SekibanWasmRuntime Packages
 
-For embedded PostgreSQL views, install `Sekiban.Dcb.WasmRuntime.MaterializedView` 2.3.1.
+For embedded PostgreSQL views, install `Sekiban.Dcb.WasmRuntime.MaterializedView` 2.4.0.
 Wasmtime now supports caller-owned linkers and in-memory modules. Guest environment
 inheritance defaults to off. Pass only required values via `GuestEnvironmentVariables`.
 
@@ -9,7 +9,7 @@ logic through WebAssembly contracts.
 
 The standard host targets .NET 11. The NuGet packages include .NET 11 and .NET 10 assets.
 
-The target package line is `2.3.1`. <!-- release-lane: current-package-version -->
+The target package line is `2.4.0`. <!-- release-lane: current-package-version -->
 The current Sekiban.Dcb baseline is `11.2.1`. <!-- release-lane: current-dcb-version -->
 
 ## Package Selection
@@ -32,7 +32,7 @@ package ships its own README with the full options table.
 
 ### Wasmtime native dependencies
 
-The Wasmtime host package uses `Wasmtime` 50.0.1 from NuGet for
+The Wasmtime host package uses `Wasmtime` 51.0.2 from NuGet for
 both managed bindings and RID-specific native libraries. Remove stale copies
 of libwasmtime when upgrading and verify the published assets on each target.
 Component extraction and WIT calls still require the separate Rust
@@ -51,10 +51,10 @@ contains shared contracts. The compiler is a separate build dependency.
 Install the packages:
 
 ```bash
-dotnet add package Sekiban.Dcb.WasmRuntime --version 2.3.1
-dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 2.3.1
-dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 2.3.1
-dotnet add package Sekiban.Dcb.WasmRuntime.Aspire --version 2.3.1
+dotnet add package Sekiban.Dcb.WasmRuntime --version 2.4.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Remote --version 2.4.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Wasmtime --version 2.4.0
+dotnet add package Sekiban.Dcb.WasmRuntime.Aspire --version 2.4.0
 ```
 
 Most applications install only the package for their runtime boundary. Use the

@@ -36,6 +36,9 @@ public sealed class WasmtimeRuntime : IDisposable
     {
         ArgumentNullException.ThrowIfNull(linker);
         linker.DefineWasi();
+        // NetWasm 0.18 core modules request a fresh seed for randomized hashing.
+        linker.DefineFunction("cm32p2|netwasm:runtime/random@1", "get-random-u64",
+            static () => BitConverter.ToInt64(System.Security.Cryptography.RandomNumberGenerator.GetBytes(8)));
         new Preview2Imports(linker).DefineWasiPreview2Stubs();
     }
 

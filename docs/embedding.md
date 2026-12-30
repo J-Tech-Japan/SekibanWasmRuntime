@@ -1,7 +1,7 @@
 # Embedding Wasmtime
 
 Call `WasmtimeRuntime.DefineSekibanImports(linker)` once on a fresh linker.
-The snapshot namespace below is WASI Preview 1 from Wasmtime 50.0.1 plus
+The snapshot namespace below is WASI Preview 1 from Wasmtime 51.0.2 plus
 two adapter stubs. Append both `@0.2.0` and `@0.2.6` to every
 `wasi:` module below. These are core module shims with limited functionality.
 Validate function types as well as names. The additional `env.mv_host_query_rows`
@@ -9,6 +9,10 @@ Validate function types as well as names. The additional `env.mv_host_query_rows
 zero-returning stub and the MV executor provides the scoped implementation.
 
 ## Import names
+
+- `cm32p2|netwasm:runtime/random@1` — `get-random-u64` takes no arguments
+  and returns one i64 with fresh random bits for NetWasm 0.18 hash seeds.
+  Upgrade the host first and remove any duplicate registration in custom linkers.
 
 - `wasi_snapshot_preview1` — `adapter_close_badfd`, `adapter_open_badfd`, `args_get`, `args_sizes_get`, `clock_res_get`, `clock_time_get`, `environ_get`, `environ_sizes_get`, `fd_advise`, `fd_allocate`, `fd_close`, `fd_datasync`, `fd_fdstat_get`, `fd_fdstat_set_flags`, `fd_fdstat_set_rights`, `fd_filestat_get`, `fd_filestat_set_size`, `fd_filestat_set_times`, `fd_pread`, `fd_prestat_dir_name`, `fd_prestat_get`, `fd_pwrite`, `fd_read`, `fd_readdir`, `fd_renumber`, `fd_seek`, `fd_sync`, `fd_tell`, `fd_write`, `path_create_directory`, `path_filestat_get`, `path_filestat_set_times`, `path_link`, `path_open`, `path_readlink`, `path_remove_directory`, `path_rename`, `path_symlink`, `path_unlink_file`, `poll_oneoff`, `proc_exit`, `proc_raise`, `random_get`, `sched_yield`, `sock_accept`, `sock_recv`, `sock_send`, `sock_shutdown`
 - `wasi:io/error` — `[resource-drop]error`

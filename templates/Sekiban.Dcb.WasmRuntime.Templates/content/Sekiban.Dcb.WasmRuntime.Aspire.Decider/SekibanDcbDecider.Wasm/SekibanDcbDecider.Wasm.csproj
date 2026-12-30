@@ -1,4 +1,4 @@
-<Project Sdk="NetWasm.Sdk/0.17.0">
+<Project Sdk="NetWasm.Sdk/0.18.1">
   <PropertyGroup>
     <TargetFramework>net11.0-netwasm</TargetFramework>
     <OutputType>CoreModule</OutputType>
