@@ -5,7 +5,7 @@
     <PackageId>Sekiban.Dcb.WasmRuntime.NetWasm.Tool</PackageId>
     <Version>0.1.0-preview.2</Version>
     <Authors>J-Tech Japan</Authors>
-    <Description>Local preview for payload-only Sekiban NetWasm projections</Description>
+    <Description>Build payload-only Sekiban C# projections with NetWasm, .NET WASI or csharpc.</Description>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <OutputType>Exe</OutputType>

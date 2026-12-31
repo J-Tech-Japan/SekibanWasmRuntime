@@ -293,7 +293,7 @@ Only the validated fallback can read the populated equipment snapshots.
 
 ## Install the local generator preview
 
-Use a clean checkout and the pinned .NET 10 SDK. Pack the tool, then install
+Use a clean checkout and the .NET 11 SDK. Pack the tool, then install
 it from a private local feed. The [tool readme](Generator/README.md) describes
 the prerequisites, input contract and standalone command.
 

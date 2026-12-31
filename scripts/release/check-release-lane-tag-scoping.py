@@ -159,7 +159,7 @@ def main() -> int:
     expect("templates validate on v1.0.0-preview.2", job_runs(TEMPLATES_LANE, "validate", incident), False)
     expect("templates validate on rust-v0.1.1", job_runs(TEMPLATES_LANE, "validate", rust), False)
 
-    for tag, runtime in [("v2.4.0", True), ("templates-v2.6.0", False)]:
+    for tag, runtime in [("v2.4.0", True), ("templates-v2.7.0", False)]:
         event = release(tag)
         for job in ("readiness", "publish"):
             expect(f"NuGet {job} on {tag}", job_runs(NUGET_LANE, job, event), runtime)
@@ -203,10 +203,19 @@ def main() -> int:
     expect("nuget readiness on pull_request", job_runs(NUGET_LANE, "readiness", pull_request), True)
     expect("nuget publish on pull_request", job_runs(NUGET_LANE, "publish", pull_request), False)
 
+    print("\nOnly the dedicated tool release publishes the tool")
+    tool = release("netwasm-tool-v0.1.0-preview.2")
+    for job in ("publish", "validate"):
+        expect(f"templates {job} for tool", job_runs(TEMPLATES_LANE, job, tool), False)
+    expect("runtime publish for tool", job_runs(NUGET_LANE, "publish", tool), False)
+    expect("tool publish", job_runs(TEMPLATES_LANE, "publish-tool", tool), True)
+    for context in [release("templates-v2.7.0"), release("v2.4.0"), dispatch_publish, pull_request, dict(tool, repository="someone/fork")]:
+        expect(f"no tool publish for {context}", job_runs(TEMPLATES_LANE, "publish-tool", context), False)
+
     print("\nTemplate smoke uses the registry for every publication")
     steps = yaml.safe_load((REPO_ROOT / TEMPLATES_LANE).read_text())["jobs"]["validate"]["steps"]
     guards = {step.get("id"): step.get("if") for step in steps}
-    for context in [release("templates-v2.6.0"), dispatch_publish, dispatch_check, pull_request]:
+    for context in [release("templates-v2.7.0"), dispatch_publish, dispatch_check, pull_request]:
         publish = job_runs(TEMPLATES_LANE, "publish", context)
         expect(f"pull registry image for {context}", evaluate(guards["pull-runtime"], context), publish)
         expect(f"build local image for {context}", evaluate(guards["build-runtime"], context), not publish)

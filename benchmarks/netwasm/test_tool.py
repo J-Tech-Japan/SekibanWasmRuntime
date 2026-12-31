@@ -77,6 +77,9 @@ def smoke(root):
     states = [json.loads(s) for s in json.loads(result)[0]]
     if states != [{"quantity": n} for n in [0, 10, 6, 7]]:
         raise ValueError(states)
+    if destination := os.environ.get("TESTED_TOOL_DIR"):
+        Path(destination).mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(package, Path(destination) / package.name)
     print(json.dumps(dict(bytes=len(data), sha256=hashlib.sha256(data).hexdigest(), states=states)))
 
 

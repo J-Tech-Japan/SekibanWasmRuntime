@@ -6,7 +6,7 @@
 ## Install
 
 ```bash
-dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.6.0
+dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.7.0
 ```
 
 The generated app uses the target runtime package line `2.4.0`. <!-- release-lane: current-package-version -->
@@ -30,7 +30,7 @@ The sample restores a snapshot in a fresh instance and checks for six items.
 
 ## sekiban-wasm
 
-In a package built from this checkout, select the projection compiler with
+In Templates 2.7.0, select the projection compiler with
 `dotnet new sekiban-wasm -n MyInventory --compiler netwasm`.
 Experimental choices are `dotnet` (.NET 11 wasi-experimental workload, WASI SDK 33)
 and `csharpc` (0.2.1-alpha on PATH, WASI SDK 27). Set WASI_SDK_PATH for these

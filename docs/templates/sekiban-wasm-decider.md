@@ -19,7 +19,7 @@ default is the `2.4.0` image.
 
 ```bash
 # From NuGet (after the templates package is published):
-dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.6.0
+dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.7.0
 
 # From a locally packed nupkg (pre-publish / development):
 dotnet pack templates/Sekiban.Dcb.WasmRuntime.Templates/Sekiban.Dcb.WasmRuntime.Templates.csproj \
