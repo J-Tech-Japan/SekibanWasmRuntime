@@ -1,5 +1,10 @@
 # Changelog
 
+## Templates 2.7.0 and NetWasm Tool 0.1.0-preview.2
+
+- Select `netwasm` (default), `dotnet` or `csharpc` for C# stock projections. The experimental compilers require separate WASI SDKs.
+- Install the [projection tool](benchmarks/netwasm/Generator/README.md) from NuGet. Aspire Decider stays on NetWasm. Runtime and container remain at 2.4.0.
+
 ## Templates 2.6.0
 
 - Add `sekiban-wasm-blood` with local snapshot replay on Runtime 2.4.0. The two C# templates remain available without Blood.

@@ -1,4 +1,12 @@
-# Sekiban NetWasm local preview
+# Sekiban NetWasm Tool
+
+```sh
+dotnet tool install --global Sekiban.Dcb.WasmRuntime.NetWasm.Tool --version 0.1.0-preview.2
+```
+
+Start with the [stock example](https://github.com/J-Tech-Japan/SekibanWasmRuntime/tree/netwasm-tool-v0.1.0-preview.2/benchmarks/netwasm/Profiles/Stock).
+From its directory, use `sekiban-netwasm domain.json projection ../stock-out --compiler netwasm --build`.
+
 
 Generate a payload-only projection from trusted C# source. This tool requires
 a .NET 11 runtime. Install the .NET 11 SDK (tested with 11.0.100) and put
@@ -49,7 +57,7 @@ hosts one selected projection. See the repository's benchmarks/netwasm/Profiles
 for a complete example. This is an experimental tool and changes no runtime
 defaults.
 
-## Selecting a compiler from this checkout
+## Selecting a compiler
 
 The default is `netwasm` (NetWasm GC). Two experimental options compile the same
 payload-only C# projection and expose the scalar ABI directly. Both need

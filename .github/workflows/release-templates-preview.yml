@@ -26,7 +26,7 @@ on:
       package_version:
         description: 'Templates package version to validate (and publish when publish=true)'
         required: true
-        default: '2.6.0'
+        default: '2.7.0'
       runtime_package_version:
         description: 'Runtime package version asserted by the Templates README'
         required: true
@@ -48,7 +48,7 @@ permissions:
 
 env:
   # templates-v* release tag wins; workflow_dispatch input is the fallback.
-  RAW_PACKAGE_VERSION: ${{ github.event.release.tag_name || inputs.package_version || '2.6.0' }}
+  RAW_PACKAGE_VERSION: ${{ github.event.release.tag_name || inputs.package_version || '2.7.0' }}
   RUNTIME_PACKAGE_VERSION: ${{ inputs.runtime_package_version || '2.4.0' }}
   SEKIBAN_DCB_VERSION: ${{ inputs.dcb_version || '11.2.1' }}
 
@@ -287,3 +287,65 @@ jobs:
             --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" \
             --source https://api.nuget.org/v3/index.json \
             --skip-duplicate
+
+  # Separate tool tag and artifact. Reuse the protected template publisher.
+  validate-tool:
+    name: Pack, install and replay the projection tool
+    if: github.event_name == 'pull_request' || (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'netwasm-tool-v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo install wasm-tools --version 1.244.0 --locked
+      - name: Verify tool package and release tag
+        env:
+          TESTED_TOOL_DIR: artifacts/tested-tool
+        run: |
+          set -euo pipefail
+          python3 benchmarks/netwasm/test_tool.py
+          if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+            test -s "$TESTED_TOOL_DIR/Sekiban.Dcb.WasmRuntime.NetWasm.Tool.${GITHUB_REF_NAME#netwasm-tool-v}.nupkg"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tested-netwasm-tool
+          path: artifacts/tested-tool/*.nupkg
+          if-no-files-found: error
+
+  publish-tool:
+    name: Publish tested NetWasm Tool to NuGet
+    needs: validate-tool
+    if: >-
+      github.repository == 'J-Tech-Japan/SekibanWasmRuntime' &&
+      github.event_name == 'release' && startsWith(github.event.release.tag_name, 'netwasm-tool-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: templates-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          name: tested-netwasm-tool
+          path: tested
+      - uses: NuGet/login@v1
+        id: nuget-login
+        with:
+          user: tomohisa_takaoka
+      - name: Publish the verified tool
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          dotnet nuget push "tested/Sekiban.Dcb.WasmRuntime.NetWasm.Tool.${GITHUB_REF_NAME#netwasm-tool-v}.nupkg" \
+            --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json

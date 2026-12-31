@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import tempfile
 from zipfile import ZipFile
@@ -23,6 +24,13 @@ def smoke(root):
         if (len(names) != len(set(names)) or "LICENSE" not in names or
                 any("netwasm.sdk" in n.lower() for n in names)):
             raise ValueError("Unexpected tool package layout")
+        # The SDK's ReadyToRun Roslyn works on the build machine but fails
+        # across architectures. Portable AnyCPU Roslyn uses an I386 PE header.
+        for assembly in ("Microsoft.CodeAnalysis", "Microsoft.CodeAnalysis.CSharp"):
+            data = archive.read(f"tools/net11.0/any/{assembly}.dll")
+            pe = struct.unpack_from("<I", data, 0x3c)[0]
+            if struct.unpack_from("<H", data, pe + 4)[0] != 0x14c:
+                raise ValueError(f"Architecture-specific Roslyn in tool package: {assembly}")
 
     settings = root / "feed.config"
     settings.write_text('<configuration><packageSources><clear/><add key="local" value="feed"/>'
@@ -77,6 +85,9 @@ def smoke(root):
     states = [json.loads(s) for s in json.loads(result)[0]]
     if states != [{"quantity": n} for n in [0, 10, 6, 7]]:
         raise ValueError(states)
+    if destination := os.environ.get("TESTED_TOOL_DIR"):
+        Path(destination).mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(package, Path(destination) / package.name)
     print(json.dumps(dict(bytes=len(data), sha256=hashlib.sha256(data).hexdigest(), states=states)))
 
 
