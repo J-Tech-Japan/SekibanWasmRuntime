@@ -14,12 +14,36 @@ compilation parallelism use `RAYON_NUM_THREADS=2 bash run.sh`.
 
 - Edit the trusted C# projection in Domain and the example events in Runner.
   This profile uses event payloads only. It does not supply tags or metadata.
-- Generator uses SDK Roslyn during the build. NetWasm.Sdk 0.18.1 compiles the
+- Generator uses SDK Roslyn during the build. By default NetWasm.Sdk 0.18.1 compiles the
   guest with GC and O3. Only the Wasmtime runtime is needed by the runner.
 - To reuse the output, run
   `dotnet run -c Release --project Runner -- artifacts/projection.wasm`.
 
+## Guest compiler
+
+This project was created with `--compiler SEKIBAN_GUEST_COMPILER`.
+Override it per build with e.g. `bash run.sh --compiler dotnet`.
+
+The default is `netwasm` (NetWasm GC). Two experimental options compile the same
+payload-only C# projection and expose the scalar ABI directly. Both need
+wasm-tools and the .NET 11 SDK. Set `WASI_SDK_PATH` to the extracted SDK root
+for the selected compiler before building.
+
+- `dotnet` uses the .NET 11 Mono WASI workload. Run
+  `dotnet workload install wasi-experimental` and use WASI SDK 33. The Preview 1
+  reactor depends on internal linker targets tested with .NET SDK 11.0.100.
+- `csharpc` uses [csharpc 0.2.1-alpha](https://github.com/jonathanperis/csharpc/releases/tag/v0.2.1-alpha)
+  on PATH with WASI SDK 27 and LLVM optimization level O3.
+
+Tested on macOS arm64 with the stock records, switch and generated JSON context.
+Check your own domain with the runner. Compiler support for other framework
+APIs can vary. The hand-written LLVM benchmark uses different serialization
+and does not predict the size or throughput of this generated guest.
+
 ## Optional SQLite HTTP service
+
+The pinned HTTP quickstart below always builds with NetWasm.
+
 
 The console example keeps state in memory. To publish a .NET 11 HTTP host,
 run these commands from this

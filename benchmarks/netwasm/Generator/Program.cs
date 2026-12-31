@@ -17,8 +17,23 @@ catch (Exception error)
 
 static void Generate(string[] args)
 {
-    if (args.Length is not (3 or 4) || args.Length == 4 && args[3] != "--build")
-        throw new ArgumentException("Usage: sekiban-netwasm domain.json profile new-directory [--build]");
+    const string usage = "Usage: sekiban-netwasm domain.json profile new-directory [--build] [--compiler netwasm|dotnet|csharpc]";
+    if (args.Length < 3) throw new ArgumentException(usage);
+    string? selected = null;
+    var build = false;
+    for (int i = 3; i < args.Length; i++)
+    {
+        if (args[i] == "--build" && !build) build = true;
+        else if (args[i] == "--compiler" && selected == null && i + 1 < args.Length)
+            selected = args[++i];
+        else throw new ArgumentException(usage);
+    }
+    var compiler = selected ?? "netwasm";
+    if (compiler is not ("netwasm" or "dotnet" or "csharpc"))
+        throw new ArgumentException(usage);
+    var direct = compiler != "netwasm";
+    if (direct && args[1] != "projection")
+        throw new ArgumentException($"{compiler} supports the projection profile only. Use netwasm for {args[1]}.");
     var config = JsonSerializer.Deserialize<Domain>(File.ReadAllText(args[0]),
         new JsonSerializerOptions { UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow })
         ?? throw new ArgumentException("Missing configuration");
@@ -113,6 +128,9 @@ static void Generate(string[] args)
     var update = config.Owned
         ? "state!.ApplyOwned(ev);"
         : $"state = {projection}.Project(state!, ev, [], null!, default!);";
+    string Export(string name) => direct
+        ? $"[UnmanagedCallersOnly(EntryPoint = \"{name}\")] public static"
+        : "public static partial";
     var source = $$"""
     #nullable enable
     using System.Runtime.InteropServices;
@@ -134,11 +152,11 @@ static void Generate(string[] args)
         private static bool active;
         private static string Read(int ptr, int size) =>
             Marshal.PtrToStringUTF8((IntPtr)ptr, size) ?? throw new InvalidOperationException();
-        public static partial int Alloc(int size) => (int)Marshal.AllocHGlobal(size);
-        public static partial void Dealloc(int ptr, int size) => Marshal.FreeHGlobal((IntPtr)ptr);
+        {{Export("alloc")}} int Alloc(int size) => (int)Marshal.AllocHGlobal(size);
+        {{Export("dealloc")}} void Dealloc(int ptr, int size) => Marshal.FreeHGlobal((IntPtr)ptr);
         private static long Write(byte[] bytes)
         {
-            var ptr = Alloc(bytes.Length);
+            var ptr = (int)Marshal.AllocHGlobal(bytes.Length);
             Marshal.Copy(bytes, 0, (IntPtr)ptr, bytes.Length);
             return ((long)ptr << 32) | (uint)bytes.Length;
         }
@@ -146,7 +164,7 @@ static void Generate(string[] args)
         {
             if (!active || id != 1) throw new InvalidOperationException();
         }
-        public static partial int CreateInstance(int ptr, int size)
+        {{Export("create_instance")}} int CreateInstance(int ptr, int size)
         {
             var name = Read(ptr, size);
             if (active) return -1;
@@ -156,7 +174,7 @@ static void Generate(string[] args)
             active = true;
             return 1;
         }
-        public static partial void ApplyEvent(int id, int k, int kl, int v, int vl)
+        {{Export("apply_event")}} void ApplyEvent(int id, int k, int kl, int v, int vl)
         {
             Check(id);
             Apply(Read(k, kl), Read(v, vl));
@@ -173,13 +191,13 @@ static void Generate(string[] args)
             {{apply}}
             {{update}}
         }
-        public static partial long SerializeState(int id)
+        {{Export("serialize_state")}} long SerializeState(int id)
         {
             Check(id);
             {{save}}
             return Write(JsonSerializer.SerializeToUtf8Bytes(state!, GuestJson.Default.{{projection}}));
         }
-        public static partial void RestoreState(int id, int ptr, int size)
+        {{Export("restore_state")}} void RestoreState(int id, int ptr, int size)
         {
             Check(id);
             var json = Read(ptr, size);
@@ -189,25 +207,49 @@ static void Generate(string[] args)
     }
     """;
 
-    var wit = File.ReadAllLines(Path.Combine(templates, "replay.wit"))
-        .Where(line => level >= 1 || !line.Contains("apply-events-batch"))
-        .Where(line => level >= 2 || !line.Contains("execute-"));
-
-    Directory.CreateDirectory(Path.Combine(output, "wit"));
-    File.WriteAllLines(Path.Combine(output, "wit/replay.wit"), wit);
+    Directory.CreateDirectory(output);
+    var project = XDocument.Load(Path.Combine(templates, "Guest.xml"));
+    if (direct)
+    {
+        var sdk = compiler == "dotnet" ? "Microsoft.NET.Sdk.WebAssembly" : "Microsoft.NET.Sdk";
+        var dependencies = project.Descendants("PackageReference").ToArray();
+        project = XDocument.Parse($"""
+            <Project Sdk="{sdk}">
+              <PropertyGroup>
+                <TargetFramework>net11.0</TargetFramework>
+                <OutputType>Library</OutputType>
+                <ImplicitUsings>enable</ImplicitUsings>
+                <Nullable>enable</Nullable>
+              </PropertyGroup>
+            </Project>
+            """);
+        project.Root!.Add(new XElement("ItemGroup", dependencies));
+        if (compiler == "dotnet")
+        {
+            File.Copy(Path.Combine(templates, "Reactor.props"), Path.Combine(output, "Reactor.props"));
+            project.Root!.Add(new XElement("Import", new XAttribute("Project", "Reactor.props")));
+        }
+    }
+    else
+    {
+        var wit = File.ReadAllLines(Path.Combine(templates, "replay.wit"))
+            .Where(line => level >= 1 || !line.Contains("apply-events-batch"))
+            .Where(line => level >= 2 || !line.Contains("execute-"));
+        Directory.CreateDirectory(Path.Combine(output, "wit"));
+        File.WriteAllLines(Path.Combine(output, "wit/replay.wit"), wit);
+    }
     File.WriteAllText(Path.Combine(output, "Replay.g.cs"), source);
     if (level >= 1) File.Copy(Path.Combine(templates, "Batch.cs"), Path.Combine(output, "Batch.cs"));
     if (level >= 2) sources.Add(Path.GetFullPath(config.QueryAdapter, root));
-    var project = XDocument.Load(Path.Combine(templates, "Guest.xml"));
     project.Root!.Add(new XElement("ItemGroup", sources.Order(StringComparer.Ordinal).Select(path =>
         new XElement("Compile", new XAttribute("Include", Path.GetRelativePath(output, path))))));
     project.Save(Path.Combine(output, "Generated.csproj"));
     Console.WriteLine($"{args[1]} {wire} [{string.Join(", ", events)}]");
 
     File.Copy(Path.Combine(templates, "global.json"), Path.Combine(output, "global.json"));
-    if (args.Length == 4)
+    if (build)
     {
-        GuestBuilder.Publish(output, level);
+        GuestBuilder.Publish(output, level, compiler);
         if (level == 0)
         {
             const string module = "projection.wasm";

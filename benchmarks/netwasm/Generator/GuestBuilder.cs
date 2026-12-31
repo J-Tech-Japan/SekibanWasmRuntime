@@ -6,9 +6,25 @@ using System.Text.RegularExpressions;
 internal static class GuestBuilder
 {
     // Same scalar ABI as run.adapt. Keep this independent of the Python checkout.
-    public static void Publish(string directory, int level)
+    public static void Publish(string directory, int level, string compiler)
     {
         var publish = Path.Combine(directory, "publish");
+        if (compiler != "netwasm")
+        {
+            var module = Path.Combine(directory, "Generated.wasm");
+            if (compiler == "csharpc")
+                Run(directory, "csharpc", "--target", "wasm32-wasip1", "--nativelib", "-O3",
+                    "Generated.csproj", "-o", module);
+            else
+            {
+                Run(directory, "dotnet", "publish", "Generated.csproj", "-c", "Release");
+                module = Path.Combine(directory, "bin", "Release", "reactor", "Generated.wasm");
+                if (!File.Exists(module))
+                    throw new InvalidOperationException("No WASI reactor. Install the .NET 11 wasi-experimental workload and set WASI_SDK_PATH to WASI SDK 33.");
+            }
+            StripAndValidate(directory, module);
+            return;
+        }
         Run(directory, "dotnet", "publish", "Generated.csproj", "-c", "Release", "-o", publish);
         using var assets = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(directory, "obj/project.assets.json")));
         if (assets.RootElement.GetProperty("libraries").EnumerateObject().Any(x =>
@@ -39,13 +55,8 @@ internal static class GuestBuilder
         }
         File.WriteAllText(wat, text.Append(')').ToString());
         var adapted = Path.Combine(publish, "adapted.wasm");
-        var stripped = Path.Combine(publish, "stripped.wasm");
         Run(directory, "wasm-tools", "parse", wat, "-o", adapted);
-        Run(directory, "wasm-tools", "strip", "--all", adapted, "-o", stripped);
-        Run(directory, "wasm-tools", "validate", stripped);
-        var output = Path.Combine(directory, "projection.wasm");
-        File.Move(stripped, output);
-        Console.WriteLine(output);
+        StripAndValidate(directory, adapted);
 
         void Wrap(string name, int count, string? result = null)
         {
@@ -59,6 +70,16 @@ internal static class GuestBuilder
             if (result != null) text.Append($" local.get {count}");
             text.AppendLine(")");
         }
+    }
+
+    private static void StripAndValidate(string directory, string module)
+    {
+        var stripped = Path.Combine(directory, "stripped.wasm");
+        Run(directory, "wasm-tools", "strip", "--all", module, "-o", stripped);
+        Run(directory, "wasm-tools", "validate", stripped);
+        var output = Path.Combine(directory, "projection.wasm");
+        File.Move(stripped, output);
+        Console.WriteLine(output);
     }
 
     private static void Run(string directory, string command, params string[] args)

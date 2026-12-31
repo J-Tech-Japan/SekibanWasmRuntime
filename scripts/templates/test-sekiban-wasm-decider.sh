@@ -170,6 +170,22 @@ generate_and_build() {
   log "$name (IncludeTests=$include_tests) OK"
 }
 
+log "checking stock compiler choices"
+if dotnet new sekiban-wasm -n Invalid --compiler bogus -o "$WORK_DIR/Invalid"; then
+  fail "accepted an unknown compiler"
+fi
+for compiler in dotnet csharpc; do
+  sample="$WORK_DIR/Stock$compiler"
+  dotnet new sekiban-wasm -n "Stock$compiler" -o "$sample" --compiler "$compiler" || fail "$compiler generation"
+  grep -Fq "compiler=\"$compiler\"" "$sample/run.sh" || fail "$compiler selection"
+  [[ -f "$sample/Generator/Templates/Reactor.props" ]] || fail "missing reactor settings"
+  if [[ "${TEST_GUEST_COMPILERS:-0}" == 1 ]]; then
+    sdk="${DOTNET_WASI_SDK_PATH:?}"
+    if [[ "$compiler" == csharpc ]]; then sdk="${CSHARPC_WASI_SDK_PATH:?}"; fi
+    WASI_SDK_PATH="$sdk" bash "$sample/run.sh" || fail "$compiler build and replay"
+  fi
+done
+
 log "checking the independent Blood stock template"
 blood_stock="$WORK_DIR/AcmeBlood"
 dotnet new sekiban-wasm-blood -n AcmeBlood -o "$blood_stock" || fail "Blood generation failed"
@@ -185,6 +201,7 @@ fi
 log "generating and executing the .NET 11 NetWasm projection"
 stock="$WORK_DIR/AcmeStock"
 (cd "$WORK_DIR" && dotnet new sekiban-wasm -n AcmeStock) || fail "stock generation failed"
+grep -Fq 'compiler="netwasm"' "$stock/run.sh" || fail "stock default changed"
 [[ -f "$stock/Runner/AcmeStock.csproj" ]] || fail "stock project was not renamed"
 grep -q 'NetWasm.Sdk/0.18.1"' "$stock/Generator/Templates/Guest.xml" || fail "expected NetWasm.Sdk 0.18.1"
 (cd "$stock" && bash run.sh) || fail "stock build or replay failed"

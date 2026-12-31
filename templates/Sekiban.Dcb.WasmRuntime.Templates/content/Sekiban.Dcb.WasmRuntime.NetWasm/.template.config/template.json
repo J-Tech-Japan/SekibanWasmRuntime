@@ -3,10 +3,24 @@
   "author": "J-Tech Japan, Inc.",
   "classifications": ["Sekiban", "Event Sourcing", "WASM", "NetWasm"],
   "identity": "Sekiban.Dcb.WasmRuntime.NetWasm",
-  "name": "Sekiban local NetWasm stock projection (.NET 11)",
+  "name": "Sekiban local C# stock projection (.NET 11)",
   "shortName": "sekiban-wasm",
   "sourceName": "StockDemo",
   "preferNameDirectory": true,
   "tags": { "language": "C#", "type": "solution" },
+  "symbols": {
+    "compiler": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "netwasm",
+      "replaces": "SEKIBAN_GUEST_COMPILER",
+      "description": "WASM compiler for the stock projection.",
+      "choices": [
+        { "choice": "netwasm", "description": "NetWasm GC (default)" },
+        { "choice": "dotnet", "description": "Experimental .NET 11 WASI reactor" },
+        { "choice": "csharpc", "description": "Experimental csharpc LLVM reactor" }
+      ]
+    }
+  },
   "sources": [{ "copyOnly": ["Generator/**", "Domain/**"] }]
 }
