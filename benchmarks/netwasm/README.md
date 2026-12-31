@@ -344,8 +344,8 @@ Use run.measure(module, 100, True) for process peak RSS including compilation.
 
 Omitting --profile builds all four. Each generated .NET 11 project and its
 stripped core Wasm are under a new artifacts/profiles-* directory. Review the
-generated Replay.g.cs, WIT and project there. The separate .NET 10 build tool
-uses SDK Roslyn syntax trees before the WIT and JSON source generators run.
+generated Replay.g.cs, WIT and project there. The separate .NET 11 build tool
+uses Roslyn syntax trees before the WIT and JSON source generators run.
 It emits direct dispatch and typed JSON metadata. The build checks the guest
 restore graph for Microsoft.CodeAnalysis packages. The compiler tool is not
 a guest dependency. No packaged default changes.
