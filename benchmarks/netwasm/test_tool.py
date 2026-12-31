@@ -34,6 +34,25 @@ def smoke(root):
     tool = tools / ("sekiban-netwasm.exe" if os.name == "nt" else "sekiban-netwasm")
     config = root / "Stock sample/domain.json"
     shutil.copytree(run.ROOT / "Profiles/Stock", config.parent)
+    for profile, options in [
+        ("projection", ["--compiler"]),
+        ("projection", ["--compiler", "invalid"]),
+        ("projection", ["--compiler", "dotnet", "--compiler", "netwasm"]),
+        ("query", ["--compiler", "csharpc"]),
+        ("batch", ["--compiler", "dotnet"]),
+    ]:
+        rejected = root / "Rejected"
+        result = subprocess.run([tool, config, profile, rejected, *options], cwd=root,
+                                capture_output=True, text=True)
+        if not result.returncode or rejected.exists() or "netwasm" not in result.stderr:
+            raise ValueError((profile, options, result.stderr))
+    for compiler in ("dotnet", "csharpc"):
+        output = root / compiler
+        subprocess.run([tool, config, "projection", output, "--compiler", compiler], cwd=root, check=True)
+        if (output / "Reactor.props").exists() != (compiler == "dotnet"):
+            raise ValueError(compiler)
+        if 'UnmanagedCallersOnly(EntryPoint = "apply_event")' not in (output / "Replay.g.cs").read_text():
+            raise ValueError("Missing projection export")
     project = root / "Stock guest"
     cmd = [tool, config, "projection", project, "--build"]
     subprocess.run(cmd, cwd=root, check=True)

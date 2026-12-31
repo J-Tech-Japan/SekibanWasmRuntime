@@ -1,0 +1,24 @@
+<Project>
+  <!-- The .NET 11 WASI workload links Preview 2 HTTP components by default.
+       Sekiban loads a core Preview 1 reactor, without an HTTP entry point. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <WasmAppDir>$(MSBuildProjectDirectory)/bin/$(Configuration)/reactor</WasmAppDir>
+    <RuntimeIdentifier>wasi-wasm</RuntimeIdentifier>
+    <UsingWasiRuntimeWorkload>true</UsingWasiRuntimeWorkload>
+    <WasmSingleFileBundle>true</WasmSingleFileBundle>
+    <WasmBuildNative>true</WasmBuildNative>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <WASI_SDK_PATH Condition="'$(WASI_SDK_PATH)' != ''">$([MSBuild]::EnsureTrailingSlash('$(WASI_SDK_PATH)'))</WASI_SDK_PATH>
+  </PropertyGroup>
+  <ItemGroup>
+    <TrimmerRootAssembly Include="$(MSBuildProjectName)" />
+    <LinkerArg Include="-mexec-model=reactor" />
+  </ItemGroup>
+  <Target Name="SekibanCoreReactor" AfterTargets="_WasiWriteRspForLinking">
+    <ItemGroup>
+      <_WasmLinkStepArgs Remove="@(_WasmLinkStepArgs)" Condition="$([System.String]::Copy('%(_WasmLinkStepArgs.Identity)').StartsWith('-Wl,--component-type,'))" />
+      <_WasmLinkStepArgs Include="--target=wasm32-wasip1" />
+    </ItemGroup>
+  </Target>
+</Project>

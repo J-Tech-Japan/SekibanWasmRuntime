@@ -5,8 +5,15 @@ if [[ ${1:-} == --native-aot || ( $# == 0 && -n ${WASM_PROJ:-} ) ]]; then
   [[ $# -le 1 ]] || exit 2
   exec "$root/scripts/wasm/build-native-aot.sh"
 fi
+compiler="netwasm"
+if [[ ${1:-} == --compiler ]]; then
+  case "${2:-}" in
+    netwasm|dotnet|csharpc) compiler="$2"; shift 2 ;;
+    *) echo "Expected --compiler netwasm|dotnet|csharpc" >&2; exit 2 ;;
+  esac
+fi
 if [[ $# -gt 2 || ${1:-} == -* ]]; then
-  echo "Usage: scripts/build-wasm.sh [domain.json [new-output-directory]] | --native-aot" >&2
+  echo "Usage: scripts/build-wasm.sh [--compiler netwasm|dotnet|csharpc] [domain.json [new-output-directory]] | --native-aot" >&2
   [[ ${1:-} == --help ]] && exit 0
   exit 2
 fi
@@ -23,7 +30,7 @@ work="$(cd "$work" && pwd -P)"
 trap 'rm -rf -- "$work"' EXIT
 cd "$root"
 NetWasmOptimization=O3 NetWasmManagedMethodInlining=Auto dotnet run -c Release \
-  --project benchmarks/netwasm/Generator -- "$domain" projection "$work/guest" --build
+  --project benchmarks/netwasm/Generator -- "$domain" projection "$work/guest" --build --compiler "$compiler"
 dotnet publish src/runtime/Sekiban.Dcb.WasmRuntime.Host -c Release \
   --no-self-contained -p:UseAppHost=false -o "$work/runtime"
 cp "$work/guest/"{projection.wasm,sekiban-manifest.json} "$work/runtime/"

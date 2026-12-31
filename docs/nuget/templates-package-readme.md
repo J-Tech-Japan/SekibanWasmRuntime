@@ -30,6 +30,13 @@ The sample restores a snapshot in a fresh instance and checks for six items.
 
 ## sekiban-wasm
 
+In a package built from this checkout, select the projection compiler with
+`dotnet new sekiban-wasm -n MyInventory --compiler netwasm`.
+Experimental choices are `dotnet` (.NET 11 wasi-experimental workload, WASI SDK 33)
+and `csharpc` (0.2.1-alpha on PATH, WASI SDK 27). Set WASI_SDK_PATH for these
+builds as described in the generated README. The published 2.6.0 package
+predates this option. The Aspire Decider still requires NetWasm.
+
 Run an in-process stock projection with the .NET 11 SDK, Bash and wasm-tools
 1.244.0 on macOS or Linux. Review the [compiler terms](https://github.com/zion-sati/NetWasm/blob/main/docs/licensing.md).
 The example builds a payload-only NetWasm 0.18.1 GC guest and restores a

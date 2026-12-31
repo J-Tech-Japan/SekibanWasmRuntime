@@ -29,7 +29,7 @@
     <!-- Share the standalone generator and stock domain without shipping a compiler binary. -->
     <Content Include="../../benchmarks/netwasm/Generator/*.cs"
              PackagePath="content/Sekiban.Dcb.WasmRuntime.NetWasm/Generator/" />
-    <Content Include="../../benchmarks/netwasm/Profiles/Guest.xml;../../benchmarks/netwasm/Profiles/Batch.cs;../../benchmarks/netwasm/Full/wit/replay.wit;../../benchmarks/netwasm/net11/global.json"
+    <Content Include="../../benchmarks/netwasm/Profiles/Reactor.props;../../benchmarks/netwasm/Profiles/Guest.xml;../../benchmarks/netwasm/Profiles/Batch.cs;../../benchmarks/netwasm/Full/wit/replay.wit;../../benchmarks/netwasm/net11/global.json"
              PackagePath="content/Sekiban.Dcb.WasmRuntime.NetWasm/Generator/Templates/" />
     <Content Include="../../benchmarks/netwasm/Profiles/Stock/*.cs;../../benchmarks/netwasm/Profiles/Stock/domain.json"
              PackagePath="content/Sekiban.Dcb.WasmRuntime.NetWasm/Domain/" />

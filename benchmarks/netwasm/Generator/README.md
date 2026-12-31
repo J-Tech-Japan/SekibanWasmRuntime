@@ -2,7 +2,7 @@
 
 Generate a payload-only projection from trusted C# source. This tool requires
 a .NET 11 runtime. Install the .NET 11 SDK (tested with 11.0.100) and put
-wasm-tools 1.244.0 on PATH to build the Wasm. The generated project restores
+wasm-tools 1.244.0 on PATH to build the Wasm. By default the generated project restores
 NetWasm.Sdk 0.18.1 and Sekiban.Dcb.WithoutResult 11.2.1 from NuGet. The guest keeps the 2 GiB linear memory limit. Check
 the SDK's build entitlement and applicable notices before building for
 distribution. The tool does not bundle the NetWasm compiler.
@@ -48,3 +48,36 @@ payload with {} as its empty state. Profile names are lowercase. Each Store
 hosts one selected projection. See the repository's benchmarks/netwasm/Profiles
 for a complete example. This is an experimental tool and changes no runtime
 defaults.
+
+## Selecting a compiler from this checkout
+
+The default is `netwasm` (NetWasm GC). Two experimental options compile the same
+payload-only C# projection and expose the scalar ABI directly. Both need
+wasm-tools and the .NET 11 SDK. Set `WASI_SDK_PATH` to the extracted SDK root
+for the selected compiler before building.
+
+- `dotnet` uses the .NET 11 Mono WASI workload. Run
+  `dotnet workload install wasi-experimental` and use WASI SDK 33. The Preview 1
+  reactor depends on internal linker targets tested with .NET SDK 11.0.100.
+- `csharpc` uses [csharpc 0.2.1-alpha](https://github.com/jonathanperis/csharpc/releases/tag/v0.2.1-alpha)
+  on PATH with WASI SDK 27 and LLVM optimization level O3.
+
+Tested on macOS arm64 with the stock records, switch and generated JSON context.
+Check your own domain with the runner. Compiler support for other framework
+APIs can vary. The hand-written LLVM benchmark uses different serialization
+and does not predict the size or throughput of this generated guest.
+
+From the repository root, after configuring the chosen compiler, run e.g.
+
+```sh
+bash scripts/build-wasm.sh --compiler csharpc
+dotnet run -c Release --project benchmarks/netwasm/Generator -- benchmarks/netwasm/Profiles/Stock/domain.json projection ../fresh-dotnet --compiler dotnet
+```
+
+The second command generates source only. Append `--build` to compile.
+The locally packed tool accepts the same trailing options. The standalone
+`--native-aot` route is separate. Use NetWasm for batch, query, multi and the
+Aspire Decider. Its materialized-view host imports need separate verification.
+
+To test all three packed stock variants, install both toolchains and run
+`TEST_GUEST_COMPILERS=1 DOTNET_WASI_SDK_PATH=/path/to/sdk33 CSHARPC_WASI_SDK_PATH=/path/to/sdk27 bash scripts/templates/test-sekiban-wasm-decider.sh`.
