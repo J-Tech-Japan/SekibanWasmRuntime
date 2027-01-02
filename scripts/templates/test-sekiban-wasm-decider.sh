@@ -96,6 +96,21 @@ cat > "$WORK_DIR/NuGet.config" <<EOF
 </configuration>
 EOF
 
+check_formal_files() {
+  local dir="$1"
+  for file in Model.lean Main.lean lean-toolchain lakefile.toml lake-manifest.json transitions.json verify.sh build.sh module.txt Check.csproj Program.cs README.md; do
+    [[ -s "$dir/formal/$file" ]] || fail "missing formal/$file in $dir"
+  done
+}
+
+verify_formal() {
+  local dir="$1"
+  check_formal_files "$dir"
+  if [[ "${TEST_LEAN_REPLAY:-0}" == 1 ]]; then
+    bash "$dir/formal/verify.sh" --built || fail "Lean replay failed in $dir"
+  fi
+}
+
 generate_and_build() {
   local name="$1" include_tests="$2" out_dir="$WORK_DIR/$1-tests-$2"
   log "generating $name (IncludeTests=$include_tests)"
@@ -108,8 +123,13 @@ generate_and_build() {
   grep -Fq '<TargetFramework>net11.0-netwasm</TargetFramework>' "$guest" || fail "expected .NET 11 guest"
   grep -Fq '<NetWasmGarbageCollector>NetWasm</NetWasmGarbageCollector>' "$guest" || fail "expected NetWasm GC"
   [[ ! -e "$sol/$name.Wasm/global.json" && ! -e "$sol/NuGet.wasm.config" ]] || fail "unexpected SDK or WASI override"
-  if [[ "$include_tests" == "true" ]]; then
+  check_formal_files "$sol"
+  if [[ "${TEST_LEAN_REPLAY:-0}" == 1 ]]; then
+    bash "$sol/formal/verify.sh" || fail "Weather Lean build and replay (IncludeTests=$include_tests)"
+  elif [[ "$include_tests" == "true" ]]; then
     (cd "$sol" && bash scripts/build-wasm.sh) || fail "generated decider build failed"
+  fi
+  if [[ "$include_tests" == "true" || "${TEST_LEAN_REPLAY:-0}" == 1 ]]; then
     [[ -s "$sol/modules/$name.wasm" && -s "$sol/config/sekiban-manifest.json" ]] || fail "missing decider artifacts"
   fi
 
@@ -170,6 +190,10 @@ generate_and_build() {
   log "$name (IncludeTests=$include_tests) OK"
 }
 
+if [[ "${TEST_LEAN_REPLAY:-0}" == 1 && "${TEST_BLOOD_REPLAY:-0}" != 1 ]]; then
+  fail "set TEST_BLOOD_REPLAY=1 for cross-language Lean checks"
+fi
+
 log "checking stock compiler choices"
 if dotnet new sekiban-wasm -n Invalid --compiler bogus -o "$WORK_DIR/Invalid"; then
   fail "accepted an unknown compiler"
@@ -183,6 +207,7 @@ for compiler in dotnet csharpc; do
     sdk="${DOTNET_WASI_SDK_PATH:?}"
     if [[ "$compiler" == csharpc ]]; then sdk="${CSHARPC_WASI_SDK_PATH:?}"; fi
     WASI_SDK_PATH="$sdk" bash "$sample/run.sh" || fail "$compiler build and replay"
+    verify_formal "$sample"
   fi
 done
 
@@ -197,6 +222,7 @@ dotnet build "$blood_stock/Runner" -c Release || fail "Blood runner build failed
 if [[ "${TEST_BLOOD_REPLAY:-0}" == 1 ]]; then
   bash "$blood_stock/run.sh" || fail "Blood build or snapshot replay failed"
 fi
+verify_formal "$blood_stock"
 
 log "generating and executing the .NET 11 NetWasm projection"
 stock="$WORK_DIR/AcmeStock"
@@ -205,6 +231,26 @@ grep -Fq 'compiler="netwasm"' "$stock/run.sh" || fail "stock default changed"
 [[ -f "$stock/Runner/AcmeStock.csproj" ]] || fail "stock project was not renamed"
 grep -q 'NetWasm.Sdk/0.18.1"' "$stock/Generator/Templates/Guest.xml" || fail "expected NetWasm.Sdk 0.18.1"
 (cd "$stock" && bash run.sh) || fail "stock build or replay failed"
+verify_formal "$stock"
+cmp "$stock/formal/transitions.json" "$blood_stock/formal/transitions.json" || fail "stock fixture drift"
+if [[ "${TEST_LEAN_REPLAY:-0}" == 1 ]]; then
+  # Both guests must reject the same wrong expectation at exactly the same step.
+  python3 - "$stock/formal/transitions.json" "$WORK_DIR/wrong.json" <<'PYTHON' || fail "negative fixture"
+import json, sys
+from pathlib import Path
+doc = json.loads(Path(sys.argv[1]).read_text())
+doc["cases"][0]["events"][1]["expected"]["quantity"] = 5
+Path(sys.argv[2]).write_text(json.dumps(doc))
+PYTHON
+  for dir in "$stock" "$blood_stock"; do
+    if dotnet run --no-build -c Release --project "$dir/formal/Check.csproj" -- \
+      "$dir/artifacts/projection.wasm" "$WORK_DIR/wrong.json" 2>"$dir/mismatch.log"; then
+      fail "incorrect expectation passed for $dir"
+    fi
+    grep -Fxq 'PROJECTION_MISMATCH inventory/2 Dispatched live: quantity expected 5, got 6' "$dir/mismatch.log" \
+      || fail "unexpected mismatch for $dir"
+  done
+fi
 [[ -s "$stock/artifacts/sekiban-manifest.json" ]] || fail "stock manifest missing"
 (cd "$stock" && RAYON_NUM_THREADS=2 dotnet run --no-build -c Release --project Runner -- artifacts/projection.wasm) \
   || fail "stock replay with two workers failed"
@@ -221,13 +267,13 @@ for path in (file for root in sys.argv[1:] for file in pathlib.Path(root).rglob(
         deps = json.loads(path.read_text())["libraries"]
         stale = [dep for dep, meta in deps.items()
                  if meta["type"] == "package" and dep.startswith("Sekiban.Dcb.")
-                 and not dep.startswith("Sekiban.Dcb.WasmRuntime") and not dep.endswith("/11.2.1")]
+                 and not dep.startswith("Sekiban.Dcb.WasmRuntime") and not dep.endswith("/11.3.0")]
         if stale:
-            raise SystemExit(f"Expected DCB 11.2.1 in {path}, found {stale}")
+            raise SystemExit(f"Expected DCB 11.3.0 in {path}, found {stale}")
         if any("withresult" in dep.lower() for dep in deps):
             raise SystemExit(f"Unexpected WithResult dependency in {path}")
         if ".Wasm/obj/" in path.as_posix() or ".Domain/obj/" in path.as_posix():
-            if "Sekiban.Dcb.WithoutResult/11.2.1" not in deps or any(dep.startswith("ResultBoxes/") for dep in deps):
+            if "Sekiban.Dcb.WithoutResult/11.3.0" not in deps or any(dep.startswith("ResultBoxes/") for dep in deps):
                 raise SystemExit(f"Expected pure WithoutResult dependencies in {path}")
     elif path.suffix in {".cs", ".csproj", ".xml"} and not {"bin", "obj"}.intersection(path.parts):
         if re.search(r"\bWithResult\b|\bResultBox(?:es)?\b", path.read_text(), re.IGNORECASE):

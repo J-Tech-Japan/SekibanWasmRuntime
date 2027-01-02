@@ -24,6 +24,14 @@ service, SaaS, or similar offering that gives users access to a substantial set
 of its features, unless a separate commercial license has been agreed with
 J-Tech Japan.
 
+## Check a generated Wasm projection with Lean
+
+The [template source](docs/nuget/templates-package-readme.md) for 2.8.0 includes
+optional Lean 4.37.1 models. Install elan and run `bash formal/verify.sh` in a
+generated project. The C# and Blood inventory examples share fixtures and errors.
+Weather uses its own tag model. All three check the compiled Wasm in Wasmtime,
+including snapshot restoration. Normal builds do not require Lean.
+
 ## Replay inventory events in four languages
 
 Try the [stock benchmark](benchmarks/stock/README.md) in Blood, Rust, C# or
@@ -82,7 +90,7 @@ See [src/internalUsages/README.md](src/internalUsages/README.md) for detailed ar
 The default SDK and HTTP host target .NET 11. NuGet includes net11.0 and net10.0 assets.
 
 The target NuGet package line is `2.4.0`. <!-- release-lane: current-package-version -->
-The current Sekiban.Dcb baseline is `11.2.1`. <!-- release-lane: current-dcb-version -->
+The current Sekiban.Dcb baseline is `11.3.0`. <!-- release-lane: current-dcb-version -->
 
 | Package | Install when | Support tier |
 | --- | --- | --- |

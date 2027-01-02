@@ -17,4 +17,5 @@ NetWasmOptimization=O3 NetWasmManagedMethodInlining=Auto dotnet run -c Release \
   --project Generator -- Domain/domain.json projection "$work/guest" --build --compiler "$compiler"
 mkdir -p artifacts
 cp "$work/guest/"{projection.wasm,sekiban-manifest.json} artifacts/
+[[ ${SEKIBAN_BUILD_ONLY:-0} == 1 ]] && exit 0
 dotnet run -c Release --project Runner -- artifacts/projection.wasm

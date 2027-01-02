@@ -109,7 +109,8 @@ export ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL="http://localhost:$(free_port)"
 export ASPIRE_DASHBOARD_OTLP_HTTP_ENDPOINT_URL="http://localhost:$(free_port)"
 
 log "starting Aspire AppHost (Postgres + public runtime container)"
-dotnet run --project "$APPHOST" -c Release > "$APPHOST_LOG" 2>&1 &
+# Aspire 17 launches the default AppHost configuration. The Wasm above is built in Release.
+dotnet run --project "$APPHOST" > "$APPHOST_LOG" 2>&1 &
 APPHOST_PID=$!
 
 log "waiting up to ${TIMEOUT}s for ${RUNTIME_URL}/health"

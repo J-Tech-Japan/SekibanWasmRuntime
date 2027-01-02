@@ -21,7 +21,7 @@ instead — `Sekiban.Dcb.WasmRuntime`, `.Remote`, or `.Wasmtime` (see
 [Related packages](#related-packages)).
 
 The target package line is `2.4.0`. <!-- release-lane: current-package-version -->
-The current Sekiban.Dcb baseline is `11.2.1`. <!-- release-lane: current-dcb-version -->
+The current Sekiban.Dcb baseline is `11.3.0`. <!-- release-lane: current-dcb-version -->
 
 ## Usage
 

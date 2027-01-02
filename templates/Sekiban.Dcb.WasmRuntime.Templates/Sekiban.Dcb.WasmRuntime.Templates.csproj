@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <PackageType>Template</PackageType>
-    <VersionPrefix>2.7.0</VersionPrefix>
-    <PackageReleaseNotes>Adds sekiban-wasm-blood for local stock replay. Both C# templates use .NET 11 and NetWasm.Sdk 0.18.1 GC. The Decider uses Sekiban.Dcb.WithoutResult 11.2.1.</PackageReleaseNotes>
+    <VersionPrefix>2.8.0</VersionPrefix>
+    <PackageReleaseNotes>Optional Lean verification and live and restored Wasm replay for all three templates. Both C# templates use .NET 11 and NetWasm.Sdk 0.18.1 GC. The Decider uses Sekiban.Dcb.WithoutResult 11.3.0.</PackageReleaseNotes>
     <PackageId>Sekiban.Dcb.WasmRuntime.Templates</PackageId>
     <Title>Sekiban WASM Runtime Templates</Title>
     <Description>dotnet new templates for the Sekiban WASM Runtime: sekiban-wasm-blood runs a Blood projection locally. sekiban-wasm runs a .NET 11 NetWasm projection locally. sekiban-wasm-decider generates an Aspire solution hosting the public runtime container (ghcr.io/j-tech-japan/sekiban-wasm-runtime-host) with a Postgres event store, a .NET 11 WithoutResult domain compiled with NetWasm GC, sample commands/queries, and a smoke script</Description>
@@ -37,6 +37,12 @@
              PackagePath="content/Sekiban.Dcb.WasmRuntime.Blood/blood/" />
     <Content Include="content/Sekiban.Dcb.WasmRuntime.NetWasm/Runner/Program.cs;content/Sekiban.Dcb.WasmRuntime.NetWasm/Runner/StockDemo.csproj"
              PackagePath="content/Sekiban.Dcb.WasmRuntime.Blood/Runner/" />
+    <Content Include="formal/common/*;formal/weather/*"
+             PackagePath="content/Sekiban.Dcb.WasmRuntime.Aspire.Decider/formal/" />
+    <Content Include="formal/common/*;formal/stock/*"
+             PackagePath="content/Sekiban.Dcb.WasmRuntime.Blood/formal/" />
+    <Content Include="formal/common/*;formal/stock/*"
+             PackagePath="content/Sekiban.Dcb.WasmRuntime.NetWasm/formal/" />
     <Compile Remove="**\*" />
   </ItemGroup>
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Templates 2.8.0
+
+- Add optional Lean proofs, executable fixtures and Wasmtime conformance checks to all three templates.
+- Target DCB 11.3.0, SDK 11.0.101, Aspire 17.0.2 in the generated Weather app, Blood 0.0.30 and wasm-tools 1.264.0.
+
 ## Templates 2.7.0 and NetWasm Tool 0.1.0-preview.2
 
 - Select `netwasm` (default), `dotnet` or `csharpc` for C# stock projections. The experimental compilers require separate WASI SDKs.

@@ -11,15 +11,22 @@ the **public Sekiban WASM runtime container**
 - Package source tree: `templates/Sekiban.Dcb.WasmRuntime.Templates/`
 
 In this repository's template source, the generated Domain pins
-`Sekiban.Dcb.WithoutResult` `11.2.1`, while the generated AppHost pins `Sekiban.Dcb.WasmRuntime.Aspire` `2.4.0`.
+`Sekiban.Dcb.WithoutResult` `11.3.0`, while the generated AppHost pins `Sekiban.Dcb.WasmRuntime.Aspire` `2.4.0`.
 These are package dependencies; the independently released runtime container
 default is the `2.4.0` image.
+
+## Verify the projection
+
+The generated project uses .NET SDK 11.0.101 and Aspire 17.0.2.
+Run `bash formal/verify.sh` in the project directory with elan installed.
+It checks the Weather tag projector in Wasmtime, including fresh-instance
+restore, even with `--IncludeTests false`. Normal builds do not need Lean.
 
 ## Install
 
 ```bash
 # From NuGet (after the templates package is published):
-dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.7.0
+dotnet new install Sekiban.Dcb.WasmRuntime.Templates@2.8.0
 
 # From a locally packed nupkg (pre-publish / development):
 dotnet pack templates/Sekiban.Dcb.WasmRuntime.Templates/Sekiban.Dcb.WasmRuntime.Templates.csproj \
@@ -55,7 +62,7 @@ MyWeather/
 ```
 
 The guest, domain, AppHost and tests use .NET 11. Use the .NET 11 SDK,
-Bash, Python 3 and wasm-tools 1.244.0 on macOS or Linux. Docker runs the
+Bash, Python 3 and wasm-tools 1.264.0 on macOS or Linux. Docker runs the
 public runtime container and PostgreSQL. The Runtime Host 2.4.0
 image runs on .NET 11.
 

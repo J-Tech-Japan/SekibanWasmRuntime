@@ -19,7 +19,7 @@ runtime_image_version="${RUNTIME_IMAGE_VERSION:-2.4.0}"
 
 python3 scripts/release/check-consumer-version-accuracy.py \
   --package-version "$package_version" \
-  --dcb-version 11.2.1 \
+  --dcb-version 11.3.0 \
   --runtime-image-version "$runtime_image_version" \
   --document "$fixture" \
   --skip-package-artifact >/dev/null
@@ -39,7 +39,7 @@ PY
 
 if output=$(python3 scripts/release/check-consumer-version-accuracy.py \
   --package-version "$package_version" \
-  --dcb-version 11.2.1 \
+  --dcb-version 11.3.0 \
   --runtime-image-version "$runtime_image_version" \
   --document "$fixture" \
   --skip-package-artifact 2>&1); then
