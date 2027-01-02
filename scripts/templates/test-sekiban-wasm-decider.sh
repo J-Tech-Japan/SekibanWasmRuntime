@@ -96,11 +96,16 @@ cat > "$WORK_DIR/NuGet.config" <<EOF
 </configuration>
 EOF
 
-verify_formal() {
+check_formal_files() {
   local dir="$1"
-  for file in Model.lean Main.lean lean-toolchain lakefile.toml transitions.json verify.sh Check.csproj Program.cs; do
+  for file in Model.lean Main.lean lean-toolchain lakefile.toml lake-manifest.json transitions.json verify.sh build.sh module.txt Check.csproj Program.cs README.md; do
     [[ -s "$dir/formal/$file" ]] || fail "missing formal/$file in $dir"
   done
+}
+
+verify_formal() {
+  local dir="$1"
+  check_formal_files "$dir"
   if [[ "${TEST_LEAN_REPLAY:-0}" == 1 ]]; then
     bash "$dir/formal/verify.sh" --built || fail "Lean replay failed in $dir"
   fi
@@ -118,13 +123,13 @@ generate_and_build() {
   grep -Fq '<TargetFramework>net11.0-netwasm</TargetFramework>' "$guest" || fail "expected .NET 11 guest"
   grep -Fq '<NetWasmGarbageCollector>NetWasm</NetWasmGarbageCollector>' "$guest" || fail "expected NetWasm GC"
   [[ ! -e "$sol/$name.Wasm/global.json" && ! -e "$sol/NuGet.wasm.config" ]] || fail "unexpected SDK or WASI override"
-  if [[ "$include_tests" == "true" ]]; then
-    if [[ "${TEST_LEAN_REPLAY:-0}" == 1 ]]; then
-      bash "$sol/formal/verify.sh" || fail "Weather Lean build and replay"
-    else
-      (cd "$sol" && bash scripts/build-wasm.sh) || fail "generated decider build failed"
-      verify_formal "$sol"
-    fi
+  check_formal_files "$sol"
+  if [[ "${TEST_LEAN_REPLAY:-0}" == 1 ]]; then
+    bash "$sol/formal/verify.sh" || fail "Weather Lean build and replay (IncludeTests=$include_tests)"
+  elif [[ "$include_tests" == "true" ]]; then
+    (cd "$sol" && bash scripts/build-wasm.sh) || fail "generated decider build failed"
+  fi
+  if [[ "$include_tests" == "true" || "${TEST_LEAN_REPLAY:-0}" == 1 ]]; then
     [[ -s "$sol/modules/$name.wasm" && -s "$sol/config/sekiban-manifest.json" ]] || fail "missing decider artifacts"
   fi
 
@@ -185,6 +190,10 @@ generate_and_build() {
   log "$name (IncludeTests=$include_tests) OK"
 }
 
+if [[ "${TEST_LEAN_REPLAY:-0}" == 1 && "${TEST_BLOOD_REPLAY:-0}" != 1 ]]; then
+  fail "set TEST_BLOOD_REPLAY=1 for cross-language Lean checks"
+fi
+
 log "checking stock compiler choices"
 if dotnet new sekiban-wasm -n Invalid --compiler bogus -o "$WORK_DIR/Invalid"; then
   fail "accepted an unknown compiler"
@@ -212,8 +221,8 @@ cmp benchmarks/stock/blood/lib.blood "$blood_stock/blood/lib.blood" || fail "Blo
 dotnet build "$blood_stock/Runner" -c Release || fail "Blood runner build failed"
 if [[ "${TEST_BLOOD_REPLAY:-0}" == 1 ]]; then
   bash "$blood_stock/run.sh" || fail "Blood build or snapshot replay failed"
-  verify_formal "$blood_stock"
 fi
+verify_formal "$blood_stock"
 
 log "generating and executing the .NET 11 NetWasm projection"
 stock="$WORK_DIR/AcmeStock"
@@ -225,7 +234,6 @@ grep -q 'NetWasm.Sdk/0.18.1"' "$stock/Generator/Templates/Guest.xml" || fail "ex
 verify_formal "$stock"
 cmp "$stock/formal/transitions.json" "$blood_stock/formal/transitions.json" || fail "stock fixture drift"
 if [[ "${TEST_LEAN_REPLAY:-0}" == 1 ]]; then
-  [[ "${TEST_BLOOD_REPLAY:-0}" == 1 ]] || fail "set TEST_BLOOD_REPLAY=1 for cross-language Lean checks"
   # Both guests must reject the same wrong expectation at exactly the same step.
   python3 - "$stock/formal/transitions.json" "$WORK_DIR/wrong.json" <<'PYTHON' || fail "negative fixture"
 import json, sys
