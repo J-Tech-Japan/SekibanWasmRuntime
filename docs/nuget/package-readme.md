@@ -10,7 +10,7 @@ logic through WebAssembly contracts.
 The standard host targets .NET 11. The NuGet packages include .NET 11 and .NET 10 assets.
 
 The target package line is `2.4.0`. <!-- release-lane: current-package-version -->
-The current Sekiban.Dcb baseline is `11.2.1`. <!-- release-lane: current-dcb-version -->
+The current Sekiban.Dcb baseline is `11.3.0`. <!-- release-lane: current-dcb-version -->
 
 ## Package Selection
 

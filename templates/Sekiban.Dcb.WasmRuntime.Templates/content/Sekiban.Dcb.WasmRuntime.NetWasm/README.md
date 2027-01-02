@@ -1,7 +1,7 @@
 # StockDemo
 
-Run a stock projection in-process with the .NET 11 SDK, Bash and wasm-tools
-1.244.0 on Linux or macOS. Review the [NetWasm compiler terms](https://github.com/zion-sati/NetWasm/blob/main/docs/licensing.md)
+Run a stock projection in-process with the .NET 11 SDK (11.0.101 or later in the 11.0 line), Bash and wasm-tools
+1.264.0 on Linux or macOS. Review the [NetWasm compiler terms](https://github.com/zion-sati/NetWasm/blob/main/docs/licensing.md)
 before building or distributing your output.
 
 ```sh
@@ -57,3 +57,14 @@ bash standalone/run.sh
 
 See the [HTTP quickstart](https://github.com/J-Tech-Japan/SekibanWasmRuntime/blob/v2.4.0/docs/quickstart.md#standalone-c-with-netwasm)
 for the instance API and persistence boundaries.
+
+## Optional Lean verification
+
+With [elan](https://lean-lang.org/install/) installed, run `bash formal/verify.sh`
+from this directory. This checks the model, rebuilds the Wasm and compares live
+and restored projections. See [formal/README.md](formal/README.md).
+The model proves that equal receipt and dispatch cancel, dispatch within
+stock leaves a nonnegative total, and replay splits at any checkpoint.
+It uses mathematical integers. All 13 replay steps stay within signed i32.
+Negative totals are possible because these are events, not commands.
+Use `bash formal/verify.sh --compiler csharpc` to check a compiler override.

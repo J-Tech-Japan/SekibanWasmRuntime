@@ -50,8 +50,8 @@ dotnet build SekibanDcbDecider.AppHost
 dotnet test SekibanDcbDecider.Domain.Tests   # when generated with IncludeTests=true
 ```
 
-The guest, domain, AppHost and tests use .NET 11. Use the .NET 11 SDK,
-Bash, Python 3 and wasm-tools 1.244.0 on macOS or Linux. Docker runs the
+The guest, domain, AppHost and tests use .NET 11. Use the .NET 11 SDK (11.0.101 or later in the 11.0 line),
+Bash, Python 3 and wasm-tools 1.264.0 on macOS or Linux. Docker runs the
 public runtime container and PostgreSQL. The Runtime Host 2.4.0
 image runs on .NET 11.
 
@@ -59,7 +59,18 @@ image runs on .NET 11.
 adapts the scalar WIT exports to the Sekiban ABI, strips debug sections and
 hashes the resulting module for the manifest. Run it after changing the domain.
 
-Both the domain and guest use Sekiban.Dcb.WithoutResult 11.2.1. The guest
+Both the domain and guest use Sekiban.Dcb.WithoutResult 11.3.0. The guest
 deserializes registered event payloads and calls the same Apply methods as
 the domain projectors. Register new events in WeatherDomainTypes and
 DomainJsonContext and update the manifest in scripts/build-wasm.sh.
+
+## Optional Lean verification
+
+With [elan](https://lean-lang.org/install/) installed, run `bash formal/verify.sh`
+from this directory. This checks the model, rebuilds the Wasm and compares live
+and restored projections. See [formal/README.md](formal/README.md).
+The single-tag Weather model checks missing, active and deleted states.
+It proves deletion is idempotent, a move preserves the deletion flag and
+a history without creation leaves a missing tag missing. The nine replay
+steps observe location and deletion, not timestamps, queries or the MV.
+Use Aspire 17.0.2 for the AppHost. Formal verification also works without xUnit.

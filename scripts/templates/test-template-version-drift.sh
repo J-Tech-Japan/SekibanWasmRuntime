@@ -39,7 +39,7 @@ from pathlib import Path
 
 path = Path(sys.argv[1])
 path.write_text(
-    path.read_text(encoding="utf-8").replace('Version="11.2.1"', 'Version="10.18.0"'),
+    path.read_text(encoding="utf-8").replace('Version="11.3.0"', 'Version="10.18.0"'),
     encoding="utf-8",
 )
 PY

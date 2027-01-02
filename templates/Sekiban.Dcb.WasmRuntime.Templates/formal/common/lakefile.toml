@@ -1,0 +1,9 @@
+name = "projection"
+defaultTargets = ["transitions"]
+
+[[lean_lib]]
+name = "Model"
+
+[[lean_exe]]
+name = "transitions"
+root = "Main"

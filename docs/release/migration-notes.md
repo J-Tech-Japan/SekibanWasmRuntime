@@ -1,4 +1,12 @@
-# Migration Notes
+# Migration notes
+
+## DCB 11.3.0 in this checkout
+
+Rebuild C# guests after upgrading. Stored formats are unchanged. On Orleans,
+idle materialized views now probe every 60 seconds by default and a failed
+event-store read during multi-projection RefreshAsync now propagates an error.
+See the [DCB changes](https://github.com/J-Tech-Japan/Sekiban/releases/tag/dcb-v11.3.0).
+The published Runtime 2.4.0 image keeps its original dependencies.
 
 ## Runtime and image 2.4.0, Templates 2.5.0
 

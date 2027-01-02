@@ -196,8 +196,8 @@ import json, sys
 with open(sys.argv[1]) as assets:
     libraries = json.load(assets)["libraries"]
 dcb = {key for key in libraries if key.startswith("Sekiban.Dcb.") and not key.startswith("Sekiban.Dcb.WasmRuntime")}
-if "Sekiban.Dcb.Core/11.2.1" not in dcb or any(not key.endswith("/11.2.1") for key in dcb):
-    raise SystemExit(f"Expected Sekiban.Dcb 11.2.1 throughout the dependency graph, found {sorted(dcb)}")
+if "Sekiban.Dcb.Core/11.3.0" not in dcb or any(not key.endswith("/11.3.0") for key in dcb):
+    raise SystemExit(f"Expected Sekiban.Dcb 11.3.0 throughout the dependency graph, found {sorted(dcb)}")
 PYTHON
 
 # A .NET 11 consumer must resolve the matching library for every public package.

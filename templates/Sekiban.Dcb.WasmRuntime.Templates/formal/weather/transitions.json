@@ -1,0 +1,58 @@
+{"projector": "WeatherForecastProjector",
+ "initial": {},
+ "cases":
+ [{"id": "missing",
+   "events":
+   [{"payload":
+     {"updatedAt": "2027-01-01T00:00:00Z",
+      "newLocation": "Tokyo",
+      "forecastId": "f-1"},
+     "kind": "WeatherForecastLocationUpdated",
+     "expected": {}},
+    {"payload": {"forecastId": "f-1", "deletedAt": "2027-01-01T00:00:00Z"},
+     "kind": "WeatherForecastDeleted",
+     "expected": {}}]},
+  {"id": "forecast",
+   "events":
+   [{"payload":
+     {"temperatureC": 24,
+      "summary": "Clear",
+      "location": "Kyoto",
+      "forecastId": "f-1",
+      "createdAt": "2027-01-01T00:00:00Z"},
+     "kind": "WeatherForecastCreated",
+     "expected": {"location": "Kyoto", "isDeleted": false}},
+    {"payload":
+     {"updatedAt": "2027-01-01T00:00:00Z",
+      "newLocation": "Osaka",
+      "forecastId": "f-1"},
+     "kind": "WeatherForecastLocationUpdated",
+     "expected": {"location": "Osaka", "isDeleted": false}},
+    {"payload": {"forecastId": "f-1", "deletedAt": "2027-01-01T00:00:00Z"},
+     "kind": "WeatherForecastDeleted",
+     "expected": {"location": "Osaka", "isDeleted": true}},
+    {"payload": {"forecastId": "f-1", "deletedAt": "2027-01-01T00:00:00Z"},
+     "kind": "WeatherForecastDeleted",
+     "expected": {"location": "Osaka", "isDeleted": true}},
+    {"payload":
+     {"updatedAt": "2027-01-01T00:00:00Z",
+      "newLocation": "Tokyo",
+      "forecastId": "f-1"},
+     "kind": "WeatherForecastLocationUpdated",
+     "expected": {"location": "Tokyo", "isDeleted": true}},
+    {"payload":
+     {"temperatureC": 24,
+      "summary": "Clear",
+      "location": "Kobe",
+      "forecastId": "f-1",
+      "createdAt": "2027-01-01T00:00:00Z"},
+     "kind": "WeatherForecastCreated",
+     "expected": {"location": "Kobe", "isDeleted": false}},
+    {"payload":
+     {"temperatureC": 24,
+      "summary": "Clear",
+      "location": "Nara",
+      "forecastId": "f-1",
+      "createdAt": "2027-01-01T00:00:00Z"},
+     "kind": "WeatherForecastCreated",
+     "expected": {"location": "Nara", "isDeleted": false}}]}]}

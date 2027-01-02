@@ -27,7 +27,7 @@ cp "$work/decider.wasm" "$MODULES_DIR/$MODULE_NAME"
 echo "[build-wasm] module: modules/$MODULE_NAME ($(wc -c < "$MODULES_DIR/$MODULE_NAME") bytes)"
 
 # shellcheck source=effective-module-sha256.sh
-source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/effective-module-sha256.sh"
+source "$ROOT/scripts/effective-module-sha256.sh"
 MODULE_SHA256="$(effective_module_sha256 "$MODULES_DIR/$MODULE_NAME")"
 
 # Runtime manifest for the weather Decider domain (mounted into the container).

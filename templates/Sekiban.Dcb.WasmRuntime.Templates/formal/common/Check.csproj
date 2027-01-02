@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The published 2.4 host otherwise restores the older DCB baseline. -->
+    <PackageReference Include="Sekiban.Dcb.Orleans.Core" Version="11.3.0" />
+    <PackageReference Include="Sekiban.Dcb.WasmRuntime.Wasmtime" Version="2.4.0" />
+  </ItemGroup>
+</Project>

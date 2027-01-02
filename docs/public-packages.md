@@ -62,7 +62,7 @@ The runtime image is versioned independently.
 ```
 
 The target NuGet package line is `2.4.0`. <!-- release-lane: current-package-version -->
-The current Sekiban.Dcb baseline is `11.2.1`. <!-- release-lane: current-dcb-version -->
+The current Sekiban.Dcb baseline is `11.3.0`. <!-- release-lane: current-dcb-version -->
 
 | Package | What it is |
 | --- | --- |
@@ -72,7 +72,7 @@ The current Sekiban.Dcb baseline is `11.2.1`. <!-- release-lane: current-dcb-ver
 | `Sekiban.Dcb.WasmRuntime.Aspire` | `AddSekibanWasmRuntime(name, opts)` for a C# Aspire AppHost |
 | `Sekiban.Dcb.WasmRuntime.Wasmtime` | In-process host with Wasmtime 51.0.2 |
 
-All five runtime packages target Sekiban.Dcb `11.2.1`. See the
+All five runtime packages target Sekiban.Dcb `11.3.0`. See the
 [compatibility matrix](release/sdk-runtime-compatibility.md).
 
 ### Rust — crates.io
